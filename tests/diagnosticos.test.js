@@ -142,7 +142,14 @@ test('aprovação exige fórmula, regra, conciliação e original do mesmo contr
   const prova = { arquivos: [sha256], fundamento: 'Regra da tese e regime da competência', memoria: 'Documento, registro e fórmula da apuração', conciliacao: 'Pagamento e uso anterior conferidos' };
   assert.equal(J(await revisar(prova)).error.code, 'DOSSIER_DOCUMENT_NOT_FOUND');
   const store = require('../lib/document-store').createStore(root);
-  await store.upload(orgId, taxpayerId, { name: 'prova.txt', size: bytes.length, offset: 0, sha256, data: bytes.toString('base64') });
+  const fontes = ['EFD-Contribuicoes_2025-01.txt', 'DCTFWeb-MIT_2025-01.pdf', 'DARF_2025-01.pdf', 'entrada.xml'];
+  const hashes = await Promise.all(fontes.map(async (name) => {
+    const conteudo = Buffer.from(name === 'entrada.xml' ? '<nfeProc/>' : name);
+    const hash = require('node:crypto').createHash('sha256').update(conteudo).digest('hex');
+    await store.upload(orgId, taxpayerId, { name, size: conteudo.length, offset: 0, sha256: hash, data: conteudo.toString('base64') });
+    return hash;
+  }));
+  prova.arquivos = hashes;
   const ok = await revisar(prova);
   assert.equal(ok.statusCode, 200, ok.body);
   assert.equal(J(ok).status, 'recoverable_approved');
@@ -150,9 +157,21 @@ test('aprovação exige fórmula, regra, conciliação e original do mesmo contr
   assert.deepEqual(registrado.result_summary.prova_depuracao, prova);
 });
 
-test('DOCI sem fonte legalmente devida não pode ser aprovado', async () => {
+test('DOCI sem fonte legalmente devida não pode ser aprovado', async (t) => {
+  const { mkdtemp, rm } = require('node:fs/promises');
+  const root = await mkdtemp(require('node:path').join(require('node:os').tmpdir(), 'reversa-doci-'));
+  const anterior = process.env.REVERSA_DOCUMENT_ROOT;
+  process.env.REVERSA_DOCUMENT_ROOT = root;
+  t.after(async () => { if (anterior === undefined) delete process.env.REVERSA_DOCUMENT_ROOT; else process.env.REVERSA_DOCUMENT_ROOT = anterior; await rm(root, { recursive: true, force: true }); });
   const teseComDociIncompleto = { ...credito(200, 300), doci: { regimePeriodo: 'Simples Nacional', competencia: '2024-01', fontes: ['pgdas', 'das'] } };
   const salvo = J(await salvar({ teses: [teseComDociIncompleto] }));
-  const r = await v1('analyses/' + salvo.analyses[0] + '/review', { method: 'POST', cookie, body: { decision: 'approve', prova: { arquivos: ['a'.repeat(64)], fundamento: 'x', memoria: 'x', conciliacao: 'x' } } });
+  const store = require('../lib/document-store').createStore(root);
+  const documentos = ['PGDASD_2024-01.pdf', 'DAS_2024-01.pdf'];
+  const hashes = await Promise.all(documentos.map(async (name) => {
+    const bytes = Buffer.from(name); const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+    await store.upload(orgId, salvo.taxpayerId, { name, size: bytes.length, offset: 0, sha256: hash, data: bytes.toString('base64') });
+    return hash;
+  }));
+  const r = await v1('analyses/' + salvo.analyses[0] + '/review', { method: 'POST', cookie, body: { decision: 'approve', prova: { arquivos: hashes, fundamento: 'x', memoria: 'x', conciliacao: 'x' } } });
   assert.equal(J(r).error.code, 'DOCI_SOURCES_REQUIRED');
 });

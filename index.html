@@ -2584,6 +2584,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       teses: (temSped ? res.teses.filter(function (t) { return t.aplicavel; }) : []).map(function (t) {
         var ajuste = estado.sdCred && estado.sdCred.teses[t.id];
         return { id: t.id, nome: t.nome, curto: t.curto, natureza: t.natureza, itens: t.total.itensComValor, total: t.total, totalNoPrazo: t.totalNoPrazo,
+          doci: { regimePeriodo: ref.regime || '', competencia: comps[0] || '', fontes: ['efd_contribuicoes'] },
           memoria: t.competencias.filter(function (c) { return c.pis || c.cofins; }).map(function (c) {
             var linha = ajuste && ajuste.linhas.find(function (l) { return l.cnpj === c.cnpj && l.competencia === c.competencia; });
             return { competencia: c.competencia, origem: c.arquivo, pis: c.pis, cofins: c.cofins, atualizado: linha ? linha.pisAt + linha.cofinsAt : null };
@@ -2593,6 +2594,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     if (temPgdas && pgTotal.total > 0) corpo.teses.push({
       id: 'pgdas-monofasico', nome: 'Potencial de oportunidade — PIS/COFINS monofásico no Simples Nacional', curto: 'PGDAS-D — potencial de oportunidade', natureza: 'potencial', itens: pgItens.length,
       total: { pis: pgTotal.pis, cofins: pgTotal.cofins, total: pgTotal.total, itensComValor: pgItens.length },
+      doci: { regimePeriodo: 'Simples Nacional', competencia: pgItens[0] && pgItens[0].competencia || '', fontes: ['pgdas'] },
       memoria: pgItens.map(function (p) { return { competencia: p.competencia, origem: p.origem, pis: p.pis, cofins: p.cofins, atualizado: null }; }),
       totalNoPrazo: { pis: pgPrazo.pis, cofins: pgPrazo.cofins, total: pgPrazo.total, itensComValor: pgItens.filter(function (p) { return p.competencia >= corteComp; }).length }
     });
@@ -2609,7 +2611,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     if (p && p.teses && p.teses.length && p.escopo && p.escopo.ok !== false && document.body.getAttribute('data-modo') !== 'tribfiscal') {
       prevCorpo = {
         tipo: 'previdenciario', contato: contatoResp, taxpayer: corpo.taxpayer, periodStart: p.periodo.inicio, periodEnd: p.periodo.fim, files: estado.nEs || 0, engineVersion: p.versaoMotor,
-        teses: p.teses.filter(function (t) { return !t.condicional || estado.prevIncluir[t.id]; }).map(function (t) { return { id: t.id, nome: t.nome, curto: t.nome, natureza: 'credito', itens: t.competencias, valorCentavos: Math.round(t.valor * 100), valorNoPrazoCentavos: Math.round(t.valorNoPrazo * 100) }; })
+        teses: p.teses.filter(function (t) { return !t.condicional || estado.prevIncluir[t.id]; }).map(function (t) { return { id: t.id, nome: t.nome, curto: t.nome, natureza: 'credito', itens: t.competencias, valorCentavos: Math.round(t.valor * 100), valorNoPrazoCentavos: Math.round(t.valorNoPrazo * 100), doci: { competencia: p.periodo.inicio || '', fontes: ['esocial'] } }; })
       };
       if (!prevCorpo.periodStart || !prevCorpo.teses.length) prevCorpo = null;
     }

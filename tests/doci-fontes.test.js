@@ -16,3 +16,10 @@ test('DOCI só classifica elegível com todas as fontes devidas', () => {
   const completa = DOCI.avaliar({ regimePeriodo: 'Lucro Presumido', competencia: '2025-01', fontes: ['efd_contribuicoes', 'dctfweb_mit', 'darf', 'nfe'] });
   assert.equal(completa.classificacao, 'elegivel_para_execucao');
 });
+
+test('DOCI converte inventário documental em fontes sem presumir DAS ou NF-e de saída', () => {
+  assert.equal(DOCI.fonteDocumento({ tipo: 'dctfweb', competencia: '2025-01' }), 'dctfweb_mit');
+  assert.equal(DOCI.fonteDocumento({ tipo: 'pgdas', name: 'PGDAS-D.pdf' }), 'pgdas');
+  assert.equal(DOCI.fonteDocumento({ tipo: 'nfe', name: 'entrada.xml' }), 'nfe');
+  assert.equal(DOCI.fonteDocumento({ tipo: 'nfe', name: 'nfeProc.xml' }), 'nfe');
+});

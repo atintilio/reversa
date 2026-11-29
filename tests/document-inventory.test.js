@@ -17,7 +17,8 @@ test('reconhece nomes PGDAS, PIS/COFINS e DCTF sem abrir PDF', () => {
   assert.equal(classify({ name: 'assinatura.p7s' }).tipo, 'recibo');
   assert.equal(classify({ name: 'LECD_arquivo.txt', buffer: '|0000|01012024|' }).tipo, 'ecd');
   assert.equal(classify({ name: 'arquivo-SPED-EFD.txt', buffer: '|0000|01012024|' }).tipo, 'sped');
-  assert.equal(classify({ name: 'DCTF_012026_40.pdf' }).tipo, 'dctfweb');
+  assert.equal(classify({ name: 'DCTF_012024_40.pdf' }).tipo, 'dctf');
+  assert.equal(classify({ name: 'DCTFWeb-MIT_012026.pdf' }).tipo, 'dctfweb_mit');
   assert.equal(classify({ name: 'arquivo_original.txt', buffer: '' }).original, true);
 });
 
