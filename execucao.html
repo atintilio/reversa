@@ -84,7 +84,9 @@
       <div id="d-cont" hidden>
         <h3>Validação do Aprovador</h3>
         <div class="acoes"><label>E-mail do Aprovador<input type="email" id="d-cont-email" maxlength="254" placeholder="aprovador@escritorio.com.br"></label>
+          <label>WhatsApp (alternativo)<input type="tel" id="d-cont-whatsapp" maxlength="20" placeholder="5517999999999"></label>
           <button type="button" id="d-cont-enviar">Enviar para validação</button></div>
+        <p class="muted" id="d-cont-whatsapp-status">O WhatsApp abre uma mensagem para revisão humana; não há disparo automático.</p>
         <div id="d-cont-status" class="aviso"></div>
       </div>
 
@@ -173,6 +175,7 @@
       // Aprovador
       $('d-cont').hidden = !e.exigeContador || POS_APROVACAO.indexOf(e.fase) < 0;
       $('d-cont-email').value = e.contador.email || '';
+      $('d-cont-whatsapp-status').textContent = 'O WhatsApp abre uma mensagem para revisão humana; não há disparo automático.';
       $('d-cont-enviar').hidden = !e.podeAprovar || ['aprovado', 'validacao_contador'].indexOf(e.fase) < 0;
       $('d-cont-enviar').textContent = e.contador.enviadoEm ? 'Reenviar novo link' : 'Enviar para validação';
       var c = e.contador;
@@ -395,6 +398,12 @@
       RV.toast(r.email === 'enviado' ? 'Link enviado ao Aprovador' : 'E-mail não enviado: copie o link no histórico');
       return carregar().then(function () { return abrir(atual.id); }).then(function () {
         if (r.email !== 'enviado') $('d-cont-status').innerHTML += '<p>Envie este link ao Aprovador (válido por 2 dias; 12 horas para responder após abrir):</p><p class="link-conv">' + esc(r.url) + '</p>';
+        var numero = ($('d-cont-whatsapp').value || '').replace(/\D/g, '');
+        if (numero) {
+          var texto = 'Olá. A retificação de ' + atual.cliente.nome + ' aguarda sua validação. Revise e responda pelo link: ' + r.url;
+          var link = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(texto);
+          $('d-cont-whatsapp-status').innerHTML = 'E-mail enviado. <a href="' + esc(link) + '" target="_blank" rel="noopener">Abrir mensagem no WhatsApp para revisão</a>.';
+        }
       });
     }).catch(function (e) { RV.toast(e.message); });
   });
