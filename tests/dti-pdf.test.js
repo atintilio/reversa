@@ -41,12 +41,18 @@ test('DTI e dossiê usam a EFD real e geram todas as páginas em retrato', { ski
   const pdfs = [
     browser.GeradorMemoria.apresentar(res, 2022, { identificado: true }, { emissao: hoje, composicaoIcms: { credito: 100, saldoCredorATransportar: 50 } }),
     browser.GeradorMemoria.gerar(res, lidos, { emissao: hoje, dociReferencia: 'DTI de teste',
-      dociLinhas: 'Tese de teste | 1.245,83 | Escrituração do cenário | Depuração pendente' })
+      dociLinhas: 'Tese de teste | 1.245,83 | Escrituração do cenário | Depuração pendente' }),
+    browser.GeradorMemoria.sumario(res, { teses: [{ valorNoPrazo: 10 }] }, { emissao: hoje })
   ];
   for (const [i, blob] of pdfs.entries()) {
     const pdf = Buffer.from(await blob.arrayBuffer()).toString('latin1');
     const paginas = [...pdf.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)];
     assert.ok(paginas.length && paginas.every((m) => Number(m[1]) < Number(m[2])));
+    if (i === 2) {
+      assert.match(pdf, /Sum.rio Consolidado DOCI/);
+      assert.match(pdf, /n.o s.o somados/);
+      continue;
+    }
     assert.match(pdf, i ? /Mem.ria de c.lculo/ : /T.cnico Inicial/);
     if (i) {
       assert.ok(res.competencias.some((c) => pdf.includes(c.arquivo.slice(0, 30))));

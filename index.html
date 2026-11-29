@@ -352,6 +352,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       <label for="pdf-local">Local<input type="text" id="pdf-local" placeholder="Florianópolis/SC"></label>
       <label for="doci-referencia">Referência do DTI anterior<input id="doci-referencia" type="text" maxlength="240"></label>
       <label for="doci-linhas">Linhas do DTI anterior<textarea id="doci-linhas" rows="4" maxlength="12000" placeholder="Uma linha por oportunidade: tese | valor anterior | documento ou referência | resultado da depuração"></textarea></label>
+      <label for="doci-esfera">Documento<select id="doci-esfera"><option value="nao_previdenciario">DOCI Não Previdenciário</option><option value="previdenciario">DOCI Previdenciário</option><option value="sumario">Sumário Consolidado</option></select></label>
       <button type="submit" id="btn-pdf">Gerar DOCI</button>
       <button type="button" id="btn-pasta" class="sec" hidden>Salvar na pasta do cliente</button>
     </form>
@@ -587,6 +588,8 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     if (!(res && res.competencias && res.competencias.length)) res = null; // sem EFD-Contribuições o DTI segue com os demais arquivos
     lidos = lidos || [];
     var prev = opts.prev || null, tecn = opts.tecnico || null, ecfD = tecn && tecn.ecf || null, outros = (tecn && tecn.outros) || [];
+    if (opts.dociEsfera === 'nao_previdenciario') prev = null;
+    if (opts.dociEsfera === 'previdenciario') { res = null; tecn = null; ecfD = null; outros = []; }
     var outrosArq = opts.outrosArquivos || [], darfsLidos = opts.darfs || [];
     if (!res && !prev && !ecfD && !outros.length && !darfsLidos.length && !(opts.cliente && opts.cnpj)) throw new Error('Nenhum arquivo reconhecido para gerar o diagnóstico.');
     // identificação (empresa e CNPJ): primeiro arquivo disponível — EFD-Contribuições, ECF, ECD, EFD ICMS/IPI, eSocial (S-1005/empregador)
@@ -1452,7 +1455,24 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     if (!selecao.identificado && !selecao.projetado) throw new Error('Selecione pelo menos um valor para exibir.');
     return gerar(res, [], Object.assign({}, opts, { cliente: { inicio: inicio, selecao: selecao, incluirCondicionais: opts.incluirCondicionais || {} } }));
   }
-  root.GeradorMemoria = { gerar: gerar, apresentar: apresentar };
+  function sumario(res, prev, opts) {
+    opts = opts || {};
+    var jsPDF = root.jspdf && root.jspdf.jsPDF;
+    if (!jsPDF) throw new Error('A biblioteca de PDF não carregou.');
+    var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }), M = 16;
+    var R2 = function (v) { return R(Math.round(Number(v || 0))); };
+    var pis = res && res.resumo ? res.resumo.recuperavelNoPrazo || res.resumo.recuperavel || {} : {};
+    var prevTotal = prev && prev.teses ? prev.teses.reduce(function (s, x) { return s + Math.round(Number(x.valorNoPrazo || 0) * 100); }, 0) : 0;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.text('Sumário Consolidado DOCI', M, 34);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Os totais são exibidos lado a lado e não são somados.', M, 44);
+    doc.autoTable({ startY: 56, head: [['Esfera', 'Total no prazo', 'Situação']], body: [
+      ['Não Previdenciário', R2((pis.pis || 0) + (pis.cofins || 0)), 'Conforme DOCI Não Previdenciário'],
+      ['Previdenciário', R2(prevTotal), 'Conforme DOCI Previdenciário']
+    ], styles: { font: 'helvetica', fontSize: 10 }, headStyles: { fillColor: COR.tinta } });
+    doc.setFontSize(8); doc.text('Reversa Tax · Sumário sem consolidação entre esferas', M, 280);
+    return doc.output('blob');
+  }
+  root.GeradorMemoria = { gerar: gerar, apresentar: apresentar, sumario: sumario };
 })(typeof window !== 'undefined' ? window : this);
 
 </script>
@@ -2495,14 +2515,16 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     var btn = $('btn-pdf'); btn.disabled = true; btn.textContent = 'Gerando…';
     setTimeout(function () {
       try {
-        var blob = window.GeradorMemoria.gerar(resEfd(), estado.lidos, {
+        var esfera = $('doci-esfera').value;
+        var opcoesDoci = {
           prev: estado.prev, incluirCondicionais: estado.prevIncluir, prevForcado: $('prev-forcar').checked, tecnico: estado.tecDados, darfs: estado.darfs, outrosArquivos: estado.outrosArq, ignorados: estado.ignorados,
           responsavel: $('pdf-resp-on').checked ? $('pdf-resp').value.trim() : '', registro: $('pdf-resp-on').checked ? $('pdf-reg').value.trim() : '', local: $('pdf-local').value.trim(),
           hashes: estado.hashes, exemplo: estado.exemplo, ncmsExtras: ncmsExtras(), selic: selicPdf(),
           composicaoIcms: estado.tecnicoResumo, pgdas: estado.pgdas,
-          dociReferencia: $('doci-referencia').value.trim(), dociLinhas: $('doci-linhas').value.trim()
-        });
-        salvar('DOCI-' + nomeBase() + '.pdf', blob);
+          dociReferencia: $('doci-referencia').value.trim(), dociLinhas: $('doci-linhas').value.trim(), dociEsfera: esfera
+        };
+        var blob = esfera === 'sumario' ? window.GeradorMemoria.sumario(resEfd(), estado.prev, opcoesDoci) : window.GeradorMemoria.gerar(resEfd(), estado.lidos, opcoesDoci);
+        salvar((esfera === 'sumario' ? 'SUMARIO-DOCI-' : 'DOCI-' + (esfera === 'previdenciario' ? 'PREVIDENCIARIO-' : 'NAO-PREVIDENCIARIO-')) + nomeBase() + '.pdf', blob);
       } catch (err) { toast(err.message); }
       btn.disabled = false; btn.textContent = 'Gerar DOCI';
     }, 30);

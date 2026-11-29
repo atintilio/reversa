@@ -130,7 +130,8 @@ test('aprovação exige fórmula, regra, conciliação e original do mesmo contr
     else process.env.REVERSA_DOCUMENT_ROOT = anterior;
     await rm(root, { recursive: true, force: true });
   });
-  const salvo = await salvar({ teses: [credito(200, 300)] });
+  const teseComDoci = { ...credito(200, 300), doci: { regimePeriodo: 'Lucro Presumido', competencia: '2025-01', fontes: ['efd_contribuicoes', 'dctfweb_mit', 'darf', 'nfe'] } };
+  const salvo = await salvar({ teses: [teseComDoci] });
   assert.equal(salvo.statusCode, 201, salvo.body);
   const { taxpayerId, analyses } = J(salvo);
   const revisar = (prova) => v1('analyses/' + analyses[0] + '/review', { method: 'POST', cookie, body: { decision: 'approve', prova } });
@@ -147,4 +148,11 @@ test('aprovação exige fórmula, regra, conciliação e original do mesmo contr
   assert.equal(J(ok).status, 'recoverable_approved');
   const registrado = (await sql`select result_summary from tax_analyses where id = ${analyses[0]}`)[0];
   assert.deepEqual(registrado.result_summary.prova_depuracao, prova);
+});
+
+test('DOCI sem fonte legalmente devida não pode ser aprovado', async () => {
+  const teseComDociIncompleto = { ...credito(200, 300), doci: { regimePeriodo: 'Simples Nacional', competencia: '2024-01', fontes: ['pgdas', 'das'] } };
+  const salvo = J(await salvar({ teses: [teseComDociIncompleto] }));
+  const r = await v1('analyses/' + salvo.analyses[0] + '/review', { method: 'POST', cookie, body: { decision: 'approve', prova: { arquivos: ['a'.repeat(64)], fundamento: 'x', memoria: 'x', conciliacao: 'x' } } });
+  assert.equal(J(r).error.code, 'DOCI_SOURCES_REQUIRED');
 });
