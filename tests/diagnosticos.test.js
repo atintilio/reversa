@@ -108,6 +108,20 @@ test('DTI versionado preserva memória e origem no workspace', async () => {
   assert.equal(repetido.versao, dti.versao);
 });
 
+test('DOCI persiste cada linha com vínculo documental e conciliação', async () => {
+  const tese = { ...credito(188891, 0), linhas: [{ competencia: '2025-01', origem: 'EFD_2025-01.txt', registro: 'C170', campo: 'VL_ITEM', linha: 4821,
+    documento: '35250111222333000181550010000001231000001234', item: '3', cstPis: '01', cstCofins: '01', pis: 188891, cofins: 0, declarado: 200000, atualizado: 210000, perDcomp: 'PER-123' }] };
+  const r = await salvar({ teses: [tese] });
+  assert.equal(r.statusCode, 201, r.body);
+  const finding = (await sql`select source_line, document_ref, cst_pis, amount_pis, formula, data from tax_findings order by created_at desc limit 1`)[0];
+  assert.equal(finding.source_line, 4821); assert.match(finding.document_ref, /#3$/); assert.equal(finding.cst_pis, '01');
+  assert.equal(Number(finding.amount_pis), 1888.91);
+  assert.equal(finding.formula.selic_centavos, 21109); assert.equal(finding.data.per_dcomp, 'PER-123');
+  const pasta = J(await v1('taxpayers/' + J(r).taxpayerId, { cookie }));
+  assert.equal(pasta.analyses[0].findings[0].registroOrigem, 'C170');
+  assert.equal(pasta.analyses[0].findings[0].perDcomp, 'PER-123');
+});
+
 test('escrituração de ICMS fica no dossiê sem criar oportunidade sintética', async () => {
   const technicalSummary = { credito: 65641.11, saldoCredorATransportar: 32718.06 };
   const r = await salvar({ teses: [credito(200, 100)], potentialTotal: 9836217, technicalSummary });

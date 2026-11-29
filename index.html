@@ -2574,6 +2574,17 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     });
     var pgTotal = pgItens.reduce(function (s, p) { return { pis: s.pis + p.pis, cofins: s.cofins + p.cofins, total: s.total + p.total }; }, { pis: 0, cofins: 0, total: 0 });
     var pgPrazo = pgItens.filter(function (p) { return p.competencia >= corteComp; }).reduce(function (s, p) { return { pis: s.pis + p.pis, cofins: s.cofins + p.cofins, total: s.total + p.total }; }, { pis: 0, cofins: 0, total: 0 });
+    function linhasDoci(t, ajuste) {
+      return (t.detalhes || []).filter(function (d) { return d.pis || d.cofins; }).map(function (d) {
+        var nominal = Number(d.pis || 0) + Number(d.cofins || 0), atualizado = nominal;
+        var competencia = (t.competencias || []).filter(function (c) { return c.competencia === d.competencia; })[0];
+        var selic = ajuste && ajuste.linhas && ajuste.linhas.find(function (l) { return l.cnpj === d.cnpjMatriz && l.competencia === d.competencia; });
+        if (selic && competencia && (competencia.pis || competencia.cofins)) atualizado = Math.round(nominal * (selic.pisAt + selic.cofinsAt) / (competencia.pis + competencia.cofins));
+        return { competencia: d.competencia, origem: d.arquivo, registro: 'C170', campo: 'VL_ITEM', linha: d.linha,
+          documento: d.chave || d.doc || d.arquivo, item: d.item || d.codItem, cstPis: d.cstPis, cstCofins: d.cstCofins, cfop: d.cfop,
+          pis: Number(d.pis || 0), cofins: Number(d.cofins || 0), atualizado: atualizado };
+      });
+    }
     btn.disabled = true; btn.textContent = 'Salvar'; st.hidden = true;
     var contatoResp = { nome: ($('resp-nome').value || '').trim(), cargo: ($('resp-cargo').value || '').trim(), email: ($('resp-email').value || '').trim(), telefone: ($('resp-tel').value || '').trim() };
     if (!contatoResp.nome && !contatoResp.email && !contatoResp.telefone) contatoResp = null;
@@ -2585,6 +2596,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
         var ajuste = estado.sdCred && estado.sdCred.teses[t.id];
         return { id: t.id, nome: t.nome, curto: t.curto, natureza: t.natureza, itens: t.total.itensComValor, total: t.total, totalNoPrazo: t.totalNoPrazo,
           doci: { regimePeriodo: ref.regime || '', competencia: comps[0] || '', fontes: ['efd_contribuicoes'] },
+          linhas: linhasDoci(t, ajuste),
           memoria: t.competencias.filter(function (c) { return c.pis || c.cofins; }).map(function (c) {
             var linha = ajuste && ajuste.linhas.find(function (l) { return l.cnpj === c.cnpj && l.competencia === c.competencia; });
             return { competencia: c.competencia, origem: c.arquivo, pis: c.pis, cofins: c.cofins, atualizado: linha ? linha.pisAt + linha.cofinsAt : null };
