@@ -2539,7 +2539,8 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   });
 
   // ---------------------------------------------------- pasta do cliente (versão hospedada; grava só resultados, nunca o SPED)
-  var hospedado = (/^https:$/.test(location.protocol) && !/claude|anthropic/.test(location.hostname)) || location.hostname === 'localhost';
+  var modoLocal = /(^|[?&])local=1(&|$)/.test(location.search.slice(1));
+  var hospedado = !modoLocal && ((/^https:$/.test(location.protocol) && !/claude|anthropic/.test(location.hostname)) || location.hostname === 'localhost');
   if (hospedado) {
     $('btn-pasta').hidden = false;
     var sc = document.createElement('script'); sc.src = '/shell.js'; document.body.appendChild(sc); // barra de navegação da Reversa
