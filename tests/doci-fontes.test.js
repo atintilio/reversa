@@ -9,6 +9,13 @@ test('DOCI exige fontes conforme regime, competência e esfera', () => {
   assert.deepEqual(DOCI.fontes({ esfera: 'previdenciario' }), ['esocial', 'dctfweb_previdenciaria', 'guia_previdenciaria']);
 });
 
+test('DOCI distingue Real não cumulativo de Presumido cumulativo e usa a declaração do período', () => {
+  assert.equal(DOCI.regime('Lucro Real'), 'REAL');
+  assert.equal(DOCI.regime('Não cumulativo'), 'REAL');
+  assert.equal(DOCI.regime('Lucro Presumido cumulativo'), 'PRESUMIDO');
+  assert.deepEqual(DOCI.fontes({ regimePeriodo: 'Lucro Real', competencia: '2025-01' }), ['efd_contribuicoes', 'dctfweb_mit', 'darf', 'nfe']);
+});
+
 test('DOCI só classifica elegível com todas as fontes devidas', () => {
   const incompleta = DOCI.avaliar({ regimePeriodo: 'Simples Nacional', tese: 'Monofásico', fontes: ['pgdas', 'das'] });
   assert.equal(incompleta.classificacao, 'potencial_em_validacao');
