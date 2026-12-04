@@ -1645,7 +1645,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     });
   }
   // Envio em levas: os arquivos se somam numa fila de conferência; o cálculo só roda em "Gerar diagnóstico".
-  var fila = [], ingesting = false;
+  var fila = [], ingesting = false, reprocessandoArmazenados = false;
   function achar(no, nome) { if (!no) return ''; for (var i = 0; i < no.filhos.length; i++) { var f = no.filhos[i]; if (f.nome === nome) return String(f.texto || '').trim(); var r = achar(f, nome); if (r) return r; } return ''; }
   // Tipo pelo registro 0000: LECF, LECD, EFD ICMS/IPI (DT_INI de 8 dígitos no índice 4). Na dúvida, segue como EFD-Contribuições.
   function tipoTecnico(texto) {
@@ -1731,7 +1731,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     toast('Lendo ' + fs.length + ' arquivo(s)…');
     var total = fs.length, processados = 0, novos = 0, repetidos = 0;
     return fs.reduce(function (p, f) { return p.then(function () {
-      var envio = (window.ReversaDocumentUpload && typeof window.ReversaDocumentUpload.send === 'function') ? window.ReversaDocumentUpload.send(f).catch(function () { return { ok: false }; }) : Promise.resolve({ ok: true });
+      var envio = !reprocessandoArmazenados && window.ReversaDocumentUpload && typeof window.ReversaDocumentUpload.send === 'function' ? window.ReversaDocumentUpload.send(f).catch(function () { return { ok: false }; }) : Promise.resolve({ ok: true });
       return envio.then(function () { return ehZip(f) ? abrirZip(f) : ehPdf(f) ? lerPdfArquivo(f) : lerArquivo(f).then(function (a) { return [a]; }); })
         .catch(function (e) { return [{ nome: f.name, texto: '', pdfErro: 'Falha ao abrir: ' + e.message }]; })
         .then(function (listaArquivo) { return listaArquivo.reduce(function (q, arq) { return q.then(function () {
@@ -1898,6 +1898,36 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   drop.addEventListener('drop', function (e) { aoEscolher(e.dataTransfer && e.dataTransfer.files); });
   function selicDoExemplo() { carregarSelic().then(function () { if (estado.exemplo && estado.res) render(); }); }
   $('btn-exemplo').addEventListener('click', function () { estado.prev = null; zerarDerivados(); $('sec-prev').hidden = true; $('sec-tec').hidden = true; processar(EXEMPLO, true); renderCobertura(); toast('Exemplo carregado'); selicDoExemplo(); });
+
+  function reprocessarPastaCliente() {
+    var params = new URLSearchParams(location.search), clienteId = params.get('cliente');
+    if (!clienteId || params.get('reprocessar') !== '1') return;
+    params.delete('reprocessar'); history.replaceState(null, '', location.pathname + '?' + params.toString());
+    toast('Buscando documentos arquivados do cliente…');
+    fetch('/api/v1/taxpayers/' + encodeURIComponent(clienteId) + '/documents', { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error('Não foi possível abrir os documentos da pasta (' + r.status + ').'); return r.json(); })
+      .then(function (j) {
+        var docs = (j.documents || []).filter(function (d) { return d.complete && d.sha256; });
+        if (!docs.length) throw new Error('A pasta deste cliente não tem documentos completos para reprocessar.');
+        toast('Baixando ' + docs.length + ' documento(s) arquivado(s)…');
+        return Promise.all(docs.map(function (d) {
+          var url = '/api/v1/taxpayers/' + encodeURIComponent(clienteId) + '/documents?sha256=' + encodeURIComponent(d.sha256) + '&download=1';
+          return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+            if (!r.ok) throw new Error('Falha ao recuperar ' + (d.name || d.names && d.names[0] || 'documento') + ' (' + r.status + ').');
+            var nome = d.name || d.names && d.names[0] || 'documento';
+            return r.blob().then(function (b) { return new File([b], nome, { type: b.type || 'application/octet-stream' }); });
+          });
+        }));
+      })
+      .then(function (files) {
+        reprocessandoArmazenados = true;
+        return aoEscolher(files).then(function () {
+          if (!fila.length) throw new Error('Os documentos foram recuperados, mas não houve arquivo para processar.');
+          $('fila-gerar').click();
+        }).finally(function () { reprocessandoArmazenados = false; });
+      })
+      .catch(function (e) { toast('Novo DTI não foi gerado: ' + e.message); });
+  }
 
   // ---------------------------------------------------------------- render
   var STATUS_LABEL = { pago: 'PAGO', nao_pago: 'NÃO PAGO', compensado: 'COMPENSADO', parcialmente_compensado: 'PARC. COMPENSADO' };
@@ -2641,6 +2671,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   fetch('/assets/capa-dti.jpg').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (!b) return; var fr = new FileReader(); fr.onload = function () { window.REVERSA_CAPA = fr.result; }; fr.readAsDataURL(b); }).catch(function () {});
   fetch('/assets/proximos-passos.jpg').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (!b) return; var fr = new FileReader(); fr.onload = function () { window.REVERSA_PASSOS = fr.result; }; fr.readAsDataURL(b); }).catch(function () {});
   if (DEMO) { $('btn-exemplo').hidden = false; processar(EXEMPLO, true); selicDoExemplo(); } else { secoesResultado(false); secaoDti(false); }
+  reprocessarPastaCliente();
 })();
 </script>
 

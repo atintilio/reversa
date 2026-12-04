@@ -91,6 +91,13 @@ async function route(req, res) {
       if (id && action === 'documents') {
         const client = await tax.getTaxpayer(ctx, id); // Verifica acesso à organização antes do storage.
         const store = require('../../lib/document-store').createStore(process.env.REVERSA_DOCUMENT_ROOT);
+        if (m === 'GET' && query.sha256 && query.download === '1') {
+          const file = await store.content(ctx.organization.id, client.taxpayer.id, String(query.sha256));
+          const name = String((file.meta.names || ['documento'])[0]).replace(/[\r\n"\\]/g, '_');
+          res.statusCode = 200; res.setHeader('Content-Type', 'application/octet-stream');
+          res.setHeader('Content-Disposition', `attachment; filename="${name}"`); res.setHeader('Cache-Control', 'no-store');
+          return res.end(file.buffer);
+        }
         if (m === 'GET') return json(res, 200, query.sha256 ? await store.status(ctx.organization.id, client.taxpayer.id, String(query.sha256)) : { documents: await store.list(ctx.organization.id, client.taxpayer.id), inventory: await store.report(ctx.organization.id, client.taxpayer.id) });
         if (m === 'POST') {
           deny(ctx, 'write', 'document.upload');
