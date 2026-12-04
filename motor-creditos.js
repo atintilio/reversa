@@ -120,6 +120,10 @@
               CST_PIS: 10, VL_BC_PIS: 11, ALIQ_PIS: 12, VL_PIS: 13, CST_COFINS: 14, VL_BC_COFINS: 15, ALIQ_COFINS: 16, VL_COFINS: 17, COD_CTA: 18, COD_CCUS: 19, DESC_BEM_IMOB: 20 },
     'F150': { NAT_BC_CRED: 1, VL_TOT_EST: 2, EST_IMP: 3, VL_BC_EST: 4, VL_BC_MEN_EST: 5, CST_PIS: 6, ALIQ_PIS: 7, VL_CRED_PIS: 8,
               CST_COFINS: 9, ALIQ_COFINS: 10, VL_CRED_COFINS: 11, DESC_EST: 12, COD_CTA: 13 },
+    'F500': { VL_REC_CAIXA: 1, CST_PIS: 2, VL_DESC_PIS: 3, VL_BC_PIS: 4, ALIQ_PIS: 5, VL_PIS: 6, CST_COFINS: 7, VL_DESC_COFINS: 8, VL_BC_COFINS: 9, ALIQ_COFINS: 10, VL_COFINS: 11, COD_MOD: 12, CFOP: 13, COD_CTA: 14, INFO_COMPL: 15 },
+    'F510': { VL_REC_CAIXA: 1, CST_PIS: 2, VL_DESC_PIS: 3, QUANT_BC_PIS: 4, ALIQ_PIS_QUANT: 5, VL_PIS: 6, CST_COFINS: 7, VL_DESC_COFINS: 8, QUANT_BC_COFINS: 9, ALIQ_COFINS_QUANT: 10, VL_COFINS: 11, COD_MOD: 12, CFOP: 13, COD_CTA: 14, INFO_COMPL: 15 },
+    'F550': { VL_REC_COMP: 1, CST_PIS: 2, VL_DESC_PIS: 3, VL_BC_PIS: 4, ALIQ_PIS: 5, VL_PIS: 6, CST_COFINS: 7, VL_DESC_COFINS: 8, VL_BC_COFINS: 9, ALIQ_COFINS: 10, VL_COFINS: 11, COD_MOD: 12, CFOP: 13, COD_CTA: 14, INFO_COMPL: 15 },
+    'F560': { VL_REC_COMP: 1, CST_PIS: 2, VL_DESC_PIS: 3, QUANT_BC_PIS: 4, ALIQ_PIS_QUANT: 5, VL_PIS: 6, CST_COFINS: 7, VL_DESC_COFINS: 8, QUANT_BC_COFINS: 9, ALIQ_COFINS_QUANT: 10, VL_COFINS: 11, COD_MOD: 12, CFOP: 13, COD_CTA: 14, INFO_COMPL: 15 },
     // M200 (PIS) e M600 (COFINS) têm o mesmo leiaute; M210 e M610 também (a alíquota/base mudam só de nome).
     'M200': { VL_TOT_CONT_NC_PER: 1, VL_TOT_CRED_DESC: 2, VL_TOT_CRED_DESC_ANT: 3, VL_TOT_CONT_NC_DEV: 4, VL_RET_NC: 5, VL_OUT_DED_NC: 6, VL_CONT_NC_REC: 7,
               VL_TOT_CONT_CUM_PER: 8, VL_RET_CUM: 9, VL_OUT_DED_CUM: 10, VL_CONT_CUM_REC: 11, VL_TOT_CONT_REC: 12 },
@@ -138,6 +142,9 @@
     ? require('./lib/sped/leiautes/leiaute-efd-contribuicoes.js')
     : (root.SPED_LEIAUTE_EFD_CONTRIBUICOES || null);
   var LEIAUTE_PADRAO = LEIAUTE_CATALOGO || L_LEGADO;
+  ['F500', 'F510', 'F550', 'F560'].forEach(function (reg) {
+    if (!LEIAUTE_PADRAO[reg]) LEIAUTE_PADRAO[reg] = L_LEGADO[reg];
+  });
   // FONTES (confirmadas nesta sessão): nomes e ordem dos campos de F100, F120, F130, F150, M200, M210, M600 e M610 conferidos na
   // reprodução do leiaute do Guia Prático (documentacao.senior.com.br, "Leiaute - SPED Contribuições", bloco F e bloco M) e no índice
   // do Guia Prático v1.34 (registros e páginas). O PDF oficial da RFB não pôde ser baixado do ambiente (proxy bloqueou); as posições
@@ -147,7 +154,7 @@
   //   e a Tabela 4.3.7 (NAT_BC_CRED) completa; só 05 e 06 foram rotuladas, a partir das 12 EFD de teste e do enunciado.
   var MIN_CAMPOS = { '0000': 11, '0140': 4, '0200': 9, 'C010': 3, 'C100': 27, 'C170': 36, 'C180': 8, 'C181': 10, 'C185': 10, 'M100': 15, 'M500': 15,
                        // Mínimos permissivos (só até os campos que o motor usa), para não perder registros com cauda truncada.
-                       'F010': 2, 'F100': 15, 'F120': 15, 'F130': 18, 'F150': 12, 'M200': 13, 'M210': 12, 'M600': 13, 'M610': 12 };
+                       'F010': 2, 'F100': 15, 'F120': 15, 'F130': 18, 'F150': 12, 'F500': 16, 'F510': 16, 'F550': 16, 'F560': 16, 'M200': 13, 'M210': 12, 'M600': 13, 'M610': 12 };
   var NAT_BC_CRED_ROTULO = { '05': 'Aluguéis de prédios locados de pessoa jurídica', '06': 'Aluguéis de máquinas e equipamentos locados de pessoa jurídica' };
   var NAT_ALUGUEL = { '05': 1, '06': 1 };
   var SIT_ROTULO = { '02': 'documento cancelado', '03': 'escrituração extemporânea de documento cancelado', '04': 'documento denegado', '05': 'numeração inutilizada' };
@@ -224,13 +231,15 @@
    *   aluguel  : subtotal dos créditos com NAT_BC_CRED 05 e 06
    */
   function resumirBlocoF(F) {
+    var tiposConsolidados = ['F500', 'F510', 'F550', 'F560'];
     var r = {
-      presente: !!(F.f100.length || F.f120.length || F.f130.length || F.f150.length),
-      registros: { F100: F.f100.length, F120: F.f120.length, F130: F.f130.length, F150: F.f150.length },
+      presente: !!(F.f100.length || F.f120.length || F.f130.length || F.f150.length || tiposConsolidados.some(function (reg) { return F[reg.toLowerCase()].length; })),
+      registros: { F100: F.f100.length, F120: F.f120.length, F130: F.f130.length, F150: F.f150.length, F500: F.f500.length, F510: F.f510.length, F550: F.f550.length, F560: F.f560.length },
       receitas: { lancamentos: 0, vlOper: 0, pis: 0, cofins: 0, porCstPis: {}, porCstCofins: {} },
       creditos: { lancamentos: 0, pis: 0, cofins: 0, porNat: {} },
       aluguel: { pis: 0, cofins: 0, base: 0 },
-      outrasOperacoes: { lancamentos: 0, vlOper: 0 }
+      outrasOperacoes: { lancamentos: 0, vlOper: 0 },
+      consolidados: { porRegistro: {}, linhas: [] }
     };
     function credito(nat, origem, base, pis, cofins) {
       var k = nat || '(sem NAT_BC_CRED)';
@@ -250,6 +259,17 @@
     F.f120.forEach(function (x) { credito(x.natBcCred, 'F120', x.bcPis, x.vlPis, x.vlCofins); });
     F.f130.forEach(function (x) { credito(x.natBcCred, 'F130', x.bcPis, x.vlPis, x.vlCofins); });
     F.f150.forEach(function (x) { credito(x.natBcCred, 'F150', x.vlBcEst, x.vlCredPis, x.vlCredCofins); });
+    tiposConsolidados.forEach(function (reg) {
+      var linhas = F[reg.toLowerCase()];
+      if (!linhas.length) return;
+      var t = r.consolidados.porRegistro[reg] = { lancamentos: linhas.length, receita: 0, basePis: 0, pis: 0, baseCofins: 0, cofins: 0, quantidadePis: 0, quantidadeCofins: 0 };
+      linhas.forEach(function (x) {
+        t.receita += x.receita; t.pis += x.vlPis; t.cofins += x.vlCofins;
+        t.basePis += x.basePis; t.baseCofins += x.baseCofins;
+        t.quantidadePis += x.quantidadePis; t.quantidadeCofins += x.quantidadeCofins;
+        r.consolidados.linhas.push(x);
+      });
+    });
     return r;
   }
 
@@ -301,7 +321,7 @@
     var estab = null, estab0140 = null, doc = null, docTemItem = false, qtd9999 = null, c180 = null;
     var cadastro = {};   // "cnpj|cod" e "*|cod" -> {ncm, descr, exIpi, unid}
     var estabF = null;
-    var F = { f100: [], f120: [], f130: [], f150: [] };
+    var F = { f100: [], f120: [], f130: [], f150: [], f500: [], f510: [], f550: [], f560: [] };
     var M = { m200: [], m210: [], m600: [], m610: [] };
     var descartes = {};            // 'sit:02' / 'oper:2' -> {tipo, valor, notas, itens}
     var pontos = {}, ambiguos = {}; // registro -> {n, ex}
@@ -319,6 +339,18 @@
     }
     function produto(cod) {
       return cadastro[estab + '|' + cod] || cadastro['*|' + cod] || null;
+    }
+    function lerFConsolidado(reg, f, linha, cv) {
+      var q = L[reg], monetario = reg === 'F500' || reg === 'F550';
+      return {
+        registro: reg, linha: linha, estabelecimento: estabF || '',
+        receita: cv(f[q.VL_REC_CAIXA != null ? q.VL_REC_CAIXA : q.VL_REC_COMP]),
+        cstPis: f[q.CST_PIS] || '', descontoPis: cv(f[q.VL_DESC_PIS]), basePis: monetario ? cv(f[q.VL_BC_PIS]) : 0,
+        quantidadePis: monetario ? 0 : quantidade(f[q.QUANT_BC_PIS]), aliquotaPis: monetario ? aliquota(f[q.ALIQ_PIS]) : aliquota(f[q.ALIQ_PIS_QUANT]), vlPis: cv(f[q.VL_PIS]),
+        cstCofins: f[q.CST_COFINS] || '', descontoCofins: cv(f[q.VL_DESC_COFINS]), baseCofins: monetario ? cv(f[q.VL_BC_COFINS]) : 0,
+        quantidadeCofins: monetario ? 0 : quantidade(f[q.QUANT_BC_COFINS]), aliquotaCofins: monetario ? aliquota(f[q.ALIQ_COFINS]) : aliquota(f[q.ALIQ_COFINS_QUANT]), vlCofins: cv(f[q.VL_COFINS]),
+        modelo: f[q.COD_MOD] || '', cfop: f[q.CFOP] || '', conta: f[q.COD_CTA] || '', informacao: f[q.INFO_COMPL] || ''
+      };
     }
 
     for (var i = 0; i < linhas.length; i++) {
@@ -473,6 +505,8 @@
           F.f150.push({ linha: nLinha, estab: estabF, natBcCred: f[a3.NAT_BC_CRED] || '', vlTotEst: cv(f[a3.VL_TOT_EST]), vlBcEst: cv(f[a3.VL_BC_EST]),
             cstPis: f[a3.CST_PIS] || '', aliqPis: aliquota(f[a3.ALIQ_PIS]), vlCredPis: cv(f[a3.VL_CRED_PIS]),
             cstCofins: f[a3.CST_COFINS] || '', aliqCofins: aliquota(f[a3.ALIQ_COFINS]), vlCredCofins: cv(f[a3.VL_CRED_COFINS]), descricao: f[a3.DESC_EST] || '' });
+        } else if (reg === 'F500' || reg === 'F510' || reg === 'F550' || reg === 'F560') {
+          F[reg.toLowerCase()].push(lerFConsolidado(reg, f, nLinha, cv));
         } else if (reg === 'M200' || reg === 'M600') {
           var a4 = L.M200, o4 = {};
           Object.keys(a4).forEach(function (n) { o4[n] = cv(f[a4[n]]); });
@@ -525,8 +559,7 @@
       }
     });
     res.apuracaoM = resumirApuracaoM(M, res.avisos);
-    if (res.blocoF.presente) res.avisos.push('Bloco F lido (F100: ' + F.f100.length + ', F120: ' + F.f120.length + ', F130: ' + F.f130.length + ', F150: ' + F.f150.length +
-      '): receitas e créditos fora de nota fiscal entram apenas no resumo (res.blocoF); nenhuma tese é aplicada a eles.');
+    if (res.blocoF.presente) res.avisos.push('Bloco F lido (F100/F120/F130/F150 e consolidados F500/F510/F550/F560): valores declarados são exibidos no resumo por registro; o motor não transforma valores consolidados em crédito sem correspondência documental e regra de cálculo.');
 
     // Descartes que antes eram silenciosos: agrupados por motivo, com contagem.
     Object.keys(descartes).sort().forEach(function (k) {
@@ -733,30 +766,39 @@
    * Por que uma tese ficou sem valor? Nunca deixa o zero mudo: aponta o que o arquivo tem (ou não tem).
    * Devolve { arquivos: [...], motivos: { idTese: 'texto' } }.
    */
-  function explicarLeitura(usados, T) {
+  function explicarLeitura(usados, T, corte5anos) {
     var arquivos = usados.map(function (l) {
       var e = l.estatisticas || {};
+      var registrosF = l.blocoF && l.blocoF.registros || {};
       return { arquivo: l.arquivo, competencia: l.meta.competencia, regime: l.meta.regime || '—',
                saidas: l.itens.length, entradas: (l.entradas || []).length, consolidados: (l.consolidados || []).length,
                produtos: l.produtos, saldoM: l.saldoCredito ? l.saldoCredito.registros : 0, c100SemItens: e.c100SaidaSemItens || 0,
-               blocoF: l.blocoF && l.blocoF.presente ? (l.blocoF.registros.F100 + l.blocoF.registros.F120 + l.blocoF.registros.F130 + l.blocoF.registros.F150) : 0 };
+               blocoF: Object.keys(registrosF).reduce(function (n, reg) { return n + registrosF[reg]; }, 0) };
     });
     var saidas = [], entradas = [], consol = [];
     usados.forEach(function (l) { saidas = saidas.concat(l.itens); entradas = entradas.concat(l.entradas || []); consol = consol.concat(l.consolidados || []); });
     var semItens = arquivos.reduce(function (n, a) { return n + a.c100SemItens; }, 0);
     var naoCum = usados.some(function (l) { return l.meta.regimeCodigo === '1' || l.meta.regimeCodigo === '3'; });
     var m = {};
-    var bf = { lanc: 0, receita: 0, credPis: 0, credCofins: 0, creditosLanc: 0 };
+    var bf = { lanc: 0, receita: 0, credPis: 0, credCofins: 0, creditosLanc: 0, consolidados: {} };
     usados.forEach(function (l) {
-      if (!l.blocoF || !l.blocoF.presente) return;
-      bf.lanc += l.blocoF.registros.F100 + l.blocoF.registros.F120 + l.blocoF.registros.F130 + l.blocoF.registros.F150;
+      if (!l.blocoF || !l.blocoF.presente || (corte5anos && l.meta.competencia <= corte5anos)) return;
+      bf.lanc += Object.keys(l.blocoF.registros).reduce(function (n, reg) { return n + l.blocoF.registros[reg]; }, 0);
       bf.receita += l.blocoF.receitas.vlOper; bf.credPis += l.blocoF.creditos.pis; bf.credCofins += l.blocoF.creditos.cofins; bf.creditosLanc += l.blocoF.creditos.lancamentos;
+      Object.keys(l.blocoF.consolidados.porRegistro).forEach(function (reg) {
+        var origem = l.blocoF.consolidados.porRegistro[reg], destino = bf.consolidados[reg] || (bf.consolidados[reg] = { receita: 0, basePis: 0, pis: 0, baseCofins: 0, cofins: 0, lancamentos: 0 });
+        destino.receita += origem.receita; destino.basePis += origem.basePis; destino.pis += origem.pis; destino.baseCofins += origem.baseCofins; destino.cofins += origem.cofins; destino.lancamentos += origem.lancamentos;
+      });
     });
     // Sufixo para zeros de tese: quando a receita/crédito está no bloco F, diz isso em vez de só "nenhuma saída".
     function sufixoF(tese, lado) {
       if (!bf.lanc) return '';
       var partes = [];
       if (lado === 'saida' && bf.receita) partes.push('receita de ' + formatarReais(bf.receita) + ' no F100');
+      Object.keys(bf.consolidados).sort().forEach(function (reg) {
+        var x = bf.consolidados[reg];
+        partes.push(reg + ': receita ' + formatarReais(x.receita) + ', base PIS ' + formatarReais(x.basePis) + ', PIS declarado ' + formatarReais(x.pis) + ', base COFINS ' + formatarReais(x.baseCofins) + ' e COFINS declarada ' + formatarReais(x.cofins));
+      });
       if (lado === 'entrada' && bf.creditosLanc) partes.push('créditos de ' + formatarReais(bf.credPis) + ' de PIS e ' + formatarReais(bf.credCofins) + ' de COFINS em F100/F120/F130/F150');
       return ' Receitas e créditos estão no bloco F' + (partes.length ? ' (' + partes.join('; ') + ')' : '') + '; a tese ' + tese +
         ' depende de itens de nota fiscal (' + (lado === 'saida' ? 'saídas C170/C181' : 'entradas C170') + ') e não é aplicada ao bloco F sem regra aprovada.';
@@ -801,7 +843,7 @@
           receitaPorCstPis: bf.receitas.porCstPis, receitaPorCstCofins: bf.receitas.porCstCofins,
           creditoPis: bf.creditos.pis, creditoCofins: bf.creditos.cofins, creditoPorNat: bf.creditos.porNat,
           creditoAluguelPis: bf.aluguel.pis, creditoAluguelCofins: bf.aluguel.cofins, baseAluguel: bf.aluguel.base,
-          outrasOperacoes: bf.outrasOperacoes
+          outrasOperacoes: bf.outrasOperacoes, consolidados: bf.consolidados
         }));
         totF.receita += bf.receitas.vlOper; totF.pisReceita += bf.receitas.pis; totF.cofinsReceita += bf.receitas.cofins;
         totF.creditoPis += bf.creditos.pis; totF.cofinsCredito += bf.creditos.cofins; totF.aluguelPis += bf.aluguel.pis; totF.aluguelCofins += bf.aluguel.cofins;
@@ -1109,7 +1151,7 @@
     if (T.insumos.aplicavel) T.insumos.avisos.push('Valores potenciais, não somados ao recuperável: cada item depende de análise de essencialidade ou relevância e de o fornecedor ser pessoa jurídica.');
     if (T.lei14592.aplicavel) T.lei14592.avisos.push('Passivo potencial: se confirmado, deve ser regularizado e abatido antes de pedir restituição.');
 
-    var leitura = explicarLeitura(usados, T);
+    var leitura = explicarLeitura(usados, T, corte5anos);
     var resumoF = resumirPorCompetencia(usados);
     var teses = CATALOGO.filter(function (c) { return c.calculada; }).map(function (c) {
       var t = T[c.id];

@@ -166,7 +166,7 @@ test('BLOCOF-004 F100, F120, F130, F150 e M210/M610 por posição (inline)', () 
   const r = M.lerEfdContribuicoes(fim(linhas), 'f.txt');
   assert.deepEqual(r.erros, []);
   const f = r.blocoF;
-  assert.deepEqual(f.registros, { F100: 3, F120: 1, F130: 1, F150: 1 });
+  assert.deepEqual(f.registros, { F100: 3, F120: 1, F130: 1, F150: 1, F500: 0, F510: 0, F550: 0, F560: 0 });
   assert.equal(f.receitas.vlOper, 100000);
   assert.equal(f.receitas.pis, 1650); assert.equal(f.receitas.cofins, 7600);
   assert.equal(f.outrasOperacoes.lancamentos, 1);
@@ -188,4 +188,22 @@ test('BLOCOF-005 arquivo sem bloco F mantém a mensagem antiga e não ganha resu
   assert.equal(r.blocoF.presente, false);
   assert.equal(r.apuracaoM.presente, false);
   assert.equal(r.leitura.motivos.tema69, 'Nenhuma saída com itens C170 nos arquivos.');
+});
+
+test('BLOCOF-006 lê F500/F510/F550/F560 por leiaute e conserva os valores sem inferir crédito', () => {
+  const linhas = cab([
+    '|F500|1000,00|01|0,00|1000,00|1,6500|16,50|01|0,00|1000,00|7,6000|76,00|55|5102|D1|caixa|',
+    '|F510|200,00|01|0,00|10,000|1,6500|16,50|01|0,00|10,000|7,6000|76,00|55|5102|D1|caixa quantidade|',
+    '|F550|3000,00|01|5,00|2995,00|1,6500|49,42|01|5,00|2995,00|7,6000|227,62|55|5102|D1|competência|',
+    '|F560|400,00|01|0,00|20,000|1,6500|33,00|01|0,00|20,000|7,6000|152,00|55|5102|D1|competência quantidade|',
+  ]);
+  const l = M.lerEfdContribuicoes(fim(linhas), 'consolidado.txt');
+  assert.deepEqual(l.erros, []);
+  assert.deepEqual(l.blocoF.registros, { F100: 0, F120: 0, F130: 0, F150: 0, F500: 1, F510: 1, F550: 1, F560: 1 });
+  assert.equal(l.blocoF.consolidados.porRegistro.F550.basePis, 299500);
+  assert.equal(l.blocoF.consolidados.porRegistro.F550.pis, 4942);
+  assert.equal(l.blocoF.consolidados.linhas.find((x) => x.registro === 'F560').quantidadePis, 20);
+  const a = M.apurar([l], { hoje: HOJE });
+  assert.equal(a.teses.find((x) => x.id === 'tema69').total.pis, 0);
+  assert.match(a.leitura.motivos.tema69, /F550: receita R\$ 3\.000,00, base PIS R\$ 2\.995,00/);
 });
