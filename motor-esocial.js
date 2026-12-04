@@ -633,7 +633,7 @@
     function acumula(tese, r, base, aliq, comp, motivo) {
       if (opts._excluir && opts._excluir[tese + '|' + r.tab + '|' + r.cod]) return; // rubrica reclassificada para tese do módulo extra (evita contar duas vezes)
       var t = porTese[tese] = porTese[tese] || { id: tese, nome: NOMES[tese], base: 0, baseNoPrazo: 0, valor: 0, valorNoPrazo: 0, rubricas: {}, competencias: {}, porComp: {} };
-      var noPrazo = comp >= limite;
+      var noPrazo = comp > limite;
       t.base += base; t.valor += base * aliq; t.competencias[comp] = 1; t.porComp[comp] = (t.porComp[comp] || 0) + base * aliq;
       if (noPrazo) { t.baseNoPrazo += base; t.valorNoPrazo += base * aliq; }
       var k = r.tab + '|' + r.cod, x = t.rubricas[k] = t.rubricas[k] || { cod: r.cod, tab: r.tab, dsc: r.dsc, natRubr: r.natRubr, codIncCP: r.codIncCP, motivo: motivo, base: 0 };
@@ -696,7 +696,7 @@
           else if (c) acumula(c.id, r, vr, aliq, comp, c.motivo);
           if (REFLEXOS.test(norm(r.dsc)) && ratAj) {
             reflexos.base += vr; reflexos.valor += vr * ratAj; reflexos.porComp[comp] = (reflexos.porComp[comp] || 0) + vr * ratAj;
-            if (comp >= limite) { reflexos.baseNoPrazo += vr; reflexos.valorNoPrazo += vr * ratAj; }
+            if (comp > limite) { reflexos.baseNoPrazo += vr; reflexos.valorNoPrazo += vr * ratAj; }
             var kr = tab + '|' + cod, xr = reflexos.rubricas[kr] = reflexos.rubricas[kr] || { cod: cod, tab: tab, dsc: r.dsc, natRubr: r.natRubr, codIncCP: r.codIncCP, motivo: 'reflexo (13º, DSR ou dias não trabalhados)', base: 0 };
             xr.base += vr;
           }
@@ -736,7 +736,7 @@
       x.trabalhadores++; x.salario += base; x.devido += devido; x.retido += retido;
       if (exc2 > 0.05) { x.excesso += exc2; x.comExcesso++; }
     });
-    var inssLista = Object.keys(inssPorComp).sort().map(function (c) { var x = inssPorComp[c]; return { competencia: c, trabalhadores: x.trabalhadores, comExcesso: x.comExcesso, salario: Math.round(x.salario * 100) / 100, devido: Math.round(x.devido * 100) / 100, retido: Math.round(x.retido * 100) / 100, excesso: Math.round(x.excesso * 100) / 100, noPrazo: c >= limite }; });
+    var inssLista = Object.keys(inssPorComp).sort().map(function (c) { var x = inssPorComp[c]; return { competencia: c, trabalhadores: x.trabalhadores, comExcesso: x.comExcesso, salario: Math.round(x.salario * 100) / 100, devido: Math.round(x.devido * 100) / 100, retido: Math.round(x.retido * 100) / 100, excesso: Math.round(x.excesso * 100) / 100, noPrazo: c > limite }; });
     inssLista.forEach(function (x) {
       if (x.excesso > 0) acumula('T074', { tab: 'INSS', cod: 'segurado', dsc: 'INSS do segurado retido acima do devido (tabela progressiva)', natRubr: '9201', codIncCP: '31' }, x.excesso, 1, x.competencia, 'INSS do segurado descontado a maior ou em duplicidade');
     });
@@ -790,7 +790,7 @@
         if (sm == null) { semSM[comp] = 1; return; }
         var excesso = Math.max(0, baseTrab[k] - 20 * sm); if (excesso <= 0) return;
         t8.base += excesso; t8.valor += excesso * terceiros; t8.competencias[comp] = 1; t8.porComp[comp] = (t8.porComp[comp] || 0) + excesso * terceiros;
-        if (comp >= limite) { t8.baseNoPrazo += excesso; t8.valorNoPrazo += excesso * terceiros; }
+        if (comp > limite) { t8.baseNoPrazo += excesso; t8.valorNoPrazo += excesso * terceiros; }
       });
       if (t8.base > 0) porTese.T008 = t8;
       if (Object.keys(semSM).length) avisos.push('T008: sem salário mínimo na tabela para as competências ' + Object.keys(semSM).sort().join(', ') + ' (não calculadas).');
@@ -823,12 +823,13 @@
       return { id: id, nome: t.nome, base: r2(t.base), baseNoPrazo: r2(t.baseNoPrazo), valor: r2(t.valor), valorNoPrazo: r2(t.valorNoPrazo),
         competencias: Object.keys(t.competencias).length,
         condicional: !!CONDICOES[id], condicao: CONDICOES[id] || null,
-        porCompetencia: Object.keys(t.porComp).sort().map(function (k) { return { competencia: k, valor: r2(t.porComp[k]), noPrazo: k >= limite }; }), // valor por competência (base da atualização pela Selic)
+        porCompetencia: Object.keys(t.porComp).sort().map(function (k) { return { competencia: k, valor: r2(t.porComp[k]), noPrazo: k > limite }; }), // valor por competência (base da atualização pela Selic)
         rubricas: Object.keys(t.rubricas).map(function (k) { var x = t.rubricas[k]; return Object.assign({}, x, { base: r2(x.base) }); }).sort(function (a, b) { return b.base - a.base; }) };
     }).sort(function (a, b) { return b.valorNoPrazo - a.valorNoPrazo; });
-    // sensibilidade da borda: competência do limite (dentro) x a imediatamente anterior (fora; entraria se o prazo contasse do dia do pagamento, dia 20 do mês seguinte)
+    // A competência do limite fica fora; a imediatamente posterior é a primeira considerada.
     var totComp = function (c) { return r2(Object.keys(porTese).reduce(function (s, id) { return s + (porTese[id].porComp[c] || 0); }, 0)); };
-    var sens = cs.length && teses.length ? { limite: limite, dentro: totComp(limite), fora: totComp(mesAnterior(limite)) } : null;
+    var pLimite = limite.split('-').map(Number), primeira = pLimite[1] === 12 ? (pLimite[0] + 1) + '-01' : pLimite[0] + '-' + String(pLimite[1] + 1).padStart(2, '0');
+    var sens = cs.length && teses.length ? { limite: limite, dentro: totComp(primeira), fora: totComp(limite) } : null;
     if (!contagem['S-1010']) avisos.unshift('Faltam os eventos S-1010 (tabela de rubricas): sem eles não é possível saber a incidência de cada rubrica.');
     if (!contagem['S-1200'] && !contagem['S-2299']) avisos.unshift('Faltam os eventos S-1200 (remuneração): sem eles não há base para o cálculo.');
     if (!contagem['S-1005']) avisos.push('Faltam os eventos S-1005 (estabelecimentos): o RAT ajustado pelo FAP não foi aplicado.');

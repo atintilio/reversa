@@ -105,11 +105,11 @@ test('HAB-001: T065 só para gratificação eventual; habitual (3+ competências
   assert.match(r.avisos.join(' '), /habitual.*3 lançamento\(s\), base R\$ 300,00/);
 });
 
-test('SENS-001: sensibilidade da borda do prazo (2021-10 dentro; 2021-09 fora)', () => {
+test('SENS-001: competência de corte fora e a posterior dentro da janela móvel', () => {
   const r = run([s1200('1', '2021-10', [['020', '1000']]), s1200('1', '2021-09', [['020', '2000']]), s1200('1', '2025-03', [['020', '500']])]);
   assert.equal(r.limitePrazo, '2021-10');
   const aliq = 0.20 + 0.02 + 0.058;
-  assert.deepEqual(r.sensibilidadeBorda, { limite: '2021-10', dentro: Math.round(1000 * aliq * 100) / 100, fora: Math.round(2000 * aliq * 100) / 100 });
+  assert.deepEqual(r.sensibilidadeBorda, { limite: '2021-10', dentro: 0, fora: Math.round(1000 * aliq * 100) / 100 });
   assert.equal(run([]).sensibilidadeBorda, null);
 });
 

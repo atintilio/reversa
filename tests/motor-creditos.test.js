@@ -36,11 +36,23 @@ test('MOTOR-003 retificadora substitui a original da mesma competência', () => 
   assert.ok(r.avisos.some((a) => /Usado: C_/.test(a)));
 });
 
-test('MOTOR-004 competência fora de 5 anos entra no total mas não no recuperável no prazo', () => {
+test('MOTOR-004 competência fora de 5 anos permanece no histórico, não no potencial contabilizado', () => {
   const r = M.apurar(EXEMPLO.map(ler), { hoje: HOJE });
-  assert.equal(r.resumo.recuperavel.pis - r.resumo.recuperavelNoPrazo.pis, 594000); // 2019-01: 360 mil × 1,65%
+  assert.equal(r.resumo.recuperavel.pis, r.resumo.recuperavelNoPrazo.pis);
+  assert.equal(r.teses.find((t) => t.id === 'tema69').total.pis - r.teses.find((t) => t.id === 'tema69').totalNoPrazo.pis, 594000); // histórico interno
   const e = r.teses.find((t) => t.id === 'tema69').competencias.find((c) => c.arquivo.startsWith('E_'));
   assert.equal(e.possivelmentePrescrito, true);
+});
+
+test('MOTOR-007 competência exatamente no corte fica fora; mês seguinte entra', () => {
+  const sample = ler(arq('A_'));
+  sample.meta.competencia = '2021-10';
+  const noCorte = M.apurar([sample], { hoje: HOJE }).teses.find((t) => t.id === 'tema69');
+  assert.equal(noCorte.competencias[0].possivelmentePrescrito, true);
+  sample.meta.competencia = '2021-11';
+  const depoisDoCorte = M.apurar([sample], { hoje: HOJE }).teses.find((t) => t.id === 'tema69');
+  assert.equal(depoisDoCorte.competencias[0].possivelmentePrescrito, false);
+  assert.equal(depoisDoCorte.totalNoPrazo.pis, depoisDoCorte.total.pis);
 });
 
 test('MOTOR-005 monofásico tem prioridade e insumos/risco ficam fora do recuperável', () => {
@@ -50,7 +62,7 @@ test('MOTOR-005 monofásico tem prioridade e insumos/risco ficam fora do recuper
   const t69 = r.teses.find((t) => t.id === 'tema69');
   const dupla = t69.detalhes.filter((d) => d.status === 'Coberto pela tese dos monofásicos');
   dupla.forEach((d) => assert.equal(d.pis, 0, 'mesmo item não soma nas duas teses'));
-  const soma = (nat, k) => r.teses.filter((t) => t.natureza === nat).reduce((s, t) => s + t.total[k], 0);
+  const soma = (nat, k) => r.teses.filter((t) => t.natureza === nat).reduce((s, t) => s + t.totalNoPrazo[k], 0);
   assert.equal(r.resumo.recuperavel.pis, soma('credito', 'pis'));
   assert.ok(r.resumo.potencial.pis > 0 && r.resumo.risco.pis > 0);
 });

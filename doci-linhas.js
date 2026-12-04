@@ -4,7 +4,7 @@
   else root.DociLinhas = api;
 })(typeof window !== 'undefined' ? window : this, function () {
   function linhas(t, ajuste, arquivos) {
-    return (t.detalhes || []).filter(function (d) { return d.pis || d.cofins; }).map(function (d) {
+    return (t.detalhes || []).filter(function (d) { return !d.possivelmentePrescrito && (d.pis || d.cofins); }).map(function (d) {
       var nominal = Number(d.pis || 0) + Number(d.cofins || 0), atualizado = nominal;
       var competencia = (t.competencias || []).filter(function (c) { return c.competencia === d.competencia; })[0];
       var selic = ajuste && ajuste.linhas && ajuste.linhas.find(function (l) { return l.cnpj === d.cnpjMatriz && l.competencia === d.competencia; });

@@ -23,7 +23,7 @@
     return {
       arquivo: nome || null, documento: 'PGDAS-D',
       cnpj: null, nome: null, competencia: null, numero: null,
-      recibo: null, retificadora: false, transmissao: null,
+      recibo: null, reciboRetificado: null, motivoRetificacao: null, retificadora: false, transmissao: null,
       rpa: null, rbt12: null,
       atividades: [],   // [{descricao, receita, irpj, csll, cofins, pis, cpp, icms, ipi, iss, total}]
       totalDas: null,   // soma de todos os débitos
@@ -65,6 +65,8 @@
     if ((m = /Per[íi]odo de Apura[çc][ãa]o:\s*([^\n]+)/.exec(t))) r.competencia = competencia(m[1]);
     if ((m = /N[^\s]{0,3}\s*da Declara[çc][ãa]o:\s*([\d]+)/.exec(t))) r.numero = m[1];
     if ((m = /N[úu]mero do Recibo:\s*([\d.\-]+)/.exec(t))) r.recibo = m[1].trim();
+    if ((m = /Recibo da Declara[çc][ãa]o Retificada\s*[:\-]?\s*([\d.\-]+)/i.exec(t))) r.reciboRetificado = m[1].trim();
+    if ((m = /(?:Motivo|Justificativa) da retifica[çc][ãa]o\s*[:\-]?\s*([^\n]+)/i.exec(t))) r.motivoRetificacao = m[1].trim();
     if ((m = /Data e hor[áa]rio da transmiss[ãa]o.*?:\s*(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2})/.exec(t))) {
       var p = m[1]; r.transmissao = p.slice(6,10)+'-'+p.slice(3,5)+'-'+p.slice(0,2)+'T'+p.slice(11);
     }

@@ -22,6 +22,17 @@
     var m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(s || '');
     return m ? m[3] + '-' + m[2] + '-' + m[1] : null;
   }
+  function noPrazo(dataIso, hoje) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dataIso || ''))) return false;
+    var pagamento = new Date(dataIso + 'T00:00:00');
+    if (isNaN(pagamento.getTime()) || pagamento.toISOString().slice(0, 10) !== dataIso) return false;
+    var referencia = hoje instanceof Date ? new Date(hoje.getTime()) : new Date(hoje || Date.now());
+    var corte = new Date(referencia.getFullYear(), referencia.getMonth(), referencia.getDate());
+    corte.setFullYear(corte.getFullYear() - 5);
+    var isoCorte = corte.getFullYear() + '-' + String(corte.getMonth() + 1).padStart(2, '0') + '-' + String(corte.getDate()).padStart(2, '0');
+    var isoHoje = referencia.getFullYear() + '-' + String(referencia.getMonth() + 1).padStart(2, '0') + '-' + String(referencia.getDate()).padStart(2, '0');
+    return dataIso >= isoCorte && dataIso <= isoHoje;
+  }
   function competencia(s) {
     // "01/2024" ou "01/01/2024 a 31/01/2024" → "2024-01"
     var m = /(\d{2})\/(\d{4})/.exec(s || '');
@@ -219,13 +230,14 @@
       var pcc  = Number(pg.pisCofinsMono) || 0;
       var pi   = Number(pg.pisMono)  || 0;
       var co   = Number(pg.cofinsMono) || 0;
-      function matchCnpj(c) { return !cnpj || !c.cnpj || c.cnpj === cnpj; }
+      function matchCnpj(c) { return !cnpj || c.cnpj === cnpj; }
 
       // DAS pago para esta competência
-      var dasPago = comps.some(function(c) {
+      var das = comps.find(function(c) {
         return (c.tipo === 'DAS' || c.tipo === 'DAS-MEI') &&
                c.competencia === comp && matchCnpj(c) && !!c.dataPagamento;
       });
+      var dasPago = !!das;
 
       // DARF 8109 (PIS mono) ou 2172 (COFINS mono) → indício de compensação anterior via PERDCOMP
       var darfsMono = comps.filter(function(c) {
@@ -250,6 +262,8 @@
         pisMono: pi, cofinsMono: co, pisCofinsMono: pcc,
         status: status,
         dasPago: dasPago,
+        dataPagamento: das ? das.dataPagamento : null,
+        pagamentoNoPrazo: !!(das && noPrazo(das.dataPagamento)),
         compensado: compensado,
         valorCompensado: valorCompensado,
         recuperavel: recuperavel
@@ -269,6 +283,6 @@
     return Object.keys(por).sort().map(function(k) { return por[k]; });
   }
 
-  var api = { VERSAO: VERSAO, ehComprovante: ehComprovante, lerPdfTexto: lerPdfTexto, consolidar: consolidar, confrontar: confrontar };
+  var api = { VERSAO: VERSAO, ehComprovante: ehComprovante, lerPdfTexto: lerPdfTexto, consolidar: consolidar, confrontar: confrontar, noPrazo: noPrazo };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MotorComprovantes = api;
 })(this);

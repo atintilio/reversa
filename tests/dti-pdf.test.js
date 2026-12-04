@@ -41,6 +41,7 @@ test('DTI e dossiê usam a EFD real e geram todas as páginas em retrato', { ski
   const pdfs = [
     browser.GeradorMemoria.apresentar(res, 2022, { identificado: true }, { emissao: hoje, composicaoIcms: { credito: 100, saldoCredorATransportar: 50 } }),
     browser.GeradorMemoria.gerar(res, lidos, { emissao: hoje, dociReferencia: 'DTI de teste',
+      pgdas: [{ competencia: '2026-01', arquivo: 'PGDAS.pdf', pisMono: 10, cofinsMono: 20, pisCofinsMono: 30 }],
       dociLinhas: 'Tese de teste | 1.245,83 | Escrituração do cenário | Depuração pendente' }),
     browser.GeradorMemoria.sumario(res, { teses: [{ valorNoPrazo: 10 }] }, { emissao: hoje })
   ];
@@ -59,6 +60,8 @@ test('DTI e dossiê usam a EFD real e geram todas as páginas em retrato', { ski
       assert.match(pdf, /DOCI/);
       assert.match(pdf, /1\.245,83/);
       assert.match(pdf, /DTI de teste/);
+      assert.match(pdf, /Documentos para comprova/);
+      assert.match(pdf, /Falta documenta/);
     }
     else {
       assert.match(pdf, /ICMS\/IPI/);

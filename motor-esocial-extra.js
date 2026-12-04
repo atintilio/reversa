@@ -202,7 +202,7 @@
     function lancar(id, l, base, aliq, motivo) {
       if (!(base > 0)) return;
       var t = acc[id] = acc[id] || { id: id, nome: NOMES[id], base: 0, baseNoPrazo: 0, valor: 0, valorNoPrazo: 0, comps: {}, porComp: {}, rubricas: {} };
-      var v = base * aliq, noPrazo = l.comp >= limite;
+      var v = base * aliq, noPrazo = l.comp > limite;
       t.base += base; t.valor += v; t.comps[l.comp] = 1; t.porComp[l.comp] = (t.porComp[l.comp] || 0) + v;
       if (noPrazo) { t.baseNoPrazo += base; t.valorNoPrazo += v; }
       var x = t.rubricas[l.k] = t.rubricas[l.k] || { cod: l.cod, tab: l.tab, dsc: l.r ? l.r.dsc : '', natRubr: l.r ? l.r.natRubr : '', codIncCP: l.r ? l.r.codIncCP : '', motivo: motivo, base: 0 };
@@ -324,7 +324,7 @@
         var reg = regime(c); if (!reg.ok || reg.cprb || !baseComp[c]) return;
         var folha = baseComp[c] * CPP, cprb = Number(opts.receitaBruta[c]) * Number(opts.aliquotaCprb), eco = folha - cprb;
         if (eco <= 0) return;
-        t85.base += baseComp[c]; t85.valor += eco; t85.comps[c] = 1; t85.porComp[c] = eco; if (c >= limite) { t85.baseNoPrazo += baseComp[c]; t85.valorNoPrazo += eco; }
+        t85.base += baseComp[c]; t85.valor += eco; t85.comps[c] = 1; t85.porComp[c] = eco; if (c > limite) { t85.baseNoPrazo += baseComp[c]; t85.valorNoPrazo += eco; }
       });
       if (t85.valor > 0) planej = t85;
     } else if (opts.incluirChecklist) pedirDoc('T085', CHECKLIST.T085.documentos, CHECKLIST.T085.motivo);
@@ -360,12 +360,12 @@
       var t = acc[id];
       return { id: id, nome: t.nome, base: r2(t.base), baseNoPrazo: r2(t.baseNoPrazo), valor: r2(t.valor), valorNoPrazo: r2(t.valorNoPrazo),
         competencias: Object.keys(t.comps).length, condicional: true, condicao: CONDICOES[id] || null, natureza: 'credito', origem: 'esocial-extra',
-        porCompetencia: Object.keys(t.porComp).sort().map(function (c) { return { competencia: c, valor: r2(t.porComp[c]), noPrazo: c >= limite }; }),
+        porCompetencia: Object.keys(t.porComp).sort().map(function (c) { return { competencia: c, valor: r2(t.porComp[c]), noPrazo: c > limite }; }),
         rubricas: Object.keys(t.rubricas).map(function (k) { var x = t.rubricas[k]; return Object.assign({}, x, { base: r2(x.base) }); }).sort(function (a, b) { return b.base - a.base; }) };
     });
     if (planej) teses.push({ id: 'T085', nome: NOMES.T085, base: r2(planej.base), baseNoPrazo: r2(planej.baseNoPrazo), valor: r2(planej.valor), valorNoPrazo: r2(planej.valorNoPrazo),
       competencias: Object.keys(planej.comps).length, condicional: true, condicao: CONDICOES.T085, natureza: 'planejamento', origem: 'esocial-extra',
-      porCompetencia: Object.keys(planej.porComp).sort().map(function (c) { return { competencia: c, valor: r2(planej.porComp[c]), noPrazo: c >= limite }; }), rubricas: [] });
+      porCompetencia: Object.keys(planej.porComp).sort().map(function (c) { return { competencia: c, valor: r2(planej.porComp[c]), noPrazo: c > limite }; }), rubricas: [] });
     teses.sort(function (a, b) { return b.valorNoPrazo - a.valorNoPrazo; });
     if (Object.keys(foraEscopo).length && !forcar) avisos.push('Competências fora do escopo (classTrib diferente de 99) não foram calculadas: ' + Object.keys(foraEscopo).sort().join(', ') + '.');
     if (regimeNaoIdent) avisos.push('Regime não identificado em parte das competências: calculado como Lucro Real/Presumido.');

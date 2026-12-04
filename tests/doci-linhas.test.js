@@ -15,6 +15,14 @@ test('memória DOCI por item conserva o hash do SPED e concilia a Selic', () => 
     documento: 'NFe', item: '1', cstPis: undefined, cstCofins: undefined, cfop: undefined, pis: 40, cofins: 80, atualizado: 132 }]);
 });
 
+test('memória DOCI não leva linhas fora do recorte de cinco anos', () => {
+  const linhas = DociLinhas.linhas({ detalhes: [
+    { competencia: '2020-01', arquivo: 'antigo.txt', linha: 1, pis: 100, cofins: 200, possivelmentePrescrito: true },
+    { competencia: '2025-01', arquivo: 'recente.txt', linha: 2, pis: 10, cofins: 20, possivelmentePrescrito: false }
+  ] });
+  assert.deepEqual(linhas.map((l) => l.origem), ['recente.txt']);
+});
+
 const pasta = process.env.REVERSA_EFD_TEST_DIR;
 test('reprocessamento real conserva uma linha por item apurado e concilia total da tese', { skip: !pasta }, () => {
   const arquivos = fs.readdirSync(pasta).filter((n) => /\.txt$/i.test(n)).map((nome) => ({
@@ -23,7 +31,7 @@ test('reprocessamento real conserva uma linha por item apurado e concilia total 
   const res = Motor.apurar(arquivos.map((a) => Motor.lerEfdContribuicoes(a.texto, a.nome)), { hoje: new Date('2026-11-27T15:00:00Z') });
   const linhas = res.teses.flatMap((t) => DociLinhas.linhas(t, null, arquivos));
   const totalLinhas = linhas.reduce((s, l) => s + l.pis + l.cofins, 0);
-  const totalTeses = res.teses.reduce((s, t) => s + t.total.pis + t.total.cofins, 0);
+  const totalTeses = res.teses.reduce((s, t) => s + t.totalNoPrazo.pis + t.totalNoPrazo.cofins, 0);
   assert.equal(totalLinhas, totalTeses);
   assert.ok(linhas.every((l) => /^[a-f0-9]{64}$/.test(l.sourceHash)));
   assert.ok(linhas.every((l) => l.registro === 'C170' && l.campo === 'VL_ITEM' && l.documento));

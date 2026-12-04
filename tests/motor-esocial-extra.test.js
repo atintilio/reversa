@@ -46,10 +46,13 @@ test('EXT-001: T077, T078, T079, T081, T086 calculam base × (CPP + RAT×FAP + t
   assert.equal(t.T080, undefined); assert.equal(r.teses.length, 5, 'salário base não vira tese');
 });
 
-test('EXT-002: prazo por competência: fora dos 5 anos entra em valor, não em valorNoPrazo', () => {
-  const r = run([s1200('1', '2025-03', [['001', '5000'], ['101', '1000']]), s1200('1', '2021-01', [['001', '5000'], ['101', '1000']])]);
-  assert.equal(T(r).T077.valor, c2(2000 * ALIQ)); assert.equal(T(r).T077.valorNoPrazo, c2(1000 * ALIQ));
+test('EXT-002: competência de corte excluída; somente competências posteriores entram no potencial', () => {
+  const r = run([s1200('1', '2025-03', [['001', '5000'], ['101', '1000']]), s1200('1', '2021-01', [['001', '5000'], ['101', '1000']]),
+    s1200('2', '2021-10', [['001', '5000'], ['101', '1000']]), s1200('3', '2021-11', [['001', '5000'], ['101', '1000']])]);
+  assert.equal(T(r).T077.valor, c2(4000 * ALIQ)); assert.equal(T(r).T077.valorNoPrazo, c2(2000 * ALIQ));
   assert.equal(T(r).T077.porCompetencia.find((x) => x.competencia === '2021-01').noPrazo, false);
+  assert.equal(T(r).T077.porCompetencia.find((x) => x.competencia === '2021-10').noPrazo, false);
+  assert.equal(T(r).T077.porCompetencia.find((x) => x.competencia === '2021-11').noPrazo, true);
 });
 
 test('EXT-003: T080 diárias até 50% da remuneração entram; acima de 50% ficam de fora com aviso', () => {

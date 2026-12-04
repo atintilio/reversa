@@ -847,7 +847,7 @@
     var hoje = opts.hoje || new Date();
     var extras = opts.ncmsExtras || [];
     extrasGlobais = extras;
-    var limite = new Date(hoje.getFullYear() - 5, hoje.getMonth(), 1); // corte aproximado de 5 anos
+    var corte5anos = (hoje.getFullYear() - 5) + '-' + String(hoje.getMonth() + 1).padStart(2, '0');
     var avisos = [], porChave = {};
 
     lidos.forEach(function (l) {
@@ -881,7 +881,7 @@
       lc.itens++; t.total.itens++;
       if (pis || cofins) { lc.itensComValor++; t.total.itensComValor++; }
       lc.pis += pis; lc.cofins += cofins; t.total.pis += pis; t.total.cofins += cofins;
-      if (!prescrito) { t.totalNoPrazo.pis += pis; t.totalNoPrazo.cofins += cofins; }
+      if (!prescrito && id !== 'saldoCredor') { t.totalNoPrazo.pis += pis; t.totalNoPrazo.cofins += cofins; }
     }
 
     // Índice de ICMS-ST de entradas de todos os arquivos usados (mesmo CNPJ/estabelecimento)
@@ -897,8 +897,7 @@
 
     usados.forEach(function (l) {
       var comp = l.meta.competencia;
-      var di = l.meta.dtIni;
-      var prescrito = di ? new Date(di.ano, di.mes - 1, 1) < limite : false;
+      var prescrito = comp <= corte5anos;
       var naoCumulativo = l.meta.regimeCodigo === '1' || l.meta.regimeCodigo === '3';
       regimes[l.meta.regime || '—'] = 1;
       var cKey = l.meta.cnpj + '|' + comp;
@@ -1005,7 +1004,7 @@
       }
       lista.forEach(function (l) {
         if (!(l.meta.regimeCodigo === '1' || l.meta.regimeCodigo === '3')) { T.valeTransporte.avisos.push('Competência ' + comp + ' (' + l.meta.cnpj + '): regime cumulativo, sem crédito de PIS/COFINS.'); return; }
-        var di = l.meta.dtIni, prescrito = di ? new Date(di.ano, di.mes - 1, 1) < limite : false;
+        var prescrito = comp <= corte5anos;
         var ja = e.raiz != null ? jaTotal : ((l.vtApropriado && l.vtApropriado.base) || 0);
         var desconhecido = e.desc == null, desc = desconhecido ? Math.round(e.bruto * VT_DESCONTO_PADRAO) : e.desc; // sem dado real: desconto padrão de 6% sobre o valor pago (revisão final após contrato)
         var base = Math.max(0, e.bruto - desc - ja);
@@ -1077,7 +1076,7 @@
       if (r.apropriacao && r.apropriacao !== '2') { T.veiculosUsados.avisos.push(tag + 'não aplicável: os créditos não são apropriados por rateio proporcional (0110, IND_APRO_CRED = ' + r.apropriacao + ').'); return; }
       if (!r.rec || !(r.rec.total > 0)) { T.veiculosUsados.avisos.push(tag + 'EFD sem o registro 0111 (receita bruta para o rateio): não foi possível recalcular o coeficiente.'); return; }
       if (!(e.custo > 0)) { T.veiculosUsados.avisos.push(tag + 'venda de usados de ' + formatarReais(e.venda) + ' identificada (' + e.origemVenda + '), mas o custo de aquisição não foi identificado: informe-o em opts.veiculosUsados para calcular a margem.'); return; }
-      var di = l.meta.dtIni, prescrito = di ? new Date(di.ano, di.mes - 1, 1) < limite : false;
+      var prescrito = comp <= corte5anos;
       var nc = r.rec.ncTrib + r.rec.ncNt + r.rec.ncExp, margem = Math.max(0, e.venda - e.custo), reduz = e.venda - margem;
       var coefDecl = nc / r.rec.total, den = r.rec.total - reduz, coefNovo = den > 0 ? nc / den : coefDecl;
       var pct = function (x) { return (Math.round(x * 10000) / 100).toFixed(2) + '%'; };
@@ -1125,10 +1124,11 @@
       credAprov.total.pis += ca.pis; credAprov.total.cofins += ca.cofins;
     });
     credAprov.linhas.sort(function (a, b) { return a.competencia < b.competencia ? -1 : 1; });
+    if (T.saldoCredor) T.saldoCredor.avisos.push('Saldo transportado informado em M100/M500 não entrou no potencial: os registros lidos não demonstram a competência de formação nem o saldo ainda disponível após utilizações anteriores.');
     var recuperavel = { pis: 0, cofins: 0 }, recuperavelNoPrazo = { pis: 0, cofins: 0 }, potencial = { pis: 0, cofins: 0 }, risco = { pis: 0, cofins: 0 };
     teses.forEach(function (t) {
       if (t.natureza === 'credito') {
-        recuperavel.pis += t.total.pis; recuperavel.cofins += t.total.cofins;
+        recuperavel.pis += t.totalNoPrazo.pis; recuperavel.cofins += t.totalNoPrazo.cofins;
         recuperavelNoPrazo.pis += t.totalNoPrazo.pis; recuperavelNoPrazo.cofins += t.totalNoPrazo.cofins;
       } else if (t.natureza === 'potencial') { potencial.pis += t.totalNoPrazo.pis; potencial.cofins += t.totalNoPrazo.cofins; }
       else if (t.natureza === 'risco') { risco.pis += t.total.pis; risco.cofins += t.total.cofins; }

@@ -19,7 +19,7 @@
   function tag(xml, nome) { var m = new RegExp('<(?:\\w+:)?' + nome + '>([^<]*)<').exec(xml); return m ? m[1].trim() : ''; }
   function competencia(mmaaaa) { var m = /^(\d{2})\/?(\d{4})$/.exec(mmaaaa || ''); return m ? m[2] + '-' + m[1] : null; }
   function codFmt(c) { c = String(c || '').replace(/\D/g, ''); return c.length === 6 ? c.slice(0, 4) + '-' + c.slice(4) : c; }
-  function base(nome) { return { arquivo: nome || null, documento: null, cnpj: null, nome: null, competencia: null, recibo: null, retificadora: null, transmissao: null, origens: [], debitos: [], totais: {}, erros: [], avisos: [] }; }
+  function base(nome) { return { arquivo: nome || null, documento: null, cnpj: null, nome: null, competencia: null, recibo: null, reciboRetificado: null, motivoRetificacao: null, retificadora: null, transmissao: null, origens: [], debitos: [], totais: {}, erros: [], avisos: [] }; }
   function fechar(r) {
     if (!r.cnpj) r.erros.push('CNPJ não encontrado.');
     if (!r.competencia) r.erros.push('Período de apuração não encontrado.');
@@ -40,7 +40,8 @@
     r.nome = tag(x, 'nomeContribuinte') || null;
     r.competencia = competencia(tag(x, 'perApuracao'));
     r.recibo = tag(x, 'numeroRecibo') || null;
-    r.retificadora = !!tag(x, 'numRecibo'); // numRecibo = recibo da declaração retificada
+    r.reciboRetificado = tag(x, 'numRecibo') || null;
+    r.retificadora = !!r.reciboRetificado; // numRecibo = recibo da declaração retificada
     var dh = tag(x, 'dataHoraTransmissao').replace(/\D/g, ''); r.transmissao = dh.length >= 14 ? dh.slice(0, 4) + '-' + dh.slice(4, 6) + '-' + dh.slice(6, 8) + 'T' + dh.slice(8, 10) + ':' + dh.slice(10, 12) + ':' + dh.slice(12, 14) : null;
     var re = /<(?:\w+:)?CreditoTributarioApurado>([\s\S]*?)<\/(?:\w+:)?CreditoTributarioApurado>/g, m;
     while ((m = re.exec(x))) {
@@ -62,7 +63,9 @@
     else if ((m = /\n([^\n]+)\nNome do Contribuinte[^\n]*\n([A-Z .&-]{2,})\n/.exec(t))) r.nome = (m[1] + ' ' + m[2]).trim();
     if ((m = /Per[íi]odo (?:de )?apura[çc][ãa]o\s+(\d{2}\/\d{4})/i.exec(t))) r.competencia = competencia(m[1]);
     if ((m = /N[úu]mero do Recibo\s+(\d{6,})/.exec(t))) r.recibo = m[1];
+    if ((m = /Recibo da Declara[çc][ãa]o Retificada\s+(\d{6,})/i.exec(t))) r.reciboRetificado = m[1];
     r.retificadora = /Declara[çc][ãa]o Retificadora\s+Sim/i.test(t) || /Recibo da Declara[çc][ãa]o Retificada\s+\d/i.test(t);
+    if ((m = /(?:Motivo|Justificativa) da retifica[çc][ãa]o\s*[:\-]?\s*([^\n]+)/i.exec(t))) r.motivoRetificacao = m[1].trim();
     if ((m = /(\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2}:\d{2})/.exec(t))) r.transmissao = m[3] + '-' + m[2] + '-' + m[1] + 'T' + m[4];
     var re = /\d+ \/ (eSocial|Reinf RET|Reinf CP|MIT)\s*$/gm;
     while ((m = re.exec(t))) { var o2 = /Reinf/.test(m[1]) ? 'EFD-Reinf' : m[1]; if (r.origens.indexOf(o2) < 0) r.origens.push(o2); }

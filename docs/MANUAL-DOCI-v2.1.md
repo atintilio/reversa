@@ -15,7 +15,13 @@ A NF-e é orientada pela tese: monofásico requer a nota de saída; crédito de 
 
 ## Classificação
 
-Uma linha sem regime identificado ou sem qualquer fonte legalmente devida é `potencial_em_validacao`. A classificação `elegivel_para_execucao` exige todas as fontes da matriz, memória reproduzível, conciliação de pagamento/uso e documentos preservados. A aprovação no servidor é bloqueada quando a linha DOCI tiver fontes pendentes.
+Uma linha sem regime identificado ou sem qualquer fonte legalmente devida é `potencial_em_validacao`. A classificação `elegivel_para_execucao` exige todas as fontes da matriz, memória reproduzível, conciliação de pagamento/uso e documentos preservados. Documento não localizado deve aparecer como pendência curta, vinculada ao período observado; a ausência não bloqueia a geração do relatório e pode ser suprida por evidência alternativa apresentada pelo cliente.
+
+## Lacunas por período e anexo de retificações
+
+O DOCI lista documentos não localizados por CNPJ e competência. Lacunas de EFD-Contribuições e PGDAS-D são apontadas apenas entre a primeira e a última competência presente no conjunto processado; isso não equivale a uma consulta ao e-CAC. Para o previdenciário, a verificação usa competências identificadas no eSocial e compara DCTFWeb e guias/comprovantes processados.
+
+A planilha Excel de declarações retificadas é um anexo separado do DOCI. Ela compara valores extraídos da original e da última retificadora localizada para a competência, identifica arquivos e recibos disponíveis e informa a diferença. A razão da alteração só é preenchida se estiver expressamente nos documentos; caso contrário, a planilha registra que não foi informada no material analisado.
 
 ## Separação de esferas
 
