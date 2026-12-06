@@ -40,6 +40,7 @@ function parsedBody(raw, type) {
 
 function apiHandler(pathname) {
   if (pathname.startsWith('/api/v1/') || pathname === '/api/v1') return require('./api/v1/[...route].js');
+  if (pathname.startsWith('/api/diagnostico/') || pathname === '/api/diagnostico') return require('./api/diagnostico.js');
   const rel = pathname.replace(/^\/+|\/+$/g, '');
   if (!/^api\/[a-z0-9\-/]+$/i.test(rel) || rel.startsWith('api/v1')) return null;
   const file = path.join(ROOT, `${rel}.js`);
