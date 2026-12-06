@@ -110,6 +110,11 @@
     'C185': { CST: 1, CFOP: 2, VL_ITEM: 3, VL_DESC: 4, VL_BC: 5, ALIQ: 6, VL_TRIB: 9 },
     'M100': { COD_CRED: 1, IND_CRED_ORI: 2, VL_CRED: 7, VL_CRED_DISP: 11, IND_DESC_CRED: 12, VL_CRED_DESC: 13, SLD_CRED: 14 },
     'M500': { COD_CRED: 1, IND_CRED_ORI: 2, VL_CRED: 7, VL_CRED_DISP: 11, IND_DESC_CRED: 12, VL_CRED_DESC: 13, SLD_CRED: 14 },
+    // ---- Bloco A: notas fiscais de serviços (NFS-e) — VL_ISS para o Tema 118.
+    'A010': { CNPJ: 1 },
+    'A100': { IND_OPER: 1, COD_PART: 2, COD_SIT: 3, NUM_DOC: 4, DT_DOC: 6, VL_DOC: 8,
+              VL_ISS: 13, VL_PIS: 14, VL_COFINS: 15, CST_PIS: 16, VL_BC_PIS: 17, ALIQ_PIS: 18,
+              CST_COFINS: 20, VL_BC_COFINS: 21, ALIQ_COFINS: 22 },
     // ---- Bloco F e apuração M (Guia Prático da EFD-Contribuições; REG = índice 0). Ver nota de fontes abaixo.
     'F010': { CNPJ: 1 },
     'F100': { IND_OPER: 1, COD_PART: 2, COD_ITEM: 3, DT_OPER: 4, VL_OPER: 5, CST_PIS: 6, VL_BC_PIS: 7, ALIQ_PIS: 8, VL_PIS: 9,
@@ -154,6 +159,7 @@
   //   e a Tabela 4.3.7 (NAT_BC_CRED) completa; só 05 e 06 foram rotuladas, a partir das 12 EFD de teste e do enunciado.
   var MIN_CAMPOS = { '0000': 11, '0140': 4, '0200': 9, 'C010': 3, 'C100': 27, 'C170': 36, 'C180': 8, 'C181': 10, 'C185': 10, 'M100': 15, 'M500': 15,
                        // Mínimos permissivos (só até os campos que o motor usa), para não perder registros com cauda truncada.
+                       'A010': 2, 'A100': 23,
                        'F010': 2, 'F100': 15, 'F120': 15, 'F130': 18, 'F150': 12, 'F500': 16, 'F510': 16, 'F550': 16, 'F560': 16, 'M200': 13, 'M210': 12, 'M600': 13, 'M610': 12 };
   var NAT_BC_CRED_ROTULO = { '05': 'Aluguéis de prédios locados de pessoa jurídica', '06': 'Aluguéis de máquinas e equipamentos locados de pessoa jurídica' };
   var NAT_ALUGUEL = { '05': 1, '06': 1 };
@@ -321,7 +327,7 @@
     var estab = null, estab0140 = null, doc = null, docTemItem = false, qtd9999 = null, c180 = null;
     var cadastro = {};   // "cnpj|cod" e "*|cod" -> {ncm, descr, exIpi, unid}
     var estabF = null;
-    var F = { f100: [], f120: [], f130: [], f150: [], f500: [], f510: [], f550: [], f560: [] };
+    var F = { f100: [], f120: [], f130: [], f150: [], f500: [], f510: [], f550: [], f560: [], a100: [] };
     var M = { m200: [], m210: [], m600: [], m610: [] };
     var descartes = {};            // 'sit:02' / 'oper:2' -> {tipo, valor, notas, itens}
     var pontos = {}, ambiguos = {}; // registro -> {n, ex}
@@ -485,6 +491,14 @@
             cstCofins: f[k.CST_COFINS], bcCofins: cv(f[k.VL_BC_COFINS]), aliqCofins: aliquota(f[k.ALIQ_COFINS]), vlCofins: cv(f[k.VL_COFINS])
           };
           (doc.saida ? res.itens : res.entradas).push(it);
+        } else if (reg === 'A010') {
+          estabF = f[L.A010.CNPJ] || null;
+        } else if (reg === 'A100') {
+          var aA = L.A100;
+          F.a100.push({ linha: nLinha, estab: estabF, numDoc: f[aA.NUM_DOC] || '', data: (data(f[aA.DT_DOC]) || {}).iso || '',
+            vlDoc: cv(f[aA.VL_DOC]), vlIss: cv(f[aA.VL_ISS]),
+            cstPis: f[aA.CST_PIS] || '', bcPis: cv(f[aA.VL_BC_PIS]), aliqPis: aliquota(f[aA.ALIQ_PIS]), vlPis: cv(f[aA.VL_PIS]),
+            cstCofins: f[aA.CST_COFINS] || '', bcCofins: cv(f[aA.VL_BC_COFINS]), aliqCofins: aliquota(f[aA.ALIQ_COFINS]), vlCofins: cv(f[aA.VL_COFINS]) });
         } else if (reg === 'F010') {
           estabF = f[L.F010.CNPJ] || null;
         } else if (reg === 'F100') {
@@ -551,6 +565,7 @@
     fecharDoc();
 
     res.blocoF = resumirBlocoF(F);
+    res.a100 = F.a100;
     // vale-transporte já lançado como crédito no F100 (descrição): abatido da base da tese valeTransporte para não duplicar crédito já tomado
     res.vtApropriado = { base: 0, pis: 0, cofins: 0, lancamentos: 0 };
     F.f100.forEach(function (x) {
@@ -720,10 +735,10 @@
       classificacao: 'Em disputa — validar (amparo em solução de consulta, sem precedente judicial vinculante)', natureza: 'potencial', regimes: 'Só empresa com os dois regimes (Lucro Real, cumulativo e não cumulativo, com rateio proporcional)', calculada: true,
       fundamento: 'Lei 9.716/1998, art. 5º (equiparação da venda de veículos usados à consignação); Leis 10.637/2002 e 10.833/2003, art. 3º, §§ 7º a 9º, e arts. 8º, VII, "c", e 10, VII, "c"; IN SRF 247/2002, art. 100, e IN SRF 404/2004, art. 21; Parecer Cosit 45/2003; Solução de Consulta Cosit 543/2017 (19/12/2017): na equiparação a receita de usados é só a margem (venda menos custo de aquisição), também no rateio dos créditos comuns. Fontes consultadas são secundárias: conferir o texto oficial da SC 543/2017.' },
     { id: 'tema118', nome: 'Exclusão do ISS da base do PIS/COFINS', curto: 'ISS na base (Tema 118)',
-      classificacao: 'Em julgamento — alto risco', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Em julgamento — alto risco', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, RE 592.616 (Tema 118): placar empatado em 5 x 5, julgamento retirado da pauta de 25/02/2026. Só por ação judicial; não entra no recuperável.' },
     { id: 'tema1067', nome: 'Exclusão do PIS/COFINS da própria base', curto: 'PIS/COFINS na própria base (Tema 1067)',
-      classificacao: 'Pendente no STF — alto risco', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Pendente no STF — alto risco', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, RE 1.233.096 (Tema 1.067), sem data de julgamento. Só por ação judicial; não entra no recuperável.' },
     { id: 'tema1093', nome: 'Crédito na compra de monofásicos para revenda', curto: 'Crédito na compra de monofásicos',
       classificacao: 'Desfavorável — não recomendada', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: false,
@@ -759,7 +774,15 @@
       ['pis', 'PIS potencial', 'm'], ['cofins', 'COFINS potencial', 'm'], ['status', 'Situação', 't']],
     lei14592: [
       ['data', 'Data', 't'], ['doc', 'NF', 't'], ['codItem', 'Produto', 't'], ['cfop', 'CFOP', 't'], ['vlItem', 'Valor item', 'm'], ['vlIcms', 'ICMS', 'm'],
-      ['bcPis', 'Base do crédito', 'm'], ['excessoPis', 'ICMS na base', 'm'], ['pis', 'PIS em risco', 'm'], ['cofins', 'COFINS em risco', 'm'], ['status', 'Situação', 't']]
+      ['bcPis', 'Base do crédito', 'm'], ['excessoPis', 'ICMS na base', 'm'], ['pis', 'PIS em risco', 'm'], ['cofins', 'COFINS em risco', 'm'], ['status', 'Situação', 't']],
+    tema118: [
+      ['competencia', 'Competência', 't'], ['cnpjMatriz', 'CNPJ', 't'], ['arquivo', 'Arquivo', 't'],
+      ['numDoc', 'NF Serviço', 't'], ['data', 'Data', 't'],
+      ['vlIss', 'ISS', 'm'], ['pis', 'PIS crédito', 'm'], ['cofins', 'COFINS crédito', 'm'], ['status', 'Situação', 't']],
+    tema1067: [
+      ['data', 'Data', 't'], ['doc', 'NF', 't'], ['item', 'Item', 't'], ['cfop', 'CFOP', 't'], ['vlItem', 'Valor item', 'm'],
+      ['bcPis', 'Base PIS decl.', 'm'], ['vlPis', 'PIS declarado', 'm'], ['vlCofins', 'COFINS declarado', 'm'],
+      ['excessoPis', 'PIS sobre si mesmo', 'm'], ['pis', 'Crédito PIS', 'm'], ['cofins', 'Crédito COFINS', 'm'], ['status', 'Situação', 't']]
   };
 
   /**
@@ -975,6 +998,20 @@
           if (st.semEntrada) { stSemEntrada.receita += it.vlItem - it.vlDesc; stSemEntrada.itens++; }
           lancar('icmsSt', l, comp, prescrito, Object.assign({}, it, { stAtribuido: st.stAtribuido, excessoPis: st.excessoPis, excessoCofins: st.excessoCofins, status: st.status }), st.pis, st.cofins);
         }
+
+        // tema1067: exclusão do PIS/COFINS da própria base. Excesso = aliq * (vlPis + vlCofins).
+        if (CST_TRIBUTADOS[it.cstPis] || CST_TRIBUTADOS[it.cstCofins]) {
+          var exP67 = 0, exC67 = 0;
+          var excBase67 = (it.vlPis || 0) + (it.vlCofins || 0);
+          if (CST_TRIBUTADOS[it.cstPis] && it.aliqPis > 0 && excBase67 > 0)
+            exP67 = Math.round(it.aliqPis / 100 * excBase67);
+          if (CST_TRIBUTADOS[it.cstCofins] && it.aliqCofins > 0 && excBase67 > 0)
+            exC67 = Math.round(it.aliqCofins / 100 * excBase67);
+          if (exP67 || exC67)
+            lancar('tema1067', l, comp, prescrito,
+              Object.assign({}, it, { excessoPis: exP67, status: 'Crédito potencial — aguardar julgamento STF' }),
+              exP67, exC67);
+        }
       });
 
       (l.consolidados || []).forEach(function (it) {
@@ -990,7 +1027,25 @@
           if (rk) lancar('lei14592', l, comp, prescrito, Object.assign({}, e, { excessoPis: rk.excessoPis, excessoCofins: rk.excessoCofins, status: rk.status }), rk.pis, rk.cofins);
         });
       }
+
+      // tema118 — exclusão do ISS da base do PIS/COFINS (Bloco A, registros A100)
+      (l.a100 || []).forEach(function (a) {
+        if (!a.vlIss) return;
+        var exP = 0, exC = 0;
+        if (CST_TRIBUTADOS[a.cstPis] && a.aliqPis > 0 && a.bcPis > 0)
+          exP = Math.round(Math.min(a.vlIss, a.bcPis) * a.aliqPis / 100);
+        if (CST_TRIBUTADOS[a.cstCofins] && a.aliqCofins > 0 && a.bcCofins > 0)
+          exC = Math.round(Math.min(a.vlIss, a.bcCofins) * a.aliqCofins / 100);
+        if (exP || exC)
+          lancar('tema118', l, comp, prescrito,
+            { numDoc: a.numDoc, data: a.data, vlIss: a.vlIss, bcPis: a.bcPis,
+              status: 'Crédito potencial — aguardar julgamento STF (RE 592.616, Tema 118)' }, exP, exC);
+      });
     });
+
+    // Aviso interno: STF (não bloqueia o cálculo)
+    T.tema118.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 592.616, Tema 118 — placar 5 × 5, sem data para retomada. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
+    T.tema1067.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 1.233.096, Tema 1.067 — sem data de julgamento. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
 
     var ultimoPorCnpj = {};
     usados.forEach(function (l) { if (!ultimoPorCnpj[l.meta.cnpj] || l.meta.competencia > ultimoPorCnpj[l.meta.cnpj].meta.competencia) ultimoPorCnpj[l.meta.cnpj] = l; });
