@@ -790,7 +790,7 @@
       classificacao: 'Judicial — analisar cabimento', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
       fundamento: 'STF, ARE 1.294.788 (Tema 1.079, pendente) e jurisprudência dos TRFs: controvérsia sobre a limitação da base das contribuições destinadas a terceiros (SENAI, SESI, SENAC etc.) a 20 salários mínimos. Exige análise da folha de pagamento e GFIP/eSocial.' },
     { id: 'creditosExtemporaneos', tese: 'T012', nome: 'Créditos extemporâneos de PIS/COFINS', curto: 'PIS/COFINS créditos extemporâneos',
-      classificacao: 'Consolidada em lei', natureza: 'credito', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Consolidada em lei', natureza: 'credito', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'IN RFB 2.121/2022, art. 173: créditos não aproveitados no período de apuração podem ser aproveitados em competências posteriores dentro do prazo de 5 anos (CTN, art. 168). Exige reconstituição da escrituração de períodos anteriores.' },
     { id: 'icmsImobilizado', tese: 'T013', nome: 'Créditos de ICMS sobre ativo imobilizado', curto: 'ICMS — ativo imobilizado',
       classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
@@ -811,7 +811,7 @@
       classificacao: 'Consolidada em lei', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, VI e VII; IN RFB 2.121/2022, arts. 169 a 175. Crédito calculado sobre depreciação de máquinas, equipamentos e edificações. Exige controle do ativo imobilizado (SPED Contábil/ECD) e planilha de depreciação; não disponível no EFD-Contribuições.' },
     { id: 'servicosEssenciais', tese: 'T020', nome: 'Créditos de PIS/COFINS sobre serviços essenciais à atividade', curto: 'PIS/COFINS — serviços essenciais',
-      classificacao: 'Caso a caso — Tema 779/780', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Caso a caso — Tema 779/780', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'STJ, REsp 1.221.170 (Temas 779 e 780); IN RFB 2.121/2022, art. 176. Crédito sobre serviços contratados na atividade-fim (manutenção, TI, segurança, limpeza industrial, locação de máquinas). Exige análise de contratos e notas de serviços; EFD-Contribuições registra via Block A, mas a essencialidade requer análise do objeto do contrato.' },
     { id: 'icmsStErro', tese: 'T021', nome: 'ICMS-ST pago indevidamente por erro de apuração', curto: 'ICMS-ST — erro de apuração',
       classificacao: 'Restituível (via administrativa estadual)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
@@ -895,16 +895,16 @@
       classificacao: 'Pacificada (ADC 49/ADI 1.945)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
       fundamento: 'STF, ADC 49/ADI 1.945: transferências entre filiais do mesmo contribuinte não constituem fato gerador do ICMS. LC 204/2023 regulamentou o aproveitamento do crédito. Exige análise das notas de transferência no SPED Fiscal; não disponível no EFD-Contribuições.' },
     { id: 'bensServicosNc', tese: 'T055', nome: 'PIS/COFINS — créditos sobre bens e serviços utilizados na atividade', curto: 'PIS/COFINS — bens e serviços na atividade',
-      classificacao: 'Caso a caso — Tema 779/780', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Caso a caso — Tema 779/780', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'STJ, REsp 1.221.170 (Temas 779 e 780); IN RFB 2.121/2022, arts. 176 e 177. Crédito ampliado sobre insumos (critério de essencialidade/relevância). Exige análise de contratos e NFs de serviços e bens; EFD-Contribuições registra parcialmente (Block C e A).' },
     { id: 'embalagens', tese: 'T056', nome: 'PIS/COFINS sobre embalagens e materiais de acondicionamento', curto: 'PIS/COFINS — embalagens',
-      classificacao: 'Consolidada em lei', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Consolidada em lei', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, II; IN RFB 2.121/2022, art. 176. Crédito sobre embalagens e materiais de acondicionamento utilizados na produção ou comercialização. Exige análise das entradas no EFD-Contribuições (CFOP e descrição dos itens).' },
     { id: 'manutencaoAtivos', tese: 'T057', nome: 'PIS/COFINS sobre manutenção e conservação de máquinas e ativos', curto: 'PIS/COFINS — manutenção de ativos',
       classificacao: 'Consolidada em lei, caso a caso', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, II e IX; Solução de Consulta COSIT 101/2021. Crédito sobre peças, serviços de manutenção e conservação de bens do ativo imobilizado. Exige análise das NFs de entrada e dos contratos; EFD-Contribuições registra parcialmente.' },
     { id: 'combustivelPisCofins', tese: 'T058', nome: 'PIS/COFINS sobre combustíveis (transporte, agro e indústria)', curto: 'PIS/COFINS — combustíveis',
-      classificacao: 'Consolidada em lei, limitada a CFOPs', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Consolidada em lei, limitada a CFOPs', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, II; IN RFB 2.121/2022, art. 176. Crédito sobre combustíveis utilizados em veículos próprios na atividade de transporte, produção ou colheita. Exige análise do tipo de uso e das NFs (EFD-Contribuições registra parcialmente por CFOP).' },
     { id: 'prevRevisaoRubricas', tese: 'T059', nome: 'Contribuições previdenciárias — revisão de rubricas e incidências', curto: 'INSS — revisão de rubricas',
       classificacao: 'Revisão operacional', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
@@ -1318,6 +1318,64 @@
           ciap.total, 0);
       else if ((opts.efdIcms || []).length && T.icmsImobilizado)
         T.icmsImobilizado.avisos.push('ATENÇÃO: EFD ICMS/IPI carregado mas sem parcela CIAP (G125.VL_PARC_APROP) para ' + l.meta.cnpj + ' em ' + comp + '. Verifique se o arquivo do período está incluído, se o Bloco G foi escriturado e se o campo VL_PARC_APROP está preenchido (não pode ser zero ou vazio).');
+
+    // creditosExtemporaneos — registros 1100/1500 (VL_CRED_EXT_APU)
+    if (naoCumulativo) {
+      var extPis = 0, extCofins = 0;
+      (l.creditosPosicao || []).forEach(function (p) {
+        if (p.creditoExtemporaneo > 0) {
+          if (p.tributo === 'pis') extPis += p.creditoExtemporaneo;
+          else extCofins += p.creditoExtemporaneo;
+        }
+      });
+      if (extPis || extCofins)
+        lancar('creditosExtemporaneos', l, comp, prescrito,
+          { status: 'Créditos extemporâneos declarados nos registros 1100/1500 — conferir prazo de 5 anos (CTN art. 168) e reconstituição da escrituração' }, extPis, extCofins);
+    }
+
+    // servicosEssenciais — Block A: NFs de serviços com PIS/COFINS declarado
+    if (naoCumulativo) {
+      var sPis = 0, sCofins = 0, sN = 0;
+      (l.a100 || []).forEach(function (a) { if (a.vlPis || a.vlCofins) { sPis += a.vlPis || 0; sCofins += a.vlCofins || 0; sN++; } });
+      if (sPis || sCofins)
+        lancar('servicosEssenciais', l, comp, prescrito,
+          { lancamentos: sN, status: 'Serviços Block A com PIS/COFINS declarado (' + sN + ' NF(s)) — conferir essencialidade à atividade (Temas 779/780 STJ); pode haver sobreposição com retencoesFederais' }, sPis, sCofins);
+    }
+
+    // embalagens — Block C, CFOP 1.052/2.052 ou descrição
+    if (naoCumulativo) {
+      var emPis = 0, emCofins = 0, emN = 0;
+      (l.entradas || []).forEach(function (e) {
+        if (!(e.vlPis || e.vlCofins)) return;
+        var cfop = String(e.cfop || ''), desc = String(e.descricao || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        if (/^[12]\.052/.test(cfop) || /EMBAL|ACONDICION/.test(desc)) { emPis += e.vlPis || 0; emCofins += e.vlCofins || 0; emN++; }
+      });
+      if (emPis || emCofins)
+        lancar('embalagens', l, comp, prescrito,
+          { lancamentos: emN, status: 'Embalagens/acondicionamento com PIS/COFINS declarado (' + emN + ' item(ns), CFOP 1.052/2.052 ou descrição) — conferir uso na produção ou comercialização' }, emPis, emCofins);
+    }
+
+    // combustivelPisCofins — Block C, CFOP 1.653/2.653 ou descrição
+    if (naoCumulativo) {
+      var cbPis = 0, cbCofins = 0, cbN = 0;
+      (l.entradas || []).forEach(function (e) {
+        if (!(e.vlPis || e.vlCofins)) return;
+        var cfop = String(e.cfop || ''), desc = String(e.descricao || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        if (/^[12]\.653/.test(cfop) || /COMBUST|DIESEL|GASOLINA|ETANOL|GNV/.test(desc)) { cbPis += e.vlPis || 0; cbCofins += e.vlCofins || 0; cbN++; }
+      });
+      if (cbPis || cbCofins)
+        lancar('combustivelPisCofins', l, comp, prescrito,
+          { lancamentos: cbN, status: 'Combustíveis com PIS/COFINS declarado (' + cbN + ' item(ns), CFOP 1.653/2.653 ou descrição) — conferir uso em veículo próprio na atividade' }, cbPis, cbCofins);
+    }
+
+    // bensServicosNc — Block C: todas as entradas com PIS/COFINS declarado (critério de essencialidade/relevância)
+    if (naoCumulativo) {
+      var bnPis = 0, bnCofins = 0, bnN = 0;
+      (l.entradas || []).forEach(function (e) { if (e.vlPis || e.vlCofins) { bnPis += e.vlPis || 0; bnCofins += e.vlCofins || 0; bnN++; } });
+      if (bnPis || bnCofins)
+        lancar('bensServicosNc', l, comp, prescrito,
+          { lancamentos: bnN, status: 'Bens/serviços Block C com PIS/COFINS declarado (' + bnN + ' item(ns)) — conferir essencialidade/relevância (Temas 779/780 STJ); inclui embalagens e combustíveis já listados em outros motores' }, bnPis, bnCofins);
+    }
 
     // Aviso interno: STF (não bloqueia o cálculo)
     T.tema118.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 592.616, Tema 118 — placar 5 × 5, sem data para retomada. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
