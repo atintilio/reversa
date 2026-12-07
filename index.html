@@ -1543,7 +1543,8 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   function compFmt(c) { var p = String(c).split('-'); return p.length === 2 ? p[1] + '/' + p[0] : c; }
   function dataFmt(d) { var p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (d || ''); }
   var toastT;
-  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200); }
+  function toast(msg) { var t = $('toast'); t.textContent = msg == null ? 'Erro desconhecido' : String(msg); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200); }
+  function erroMsg(e) { return e && e.message || (e != null ? String(e) : 'Erro desconhecido'); }
 
   // --------------------------------------------------------------- Selic (estimativa) e leitura de DARF em PDF
   // Uma busca por geração do diagnóstico; se a rota falhar (503, erro, offline), segue só com o valor nominal.
@@ -1809,7 +1810,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
             });
           }).catch(function (e) { arq.lido = { arquivo: arq.nome, erros: ['Falha de leitura: ' + e.message], avisos: [] }; fila.push(arq); novos++; });
         }); }, Promise.resolve([])); }).then(function () { processados++; renderFila(); $('fila-resumo').textContent = 'Processados ' + processados + '/' + total + ' arquivo(s) · ' + fila.length + ' na lista'; });
-    }); }, Promise.resolve([])).then(function () { if ((estado.res || estado.prev) && !estado.exemplo && novos) limparResultado(); renderFila(); toast(novos + ' documento(s) adicionado(s)' + (repetidos ? ' · ' + repetidos + ' repetido(s)' : '') + '. Confira e clique em Gerar diagnóstico.'); }).catch(function (e) { toast('Falha no lote: ' + e.message); }).finally(function () { ingesting = false; $('arquivos').disabled = false; renderFila(); });
+    }); }, Promise.resolve([])).then(function () { if ((estado.res || estado.prev) && !estado.exemplo && novos) limparResultado(); renderFila(); toast(novos + ' documento(s) adicionado(s)' + (repetidos ? ' · ' + repetidos + ' repetido(s)' : '') + '. Confira e clique em Gerar diagnóstico.'); }).catch(function (e) { toast('Falha no lote: ' + erroMsg(e)); }).finally(function () { ingesting = false; $('arquivos').disabled = false; renderFila(); });
   }
   function proximoMes(c) { var a = +c.slice(0, 4), m = +c.slice(5, 7) + 1; if (m > 12) { m = 1; a++; } return a + '-' + (m < 10 ? '0' : '') + m; }
   function renderFila() {
@@ -1895,7 +1896,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     var validos = efdValidos(), es = esValidos(), tec = tecValidos();
     if (!validos.length && !es.length && !tec.length && !darfValidos().length && !dctfValidos().length && !pgdasValidos().length) return;
     var btn = $('fila-gerar'); btn.disabled = true;
-    carregarSelic().then(function () { gerarDiagnostico(validos, es, tec); }).catch(function (e) { toast('Não foi possível gerar o diagnóstico: ' + e.message); }).finally(function () { btn.disabled = false; });
+    carregarSelic().then(function () { gerarDiagnostico(validos, es, tec); }).catch(function (e) { toast('Não foi possível gerar o diagnóstico: ' + erroMsg(e)); }).finally(function () { btn.disabled = false; });
   });
   var NOME_TEC = { ecf: 'ECF', ecd: 'ECD', icms: 'EFD ICMS/IPI' };
   function gerarDiagnostico(validos, es, tec) {
@@ -1979,7 +1980,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
           $('fila-gerar').click();
         }).finally(function () { reprocessandoArmazenados = false; });
       })
-      .catch(function (e) { toast('Novo DTI não foi gerado: ' + e.message); });
+      .catch(function (e) { toast('Novo DTI não foi gerado: ' + erroMsg(e)); });
   }
 
   // ---------------------------------------------------------------- render
@@ -2613,7 +2614,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
         identificado: $('cliente-identificado').checked, projetado: $('cliente-projetado').checked
       }, { exemplo: !!estado.exemplo, selic: selicPdf(), prev: estado.prev, incluirCondicionais: estado.prevIncluir, cnpj: estado.cnpjBase, tecnico: estado.tecDados, darfs: estado.darfs, composicaoIcms: estado.tecnicoResumo, pgdas: estado.pgdas, confronto: estado.confronto });
       salvar('DTI-' + nomeBase() + '.pdf', blob);
-    } catch (err) { toast(err.message); }
+    } catch (err) { toast(erroMsg(err)); }
   });
   // Responsável técnico é opcional: o checkbox habilita os campos.
   $('pdf-resp-on').addEventListener('change', function () { var on = this.checked; $('pdf-resp').disabled = !on; $('pdf-reg').disabled = !on; if (on) $('pdf-resp').focus(); });
@@ -2636,7 +2637,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
         };
         var blob = esfera === 'sumario' ? window.GeradorMemoria.sumario(resEfd(), estado.prev, opcoesDoci) : window.GeradorMemoria.gerar(resEfd(), estado.lidos, opcoesDoci);
         salvar((esfera === 'sumario' ? 'SUMARIO-DOCI-' : 'DOCI-' + (esfera === 'previdenciario' ? 'PREVIDENCIARIO-' : 'NAO-PREVIDENCIARIO-')) + nomeBase() + '.pdf', blob);
-      } catch (err) { toast(err.message); }
+      } catch (err) { toast(erroMsg(err)); }
       btn.disabled = false; btn.textContent = 'Gerar DOCI';
     }, 30);
   });
