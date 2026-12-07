@@ -1474,7 +1474,6 @@
     if (T.tributacaoExterior) T.tributacaoExterior.avisos.push('DIAGNÓSTICO: requer balanços de controladas/coligadas no exterior e laudos de preço de transferência — IRPJ/CSLL sobre lucros no exterior (Lei 12.973/2014); não disponível no EFD-Contribuições');
     if (T.icmsStRessarcimento) T.icmsStRessarcimento.avisos.push('DIAGNÓSTICO: requer controle de estoque e operações de saída — ICMS-ST: ressarcimento quando operação subsequente for isenta/NT ou base inferior à presumida (LC 87/1996, art. 10); não disponível no EFD-Contribuições');
     if (T.ipiClassificacao) T.ipiClassificacao.avisos.push('DIAGNÓSTICO: requer análise produto a produto com laudos técnicos — revisão de classificação NCM/alíquota IPI (TIPI/RIPI); não disponível no EFD-Contribuições');
-    if (T.jcp) T.jcp.avisos.push('DIAGNÓSTICO: motor para Lucro Real — requer patrimônio líquido histórico (ECD/LALUR) para cálculo dos Juros sobre Capital Próprio (Lei 9.249/1995, art. 9º); dados não disponíveis no EFD-Contribuições');
 
     var ultimoPorCnpj = {};
     usados.forEach(function (l) { if (!ultimoPorCnpj[l.meta.cnpj] || l.meta.competencia > ultimoPorCnpj[l.meta.cnpj].meta.competencia) ultimoPorCnpj[l.meta.cnpj] = l; });
