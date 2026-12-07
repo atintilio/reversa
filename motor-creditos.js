@@ -1118,9 +1118,7 @@
       var cnpj = ei.cnpj ? String(ei.cnpj).replace(/\D/g, '') : null;
       if (comp && cnpj) efdIcmsCiap[cnpj + '|' + comp] = { total: ei.blocoG.totalParcAprop, arquivo: ei.arquivo || '' };
     });
-    // Diagnóstico: avisa quando EFD ICMS/IPI não foi fornecido — o motor icmsImobilizado depende dele
-    if (!(opts.efdIcms || []).length && T.icmsImobilizado)
-      T.icmsImobilizado.avisos.push('ATENÇÃO: EFD ICMS/IPI não carregado (opts.efdIcms vazio ou ausente). Motor icmsImobilizado não calculou. Passe os arquivos EFD ICMS/IPI via lerEfdIcms() para habilitar o cálculo das parcelas CIAP (G125.VL_PARC_APROP).');
+    // aviso sobre ICMS: movido para após construção de T (ver abaixo)
     var corte5anos = (hoje.getFullYear() - 5) + '-' + String(hoje.getMonth() + 1).padStart(2, '0');
     var avisos = [], porChave = {};
 
@@ -1144,6 +1142,9 @@
                   colunas: COLUNAS[c.id], total: { pis: 0, cofins: 0, itens: 0, itensComValor: 0 }, totalNoPrazo: { pis: 0, cofins: 0 },
                   competencias: {}, detalhes: [], avisos: [], aplicavel: false };
     });
+    // Diagnóstico: avisa quando EFD ICMS/IPI não foi fornecido — motor icmsImobilizado depende dele
+    if (!(opts.efdIcms || []).length && T.icmsImobilizado)
+      T.icmsImobilizado.avisos.push('ATENÇÃO: EFD ICMS/IPI não carregado (opts.efdIcms vazio ou ausente). Motor icmsImobilizado não calculou. Passe os arquivos EFD ICMS/IPI via lerEfdIcms() para habilitar o cálculo das parcelas CIAP (G125.VL_PARC_APROP).');
     function lancar(id, l, comp, prescrito, linha, pis, cofins) {
       var t = T[id];
       t.aplicavel = true;
