@@ -543,6 +543,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   }
   function dadosCliente(res, prev, sel, cli, pgdas, confronto) {
     var hoje = new Date(), corte5anos = (hoje.getFullYear() - 5) + '-' + String(hoje.getMonth() + 1).padStart(2, '0'), s = cli.selecao || {};
+    var ini = cli.inicio || (hoje.getFullYear() - 5), fim = hoje.getFullYear();
     var dentro = function (comp) { return /^\d{4}-\d{2}$/.test(String(comp || '')) && comp > corte5anos; };
     var comSelic = !!(s.identificado && sel && !sel.indisponivel);
     var pis = [], prv = [], rows = [], rowsP = [];
