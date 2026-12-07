@@ -48,9 +48,9 @@
     { id: 'T006', nome: 'Contribuição previdenciária sobre primeiros 15 dias de afastamento', tributo: 'Previdenciário', via: 'judicial', risco: 'baixo', regimes: RP, todos: ['folha'] },
     { id: 'T007', nome: 'Terço constitucional de férias — tratamento conforme situação jurídica', tributo: 'Previdenciário', via: 'judicial', risco: 'baixo', regimes: RP, todos: ['folha'] },
     { id: 'T008', nome: 'Limitação da base das contribuições destinadas a terceiros', tributo: 'Previdenciário', via: 'judicial', risco: 'baixo', regimes: RP, todos: ['folha'] },
-    { id: 'T009', nome: 'Revisão do FAP', tributo: 'Previdenciário', via: 'administrativa', risco: 'baixo', regimes: RP, todos: ['folha'] },
-    { id: 'T010', nome: 'Revisão do RAT/GILRAT', tributo: 'Previdenciário', via: 'administrativa', risco: 'baixo', regimes: RP, todos: ['folha'] },
-    { id: 'T011', nome: 'Créditos de PIS/COFINS não utilizados', tributo: 'PIS/COFINS', via: 'operacional', risco: 'baixo', regimes: R },
+    { id: 'T009', nome: 'Revisão do FAP', tributo: 'Previdenciário', via: 'administrativa', risco: 'baixo', regimes: RP, todos: ['folha'], motor: 'fap' },
+    { id: 'T010', nome: 'Revisão do RAT/GILRAT', tributo: 'Previdenciário', via: 'administrativa', risco: 'baixo', regimes: RP, todos: ['folha'], motor: 'rat' },
+    { id: 'T011', nome: 'Créditos de PIS/COFINS não utilizados', tributo: 'PIS/COFINS', via: 'operacional', risco: 'baixo', regimes: R, motor: 'saldoCredor' },
     { id: 'T012', nome: 'Créditos extemporâneos de PIS/COFINS', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'baixo', regimes: R },
     { id: 'T013', nome: 'Créditos de ICMS sobre ativo imobilizado', tributo: 'ICMS', via: 'operacional', risco: 'baixo', regimes: RP, algum: ['comercio', 'industria'], todos: ['imobilizado'] },
     { id: 'T014', nome: 'Créditos de ICMS sobre energia elétrica em hipóteses legais', tributo: 'ICMS', via: 'operacional', risco: 'baixo', regimes: RP, todos: ['industria', 'energia'] },
@@ -65,8 +65,8 @@
     { id: 'T023', nome: 'Créditos relacionados ao ICMS-ST no PIS/COFINS', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, todos: ['st'] },
     { id: 'T024', nome: 'Créditos de ICMS sobre fretes', tributo: 'ICMS', via: 'operacional', risco: 'medio', regimes: RP, algum: ['comercio', 'industria', 'transporte'] },
     { id: 'T025', nome: 'Créditos de ICMS sobre produtos intermediários', tributo: 'ICMS', via: 'operacional', risco: 'medio', regimes: RP, todos: ['industria'] },
-    { id: 'T026', nome: 'Revisão de NCM/classificação fiscal com impacto tributário', tributo: 'Indiretos', via: 'operacional', risco: 'medio', regimes: TODOS, algum: ['comercio', 'industria', 'importador'] },
-    { id: 'T027', nome: 'Retenções federais indevidas ou excessivas', tributo: 'Federais diversos', via: 'administrativa', risco: 'medio', regimes: TODOS, todos: ['servicos'] },
+    { id: 'T026', nome: 'Revisão de NCM/classificação fiscal com impacto tributário', tributo: 'Indiretos', via: 'operacional', risco: 'medio', regimes: TODOS, algum: ['comercio', 'industria', 'importador'], motor: 'ncm' },
+    { id: 'T027', nome: 'Retenções federais indevidas ou excessivas', tributo: 'Federais diversos', via: 'administrativa', risco: 'medio', regimes: TODOS, todos: ['servicos'], motor: 'retencoesFederais' },
     { id: 'T028', nome: 'INSS sobre verbas de natureza indenizatória', tributo: 'Previdenciário', via: 'judicial_administrativa', risco: 'medio', regimes: RP, todos: ['folha'] },
     { id: 'T029', nome: 'IRPJ/CSLL sobre Selic recebida em repetição de indébito', tributo: 'IRPJ/CSLL', via: 'judicial', risco: 'medio', regimes: RP, todos: ['indebito'] },
     { id: 'T030', nome: 'IRPJ/CSLL — serviços hospitalares em condições legalmente previstas', tributo: 'IRPJ/CSLL', via: 'judicial_administrativa', risco: 'medio', regimes: P, todos: ['saude'] },
@@ -82,8 +82,8 @@
     { id: 'T040', nome: 'Dedutibilidade extemporânea de JCP', tributo: 'IRPJ/CSLL', via: 'judicial', risco: 'alto', regimes: R, todos: ['jcp'] },
     { id: 'T041', nome: 'Funrural', tributo: 'Previdenciário', via: 'judicial', risco: 'alto', regimes: TODOS, todos: ['agro'] },
     { id: 'T042', nome: 'PIS/COFINS-Importação — base e adicionais', tributo: 'PIS/COFINS', via: 'judicial_administrativa', risco: 'alto', regimes: RP, todos: ['importador'] },
-    { id: 'T043', nome: 'REINTEGRA', tributo: 'Federais diversos', via: 'administrativa_judicial', risco: 'alto', regimes: RP, todos: ['exportador', 'industria'] },
-    { id: 'T044', nome: 'CIDE sobre remessas ao exterior', tributo: 'Federais diversos', via: 'judicial_administrativa', risco: 'alto', regimes: RP, todos: ['exterior'] },
+    { id: 'T043', nome: 'REINTEGRA', tributo: 'Federais diversos', via: 'administrativa_judicial', risco: 'alto', regimes: RP, todos: ['exportador', 'industria'], motor: 'reintegra' },
+    { id: 'T044', nome: 'CIDE sobre remessas ao exterior', tributo: 'Federais diversos', via: 'judicial_administrativa', risco: 'alto', regimes: RP, todos: ['exterior'], motor: 'cide' },
     { id: 'T045', nome: 'Tributação de lucros de controladas/coligadas no exterior', tributo: 'IRPJ/CSLL', via: 'judicial_administrativa', risco: 'alto', regimes: R, todos: ['controladas_exterior'] },
     { id: 'T046', nome: 'PIS/COFINS monofásico — segregação por produto/NCM', tributo: 'PIS/COFINS', via: 'operacional', risco: 'medio', regimes: RP, todos: ['monofasico'], motor: 'monofasico' },
     { id: 'T047', nome: 'ICMS-ST — ressarcimento e complementação por operações subsequentes', tributo: 'ICMS', via: 'administrativa', risco: 'medio', regimes: TODOS, todos: ['st'] },
@@ -99,7 +99,7 @@
     { id: 'T057', nome: 'PIS/COFINS — créditos sobre manutenção e conservação de ativos', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, todos: ['imobilizado'] },
     { id: 'T058', nome: 'PIS/COFINS — créditos sobre combustíveis em hipóteses legalmente admitidas', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, algum: ['transporte', 'industria', 'agro'] },
     { id: 'T059', nome: 'Contribuições previdenciárias — revisão de rubricas e incidências', tributo: 'Previdenciário', via: 'operacional', risco: 'medio', regimes: RP, todos: ['folha'] },
-    { id: 'T060', nome: 'Tributação indireta — revisão integrada de NCM, ICMS, IPI, PIS/COFINS e regime fiscal', tributo: 'Indiretos', via: 'operacional', risco: 'medio', regimes: RP, algum: ['comercio', 'industria'] },
+    { id: 'T060', nome: 'Tributação indireta — revisão integrada de NCM, ICMS, IPI, PIS/COFINS e regime fiscal', tributo: 'Indiretos', via: 'operacional', risco: 'medio', regimes: RP, algum: ['comercio', 'industria'], motor: 'ncmIntegrada' },
     { id: 'T061', nome: 'RAT/GILRAT — análise da atividade preponderante por estabelecimento', tributo: 'Previdenciário', via: 'administrativa', risco: 'baixo', regimes: RP, todos: ['folha'] },
     { id: 'T062', nome: 'Contribuição previdenciária sobre hora dobrada (domingos e feriados trabalhados)', tributo: 'Previdenciário', via: 'judicial', risco: 'alto', regimes: RP, todos: ['folha'] },
     { id: 'T063', nome: 'Contribuição previdenciária sobre PLR paga conforme a Lei 10.101/2000', tributo: 'Previdenciário', via: 'administrativa', risco: 'medio', regimes: RP, todos: ['folha'] },
@@ -109,7 +109,7 @@
     { id: 'T067', nome: 'Contribuição previdenciária sobre vale-transporte', tributo: 'Previdenciário', via: 'judicial_administrativa', risco: 'baixo', regimes: RP, todos: ['folha'] },
     { id: 'T068', nome: 'Contribuição previdenciária sobre assistência médica e odontológica', tributo: 'Previdenciário', via: 'administrativa', risco: 'baixo', regimes: RP, todos: ['folha'] },
     { id: 'T069', nome: 'RAT/GILRAT — reflexos sobre 13º salário, DSR e dias não trabalhados', tributo: 'Previdenciário', via: 'administrativa', risco: 'medio', regimes: RP, todos: ['folha'] },
-    { id: 'T070', nome: 'Retenção de IR — ADM', tributo: 'Federais diversos', via: 'administrativa', risco: 'alto', regimes: RP }
+    { id: 'T070', nome: 'Retenção de IR — ADM', tributo: 'Federais diversos', via: 'administrativa', risco: 'alto', regimes: RP, motor: 'retencaoIrAdm' }
   ];
 
   var ROTULO = {}; PERFIL.forEach(function (p) { ROTULO[p.id] = p.rotulo; });

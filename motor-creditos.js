@@ -745,7 +745,31 @@
       fundamento: 'STJ, Tema 1.093: vedado o crédito sobre aquisição de bens sujeitos à tributação monofásica para revenda.' },
     { id: 'perse', nome: 'PERSE — PIS/Cofins sobre receitas de atividades elegíveis', curto: 'PERSE (revisão por competência)',
       classificacao: 'Encerrado administrativamente em 2025; validar atos e decisões judiciais', natureza: 'monitorar', regimes: 'Conforme habilitação, atividade e regime', calculada: false,
-      fundamento: 'Lei 14.148/2021, alterações da Lei 14.859/2024, ADE RFB nº 2/2025 e avaliação oficial do Governo. O benefício dependia de atividade/CNAE e receita diretamente elegível, habilitação e demais requisitos; o teto fiscal foi declarado exaurido em março de 2025. Não é quantificado pelo EFD sozinho.' }
+      fundamento: 'Lei 14.148/2021, alterações da Lei 14.859/2024, ADE RFB nº 2/2025 e avaliação oficial do Governo. O benefício dependia de atividade/CNAE e receita diretamente elegível, habilitação e demais requisitos; o teto fiscal foi declarado exaurido em março de 2025. Não é quantificado pelo EFD sozinho.' },
+    { id: 'reintegra', nome: 'REINTEGRA — restituição/ressarcimento de PIS/COFINS sobre exportação de manufaturados', curto: 'REINTEGRA (exportação manufaturados)',
+      classificacao: 'Vigente por lei — conferir habilitação e NCM', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
+      fundamento: 'Lei 12.546/2011, arts. 52 a 54 (REINTEGRA), regulamentado pelo Decreto 8.543/2015. Alíquota 2% sobre receita de exportação de produtos industrializados (CFOP 7.xxx nos registros C170). Crédito ressarcível ou compensável. Requer habilitação no REINTEGRA; NCM e processo produtivo devem ser conferidos.' },
+    { id: 'retencoesFederais', nome: 'Retenções federais indevidas ou excessivas (PIS/COFINS retidos na fonte)', curto: 'Retenções federais (PIS/COFINS fonte)',
+      classificacao: 'Restituível — conferir cabimento e prazo', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
+      fundamento: 'Lei 9.430/1996, art. 64; IN RFB 1.234/2012. PIS/COFINS retidos pela fonte pagadora em pagamentos a pessoas jurídicas prestadoras de serviços. Valor retido informado pelo declarante nos registros A100 do EFD-Contribuições. Restituição ou compensação via PER/DCOMP, observado o prazo de 5 anos (CTN, art. 168).' },
+    { id: 'fap', nome: 'Revisão do FAP — Fator Acidentário de Prevenção', curto: 'FAP (revisão administrativa)',
+      classificacao: 'Revisão administrativa periódica', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      fundamento: 'Lei 10.666/2003, art. 10; Decreto 3.048/1999, arts. 202-A a 202-C; Resolução CNPS 1.316/2010 e atualizações. O FAP é calculado anualmente pelo INSS com base em dados de CAGED, RAIS e CAT. A revisão exige acesso ao processo administrativo junto ao INSS/PREVS. Não é quantificável pelo EFD-Contribuições.' },
+    { id: 'rat', nome: 'Revisão do RAT/GILRAT — grau de risco da atividade', curto: 'RAT/GILRAT (revisão enquadramento)',
+      classificacao: 'Revisão administrativa', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      fundamento: 'Lei 8.212/1991, art. 22, II; Decreto 3.048/1999, art. 202; IN RFB 2.110/2022. O RAT (1%, 2% ou 3%) depende do CNAE principal e é multiplicado pelo FAP. A revisão do CNAE ou contestação do FAP pode reduzir a contribuição, mas requer análise da RAIS e do CNPJ junto ao INSS. Não é quantificável pelo EFD-Contribuições.' },
+    { id: 'ncm', nome: 'Revisão de NCM/classificação fiscal com impacto tributário', curto: 'NCM — revisão de classificação',
+      classificacao: 'Revisão operacional — análise por produto', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      fundamento: 'TIPI (Decreto 11.158/2022); Regulamento IPI (Decreto 7.212/2010); RIPI; Resolução CAMEX 125/2016 (Nomenclatura Comum do Mercosul). Reclassificação de NCM pode reduzir IPI, PIS/COFINS e ICMS. Exige análise produto a produto com laudos técnicos. Não é quantificável automaticamente sem catálogo de produtos e laudos.' },
+    { id: 'cide', nome: 'CIDE sobre remessas ao exterior', curto: 'CIDE-Tecnologia (remessas exterior)',
+      classificacao: 'Judicial — analisar contratos', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      fundamento: 'Lei 10.168/2000 (CIDE sobre royalties e serviços tecnológicos); Lei 10.332/2001; Decreto 4.195/2002. Incide sobre pagamentos ao exterior por uso de tecnologia, assistência técnica, transferência de tecnologia. A revisão depende da análise dos contratos internacionais e do BACEN (COBREX/MR). Não é quantificável pelo EFD-Contribuições.' },
+    { id: 'ncmIntegrada', nome: 'Revisão integrada de NCM', curto: 'NCM — revisão integrada multi-tributo',
+      classificacao: 'Revisão operacional — análise integrada', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      fundamento: 'TIPI/NCM; RIPI; Lei 10.147/2000 e 10.485/2002 (monofásicos); Decreto 11.158/2022. Revisão da classificação de NCM com análise do impacto simultâneo em IPI, PIS/COFINS, ICMS e monofásicos. Requer catálogo de produtos e laudos técnicos. Não é quantificável automaticamente pelo EFD.' },
+    { id: 'retencaoIrAdm', nome: 'Retenção de IR — ADM', curto: 'IR retido (pessoa jurídica — ADM)',
+      classificacao: 'Restituível — conferir cabimento e prazo', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      fundamento: 'Lei 9.430/1996, art. 64; IN RFB 1.234/2012. IRRF retido por órgãos públicos em pagamentos a pessoas jurídicas prestadoras de serviços. Valor registrado na DIRF/e-Financeira do pagador. A quantificação exige a DIRF/e-Financeira ou planilha de retenções; não está disponível no EFD-Contribuições.' }
   ];
 
   var COLUNAS = {
@@ -782,7 +806,13 @@
     tema1067: [
       ['data', 'Data', 't'], ['doc', 'NF', 't'], ['item', 'Item', 't'], ['cfop', 'CFOP', 't'], ['vlItem', 'Valor item', 'm'],
       ['bcPis', 'Base PIS decl.', 'm'], ['vlPis', 'PIS declarado', 'm'], ['vlCofins', 'COFINS declarado', 'm'],
-      ['excessoPis', 'PIS sobre si mesmo', 'm'], ['pis', 'Crédito PIS', 'm'], ['cofins', 'Crédito COFINS', 'm'], ['status', 'Situação', 't']]
+      ['excessoPis', 'PIS sobre si mesmo', 'm'], ['pis', 'Crédito PIS', 'm'], ['cofins', 'Crédito COFINS', 'm'], ['status', 'Situação', 't']],
+    reintegra: [
+      ['data', 'Data', 't'], ['doc', 'NF', 't'], ['item', 'Item', 't'], ['cfop', 'CFOP', 't'], ['vlItem', 'Valor item', 'm'],
+      ['vlDesc', 'Desconto', 'm'], ['base', 'Base exportação', 'm'], ['pis', 'PIS (0,5%)', 'm'], ['cofins', 'COFINS (1,5%)', 'm'], ['status', 'Situação', 't']],
+    retencoesFederais: [
+      ['numDoc', 'NF/Recibo', 't'], ['data', 'Data', 't'], ['vlDoc', 'Valor do documento', 'm'], ['vlIss', 'ISS retido', 'm'],
+      ['pis', 'PIS retido', 'm'], ['cofins', 'COFINS retido', 'm'], ['status', 'Situação', 't']]
   };
 
   /**
@@ -1041,6 +1071,29 @@
             { numDoc: a.numDoc, data: a.data, vlIss: a.vlIss, bcPis: a.bcPis,
               status: 'Crédito potencial — aguardar julgamento STF (RE 592.616, Tema 118)' }, exP, exC);
       });
+    });
+
+    // reintegra — Lei 12.546/2011 arts. 52-54: 2% sobre receita de exportação de manufaturados (CFOP 7.xxx)
+    // pis = 0,5%; cofins = 1,5% (proporção do total de 2%)
+    (l.itens || []).forEach(function (it) {
+      if (!it.cfop || String(it.cfop).charAt(0) !== '7') return;
+      var base = Math.max(0, (it.vlItem || 0) - (it.vlDesc || 0));
+      if (!base) return;
+      var pisRei = Math.round(base * 0.5 / 100);
+      var cofinsRei = Math.round(base * 1.5 / 100);
+      if (pisRei || cofinsRei)
+        lancar('reintegra', l, comp, prescrito,
+          { data: it.data || '', doc: it.doc || '', item: it.item || '', cfop: it.cfop,
+            vlItem: it.vlItem || 0, vlDesc: it.vlDesc || 0, base: base,
+            status: 'REINTEGRA — conferir habilitação e elegibilidade do NCM' }, pisRei, cofinsRei);
+    });
+
+    // retencoesFederais — PIS/COFINS retidos na fonte (A100 do EFD-Contribuições)
+    (l.a100 || []).forEach(function (a) {
+      if (!a.vlPis && !a.vlCofins) return;
+      lancar('retencoesFederais', l, comp, prescrito,
+        { numDoc: a.numDoc, data: a.data, vlDoc: a.vlDoc, vlIss: a.vlIss,
+          status: 'PIS/COFINS retidos na fonte — conferir cabimento e restituição (PER/DCOMP)' }, a.vlPis, a.vlCofins);
     });
 
     // Aviso interno: STF (não bloqueia o cálculo)
