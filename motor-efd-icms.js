@@ -273,6 +273,8 @@
     });
 
     if (!tem0000) ctx.avisar('sem0000', 'Registro 0000 não encontrado: o arquivo pode não ser uma EFD ICMS/IPI.', 1);
+    if (r.blocoG.presente && r.blocoG.totalParcAprop === 0)
+      ctx.avisar('ciapSemValor', 'Bloco G presente (G001 encontrado) mas VL_PARC_APROP zerado em todos os registros G125. Verifique a escrituração do CIAP: o campo pode estar em branco ou formatado incorretamente no arquivo.', 2);
 
     // referências cruzadas (aviso, não descarte)
     Object.keys(usados).forEach(function (cod) {

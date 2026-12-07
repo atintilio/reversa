@@ -1118,6 +1118,9 @@
       var cnpj = ei.cnpj ? String(ei.cnpj).replace(/\D/g, '') : null;
       if (comp && cnpj) efdIcmsCiap[cnpj + '|' + comp] = { total: ei.blocoG.totalParcAprop, arquivo: ei.arquivo || '' };
     });
+    // Diagnóstico: avisa quando EFD ICMS/IPI não foi fornecido — o motor icmsImobilizado depende dele
+    if (!(opts.efdIcms || []).length && T.icmsImobilizado)
+      T.icmsImobilizado.avisos.push('ATENÇÃO: EFD ICMS/IPI não carregado (opts.efdIcms vazio ou ausente). Motor icmsImobilizado não calculou. Passe os arquivos EFD ICMS/IPI via lerEfdIcms() para habilitar o cálculo das parcelas CIAP (G125.VL_PARC_APROP).');
     var corte5anos = (hoje.getFullYear() - 5) + '-' + String(hoje.getMonth() + 1).padStart(2, '0');
     var avisos = [], porChave = {};
 
@@ -1313,6 +1316,8 @@
         lancar('icmsImobilizado', l, comp, prescrito,
           { arquivo: ciap.arquivo, status: 'Parcela CIAP apurada no EFD ICMS/IPI (G125) — conferir escrituração e destaque na EFD' },
           ciap.total, 0);
+      else if ((opts.efdIcms || []).length && T.icmsImobilizado)
+        T.icmsImobilizado.avisos.push('ATENÇÃO: EFD ICMS/IPI carregado mas sem parcela CIAP (G125.VL_PARC_APROP) para ' + l.meta.cnpj + ' em ' + comp + '. Verifique se o arquivo do período está incluído, se o Bloco G foi escriturado e se o campo VL_PARC_APROP está preenchido (não pode ser zero ou vazio).');
 
     // Aviso interno: STF (não bloqueia o cálculo)
     T.tema118.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 592.616, Tema 118 — placar 5 × 5, sem data para retomada. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
