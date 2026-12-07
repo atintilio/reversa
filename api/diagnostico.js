@@ -35,6 +35,35 @@ module.exports = async function handler(req, res) {
   const role = String(req.headers['user-role'] || '').toUpperCase();
   const payload = formatar(grupos, role);
 
+  let compensacoes = null;
+  if (role === 'INTERNAL') {
+    const pkgs = await sql`
+      select
+        id, package_type, status,
+        period_start, period_end,
+        total_potential, total_approved,
+        created_at, approved_at,
+        perdcomp_table_code
+      from recovery_packages
+      where tax_case_id = ${id}
+        and package_type in ('perdcomp_compensacao', 'perdcomp_restituicao')
+      order by period_start desc
+    `;
+    compensacoes = pkgs.map((p) => ({
+      id: p.id,
+      tipo: p.package_type === 'perdcomp_compensacao' ? 'Compensação (DCOMP)' : 'Restituição (PER)',
+      status: p.status,
+      periodo: { inicio: p.period_start, fim: p.period_end },
+      valorPotencial: Number(p.total_potential),
+      valorAprovado: Number(p.total_approved),
+      perdcompCodigo: p.perdcomp_table_code || null,
+      criadoEm: p.created_at,
+      aprovadoEm: p.approved_at || null,
+    }));
+  }
+
   res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-  res.end(JSON.stringify({ caseId: id, role: role === 'INTERNAL' ? 'INTERNAL' : 'CLIENT', grupos: payload }));
+  const body = { caseId: id, role: role === 'INTERNAL' ? 'INTERNAL' : 'CLIENT', grupos: payload };
+  if (compensacoes !== null) body.compensacoesPassadas = compensacoes;
+  res.end(JSON.stringify(body));
 };
