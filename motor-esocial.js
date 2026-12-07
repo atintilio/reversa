@@ -547,7 +547,7 @@
           });
           cands.push({ tipo: 'S-1200', chave: txt(it, 'cpfTrab') + '|' + per + '|' + ind, cpf: txt(it, 'cpfTrab'), comp: comp, anual: /^\d{4}$/.test(per), retif: txt(ie2, 'indRetif') === '2', no: n, arquivo: l.arquivo, recibo: reciboDe(n), baseDeclarada: baseDeclarada });
         } else if (ev.tipo === 'S-2299') {
-          // leiaute a validar com XML real (Sodimac): cpf em ideVinculo; competência = perApur se existir, senão mês de dtDeslig
+          // S-2299: cpf em ideVinculo; competência = perApur se existir, senão mês de dtDeslig
           var cpfR = acharTxt(n, ['cpfTrab']), dt = acharTxt(n, ['dtDeslig']), pr = acharTxt(filho(n, 'ideEvento'), ['perApur']);
           var compR = /^\d{4}$/.test(pr) ? pr + '-12' : (pr || dt.slice(0, 7));
           cands.push({ tipo: 'S-2299', chave: cpfR + '|' + compR + '|resc', cpf: cpfR, comp: compR, retif: txt(filho(n, 'ideEvento'), 'indRetif') === '2', no: n, arquivo: l.arquivo, recibo: reciboDe(n) });

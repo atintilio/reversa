@@ -41,7 +41,9 @@
     'E110': ['REG', 'VL_TOT_DEBITOS', 'VL_AJ_DEBITOS', 'VL_TOT_AJ_DEBITOS', 'VL_ESTORNOS_CRED', 'VL_TOT_CREDITOS', 'VL_AJ_CREDITOS', 'VL_TOT_AJ_CREDITOS', 'VL_ESTORNOS_DEB', 'VL_SLD_CREDOR_ANT', 'VL_SLD_APURADO', 'VL_TOT_DED', 'VL_ICMS_RECOLHER', 'VL_SLD_CREDOR_TRANSPORTAR', 'DEB_ESP'],
     'E111': ['REG', 'COD_AJ_APUR', 'DESCR_COMPL_AJ', 'VL_AJ_APUR', 'IND_BENEFICIO'],
     'E116': ['REG', 'COD_OR', 'VL_OR', 'DT_VCTO', 'COD_REC', 'NUM_PROC', 'IND_PROC', 'PROC', 'TXT_COMPL', 'MES_REF'],
-    'H010': ['REG', 'COD_ITEM', 'UNID', 'QTD', 'VL_UNIT', 'VL_ITEM', 'IND_PROP', 'COD_PART', 'TXT_COMPL', 'COD_CTA', 'VL_ITEM_IR']
+    'H010': ['REG', 'COD_ITEM', 'UNID', 'QTD', 'VL_UNIT', 'VL_ITEM', 'IND_PROP', 'COD_PART', 'TXT_COMPL', 'COD_CTA', 'VL_ITEM_IR'],
+    'G001': ['REG', 'IND_MOV'],
+    'G125': ['REG', 'COD_IND_BEM', 'DT_MOV', 'TIPO_MOV', 'VL_IMOB_ICMS', 'VL_IMOB_ICMS_REC', 'COF', 'NUM_PARC', 'VL_PARC_PASS_A_CREDITAR', 'VL_PARC_APROP']
   };
 
   var LEIAUTE_CATALOGO = (typeof module !== 'undefined' && module.exports)
@@ -136,7 +138,8 @@
       arquivo: nome || 'efd-icms-ipi.txt', versaoLeitor: VERSAO,
       cnpj: null, cpf: null, empresa: null, uf: null, ie: null, codVer: null, codFin: null, indPerfil: null, ini: null, fin: null,
       participantes: [], itens: [], notas: [], resumoC190: [], apuracaoE110: [], ajustesE111: [], ajustesC197: [],
-      obrigacoesE116: [], inventarioH010: [], contagem: {}, avisos: [], duvidas: DUVIDAS.slice()
+      obrigacoesE116: [], inventarioH010: [], blocoG: { presente: false, totalParcAprop: 0, parcelas: [] },
+      contagem: {}, avisos: [], duvidas: DUVIDAS.slice()
     };
     var s = String(texto == null ? '' : texto).replace(/^﻿/, '');
     if (s.indexOf('�') >= 0) ctx.avisar('enc', 'O texto tem caracteres de substituição (�): a decodificação Latin-1 pode ter falhado.', 1);
@@ -260,6 +263,12 @@
       } else if (reg === 'H010') {
         nota = null;
         r.inventarioH010.push({ codItem: c.COD_ITEM, unid: c.UNID, qtd: num(c, reg, 'QTD', n), vlUnit: num(c, reg, 'VL_UNIT', n), vlItem: num(c, reg, 'VL_ITEM', n), indProp: c.IND_PROP, codPart: c.COD_PART, txtCompl: c.TXT_COMPL });
+      } else if (reg === 'G001') {
+        r.blocoG.presente = true;
+      } else if (reg === 'G125') {
+        var parc = { codIndBem: c.COD_IND_BEM, dtMov: dataCampo(c.DT_MOV, reg, 'DT_MOV', ctx, n), tipoMov: c.TIPO_MOV, vlImobIcms: num(c, reg, 'VL_IMOB_ICMS', n), cof: num(c, reg, 'COF', n), numParc: c.NUM_PARC, vlParcAprop: num(c, reg, 'VL_PARC_APROP', n) };
+        r.blocoG.parcelas.push(parc);
+        r.blocoG.totalParcAprop += parc.vlParcAprop;
       }
     });
 

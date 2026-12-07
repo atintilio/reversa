@@ -793,8 +793,8 @@
       classificacao: 'Consolidada em lei', natureza: 'credito', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
       fundamento: 'IN RFB 2.121/2022, art. 173: créditos não aproveitados no período de apuração podem ser aproveitados em competências posteriores dentro do prazo de 5 anos (CTN, art. 168). Exige reconstituição da escrituração de períodos anteriores.' },
     { id: 'icmsImobilizado', tese: 'T013', nome: 'Créditos de ICMS sobre ativo imobilizado', curto: 'ICMS — ativo imobilizado',
-      classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
-      fundamento: 'LC 87/1996 (Lei Kandir), art. 20: direito ao crédito de ICMS na aquisição de bens para o ativo permanente, apropriado em 48 parcelas mensais. Exige SPED Fiscal (EFD ICMS/IPI) e controle de ativo; não disponível no EFD-Contribuições.' },
+      classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
+      fundamento: 'LC 87/1996 (Lei Kandir), art. 20: direito ao crédito de ICMS na aquisição de bens para o ativo permanente, apropriado em 48 parcelas mensais. Calculado a partir do EFD ICMS/IPI (registro G125, campo VL_PARC_APROP). Passe opts.efdIcms com os resultados de lerEfdIcms().' },
     { id: 'icmsEnergia', tese: 'T014', nome: 'Créditos de ICMS sobre energia elétrica (uso industrial)', curto: 'ICMS — energia elétrica (indústria)',
       classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
       fundamento: 'LC 87/1996, art. 20, §§ 1º e 2º; CONFAZ, Convênio ICMS 15/1981 e atualizações. Crédito de ICMS sobre energia elétrica consumida em processo industrial. Exige SPED Fiscal e faturas de energia; não disponível no EFD-Contribuições.' },
@@ -978,7 +978,10 @@
       ['vlDesc', 'Desconto', 'm'], ['base', 'Base exportação', 'm'], ['pis', 'PIS (0,5%)', 'm'], ['cofins', 'COFINS (1,5%)', 'm'], ['status', 'Situação', 't']],
     retencoesFederais: [
       ['numDoc', 'NF/Recibo', 't'], ['data', 'Data', 't'], ['vlDoc', 'Valor do documento', 'm'], ['vlIss', 'ISS retido', 'm'],
-      ['pis', 'PIS retido', 'm'], ['cofins', 'COFINS retido', 'm'], ['status', 'Situação', 't']]
+      ['pis', 'PIS retido', 'm'], ['cofins', 'COFINS retido', 'm'], ['status', 'Situação', 't']],
+    icmsImobilizado: [
+      ['competencia', 'Competência', 't'], ['cnpjMatriz', 'CNPJ', 't'], ['arquivo', 'Arquivo EFD ICMS', 't'],
+      ['pis', 'ICMS CIAP (parcela)', 'm'], ['status', 'Situação', 't']]
   };
 
   /**
@@ -1108,6 +1111,13 @@
     var hoje = opts.hoje || new Date();
     var extras = opts.ncmsExtras || [];
     extrasGlobais = extras;
+    var efdIcmsCiap = {};
+    (opts.efdIcms || []).forEach(function (ei) {
+      if (!ei || !ei.blocoG || !ei.blocoG.totalParcAprop) return;
+      var comp = ei.ini ? ei.ini.substring(0, 7) : null;
+      var cnpj = ei.cnpj ? String(ei.cnpj).replace(/\D/g, '') : null;
+      if (comp && cnpj) efdIcmsCiap[cnpj + '|' + comp] = { total: ei.blocoG.totalParcAprop, arquivo: ei.arquivo || '' };
+    });
     var corte5anos = (hoje.getFullYear() - 5) + '-' + String(hoje.getMonth() + 1).padStart(2, '0');
     var avisos = [], porChave = {};
 
@@ -1296,6 +1306,13 @@
               status: 'Crédito PIS/COFINS sobre ICMS-ST — Tema 1.125 STJ (efeitos para frente)' }), pis, cofins);
       });
     }
+
+      // icmsImobilizado — CIAP: parcela mensal apurada no EFD ICMS/IPI (G125.VL_PARC_APROP)
+      var ciap = efdIcmsCiap[l.meta.cnpj + '|' + comp];
+      if (ciap && ciap.total)
+        lancar('icmsImobilizado', l, comp, prescrito,
+          { arquivo: ciap.arquivo, status: 'Parcela CIAP apurada no EFD ICMS/IPI (G125) — conferir escrituração e destaque na EFD' },
+          ciap.total, 0);
 
     // Aviso interno: STF (não bloqueia o cálculo)
     T.tema118.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 592.616, Tema 118 — placar 5 × 5, sem data para retomada. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
