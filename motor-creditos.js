@@ -1433,30 +1433,63 @@
     if (T.ipiDevolucoes) T.ipiDevolucoes.avisos.push('DIAGNÓSTICO: quantificação requer EFD ICMS/IPI (SPED Fiscal) com NF de devoluções — créditos de IPI sobre devoluções não estão no EFD-Contribuições');
     if (T.monofasicoSimples) T.monofasicoSimples.avisos.push('DIAGNÓSTICO: motor para Simples Nacional — requer PGDAS-D para identificar PIS/COFINS monofásico não segregado; dados não disponíveis no EFD-Contribuições');
     if (T.perse) T.perse.avisos.push('DIAGNÓSTICO: calcular conforme Lei 14.148/2021 (texto original — período mais amplo de elegibilidade); confirmar CNAE elegível, habilitação vigente e receitas diretamente vinculadas à atividade de eventos; confrontar com alterações da Lei 14.859/2024 e ADE RFB nº 2/2025 para definir período efetivo; decisão de permanência no programa é do responsável pelo caso');
-    // --- Diagnósticos dos motores agora calculada:true mas dependentes de dados externos ---
-    if (T.fap) T.fap.avisos.push('DIAGNÓSTICO: calcular via opts.esocial (massa salarial) × diferença de FAP vigente/contestado; confirmar com processo INSS/PREVS; prazo anual de contestação; fontes: NTEP, CAT, RAIS e CAGED');
-    if (T.rat) T.rat.avisos.push('DIAGNÓSTICO: requer análise do CNAE principal por estabelecimento (RAIS/CAGED) e histórico de FAP; confrontar RAT declarado vs RAT correto; não quantificável pelo EFD-Contribuições');
-    if (T.ratAtividade) T.ratAtividade.avisos.push('DIAGNÓSTICO: requer CNAE por CNPJ de cada filial e dados INSS — RAT pode variar por estabelecimento; não disponível no EFD-Contribuições');
-    if (T.ratDiversos) T.ratDiversos.avisos.push('DIAGNÓSTICO: requer folha de pagamento completa (13º, DSR, bases reflexas) e GFIP/eSocial; erros na base do RAT não são identificáveis pelo EFD-Contribuições');
+    // --- Motores previdenciários / FAP / RAT: bridging do motor-esocial ---
+    if (opts.esocial && opts.esocial.teses) {
+      var esocTeses = opts.esocial.teses;
+      var esocCnpj = (opts.esocial.empregador && opts.esocial.empregador.cnpj) || '00000000000000';
+      var esocNome = (opts.esocial.empregador && opts.esocial.empregador.nome) || '';
+      var esocL = { meta: { cnpj: esocCnpj, nome: esocNome, regime: 'eSocial', regimeCodigo: '0', retificadora: false }, arquivo: 'eSocial' };
+      var prevMap = [
+        ['fap', 'T009'], ['rat', 'T010'],
+        ['prevSalMaternidade', 'T004'], ['prevAvisoPrevio', 'T005'],
+        ['prevAfastamento', 'T006'], ['prevTercoFerias', 'T007'],
+        ['prevTerceiros', 'T008'], ['ratAtividade', 'T061'],
+        ['prevHorasDobradas', 'T062'], ['prevPlr', 'T063'],
+        ['prevLicencaPaternidade', 'T064'], ['prevGratificacoes', 'T065'],
+        ['prevAuxAlimentacao', 'T066'], ['prevAssistenciaMedica', 'T068'],
+        ['ratDiversos', 'T069'], ['prevVerbaIndeniz', 'T028'],
+        ['prevRevisaoRubricas', 'T059']
+      ];
+      prevMap.forEach(function (pair) {
+        var motorId = pair[0], teseId = pair[1];
+        if (!T[motorId]) return;
+        var tese = esocTeses.filter(function (t) { return t.id === teseId; })[0];
+        if (!tese || !tese.porComp) return;
+        Object.keys(tese.porComp).sort().forEach(function (comp) {
+          var pc = tese.porComp[comp];
+          var val = Math.round((pc.valor || 0) * 100);
+          if (!val) return;
+          var prescrito = comp <= corte5anos;
+          lancar(motorId, esocL, comp, prescrito,
+            { fonte: 'eSocial', tese: teseId, base: pc.base || 0, status: 'Calculado via motor-esocial' }, val, 0);
+        });
+      });
+    }
+
+    // --- Diagnósticos dos motores dependentes de dados externos ---
+    if (T.fap && !T.fap.aplicavel) T.fap.avisos.push('DIAGNÓSTICO: calcular via opts.esocial (massa salarial) × diferença de FAP vigente/contestado; confirmar com processo INSS/PREVS; prazo anual de contestação; fontes: NTEP, CAT, RAIS e CAGED');
+    if (T.rat && !T.rat.aplicavel) T.rat.avisos.push('DIAGNÓSTICO: requer análise do CNAE principal por estabelecimento (RAIS/CAGED) e histórico de FAP; confrontar RAT declarado vs RAT correto; não quantificável pelo EFD-Contribuições');
+    if (T.ratAtividade && !T.ratAtividade.aplicavel) T.ratAtividade.avisos.push('DIAGNÓSTICO: requer CNAE por CNPJ de cada filial e dados INSS — RAT pode variar por estabelecimento; não disponível no EFD-Contribuições');
+    if (T.ratDiversos && !T.ratDiversos.aplicavel) T.ratDiversos.avisos.push('DIAGNÓSTICO: requer folha de pagamento completa (13º, DSR, bases reflexas) e GFIP/eSocial; erros na base do RAT não são identificáveis pelo EFD-Contribuições');
     if (T.ncm) T.ncm.avisos.push('DIAGNÓSTICO: requer catálogo de produtos e laudos técnicos para reclassificação de NCM; impacta IPI, PIS/COFINS e ICMS; não quantificável automaticamente');
     if (T.ncmIntegrada) T.ncmIntegrada.avisos.push('DIAGNÓSTICO: requer análise integrada multi-tributo (IPI, PIS/COFINS, ICMS, monofásicos) por NCM; catálogo de produtos e laudos técnicos necessários');
     if (T.cide) T.cide.avisos.push('DIAGNÓSTICO: requer contratos internacionais e análise de remessas ao exterior (BACEN/COBREX); não disponível no EFD-Contribuições');
     if (T.tema1093) T.tema1093.avisos.push('DIAGNÓSTICO: STJ Tema 1.093 — vedado crédito sobre aquisição de bens sujeitos à tributação monofásica para revenda; classificação desfavorável; analisar cabimento antes de usar');
     if (T.monofasicoSimples) T.monofasicoSimples.avisos.push('DIAGNÓSTICO: motor para Simples Nacional — requer PGDAS-D com segregação por produto monofásico; não disponível no EFD-Contribuições');
-    if (T.prevSalMaternidade) T.prevSalMaternidade.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre salário-maternidade (Tema 72 STF); não disponível no EFD-Contribuições');
-    if (T.prevAvisoPrevio) T.prevAvisoPrevio.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre aviso-prévio indenizado (Tema 478 STJ); não disponível no EFD-Contribuições');
-    if (T.prevAfastamento) T.prevAfastamento.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre 15 dias de afastamento (Tema 478 STJ); não disponível no EFD-Contribuições');
-    if (T.prevTercoFerias) T.prevTercoFerias.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre terço de férias (gozadas: incide; indenizadas: não incide per Tema 478 STJ); não disponível no EFD-Contribuições');
-    if (T.prevTerceiros) T.prevTerceiros.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — base das contribuições a terceiros limitada a 20 SM (Tema 1.079 STF pendente); não disponível no EFD-Contribuições');
-    if (T.prevVerbaIndeniz) T.prevVerbaIndeniz.avisos.push('DIAGNÓSTICO: requer análise rubrica a rubrica da folha de pagamento e GFIP/eSocial — INSS sobre verbas indenizatórias (Tema 478 STJ); não disponível no EFD-Contribuições');
-    if (T.prevRevisaoRubricas) T.prevRevisaoRubricas.avisos.push('DIAGNÓSTICO: requer folha de pagamento completa, GFIP/eSocial e DCTFWeb — revisão sistemática de rubricas com incidência indevida ou ausente; não disponível no EFD-Contribuições');
-    if (T.prevHorasDobradas) T.prevHorasDobradas.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre horas dobradas (domingos/feriados); análise de natureza salarial vs indenizatória; não disponível no EFD-Contribuições');
-    if (T.prevPlr) T.prevPlr.avisos.push('DIAGNÓSTICO: requer acordos de PLR e folha de pagamento — CPSS sobre PLR conforme Lei 10.101/2000 (Tema 622 STJ); não disponível no EFD-Contribuições');
-    if (T.prevLicencaPaternidade) T.prevLicencaPaternidade.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre licença-paternidade (tese análoga ao Tema 72 STF; sem precedente vinculante); não disponível no EFD-Contribuições');
-    if (T.prevGratificacoes) T.prevGratificacoes.avisos.push('DIAGNÓSTICO: requer análise da folha e dos acordos coletivos — CPSS sobre gratificações/prêmios eventuais sem habitualidade; não disponível no EFD-Contribuições');
-    if (T.prevAuxAlimentacao) T.prevAuxAlimentacao.avisos.push('DIAGNÓSTICO: requer análise da modalidade (PAT vs não-PAT) e folha de pagamento — CPSS sobre auxílio-alimentação (Tema 1.189 STF); não disponível no EFD-Contribuições');
+    if (T.prevSalMaternidade && !T.prevSalMaternidade.aplicavel) T.prevSalMaternidade.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre salário-maternidade (Tema 72 STF); não disponível no EFD-Contribuições');
+    if (T.prevAvisoPrevio && !T.prevAvisoPrevio.aplicavel) T.prevAvisoPrevio.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre aviso-prévio indenizado (Tema 478 STJ); não disponível no EFD-Contribuições');
+    if (T.prevAfastamento && !T.prevAfastamento.aplicavel) T.prevAfastamento.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre 15 dias de afastamento (Tema 478 STJ); não disponível no EFD-Contribuições');
+    if (T.prevTercoFerias && !T.prevTercoFerias.aplicavel) T.prevTercoFerias.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre terço de férias (gozadas: incide; indenizadas: não incide per Tema 478 STJ); não disponível no EFD-Contribuições');
+    if (T.prevTerceiros && !T.prevTerceiros.aplicavel) T.prevTerceiros.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — base das contribuições a terceiros limitada a 20 SM (Tema 1.079 STF pendente); não disponível no EFD-Contribuições');
+    if (T.prevVerbaIndeniz && !T.prevVerbaIndeniz.aplicavel) T.prevVerbaIndeniz.avisos.push('DIAGNÓSTICO: requer análise rubrica a rubrica da folha de pagamento e GFIP/eSocial — INSS sobre verbas indenizatórias (Tema 478 STJ); não disponível no EFD-Contribuições');
+    if (T.prevRevisaoRubricas && !T.prevRevisaoRubricas.aplicavel) T.prevRevisaoRubricas.avisos.push('DIAGNÓSTICO: requer folha de pagamento completa, GFIP/eSocial e DCTFWeb — revisão sistemática de rubricas com incidência indevida ou ausente; não disponível no EFD-Contribuições');
+    if (T.prevHorasDobradas && !T.prevHorasDobradas.aplicavel) T.prevHorasDobradas.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre horas dobradas (domingos/feriados); análise de natureza salarial vs indenizatória; não disponível no EFD-Contribuições');
+    if (T.prevPlr && !T.prevPlr.aplicavel) T.prevPlr.avisos.push('DIAGNÓSTICO: requer acordos de PLR e folha de pagamento — CPSS sobre PLR conforme Lei 10.101/2000 (Tema 622 STJ); não disponível no EFD-Contribuições');
+    if (T.prevLicencaPaternidade && !T.prevLicencaPaternidade.aplicavel) T.prevLicencaPaternidade.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre licença-paternidade (tese análoga ao Tema 72 STF; sem precedente vinculante); não disponível no EFD-Contribuições');
+    if (T.prevGratificacoes && !T.prevGratificacoes.aplicavel) T.prevGratificacoes.avisos.push('DIAGNÓSTICO: requer análise da folha e dos acordos coletivos — CPSS sobre gratificações/prêmios eventuais sem habitualidade; não disponível no EFD-Contribuições');
+    if (T.prevAuxAlimentacao && !T.prevAuxAlimentacao.aplicavel) T.prevAuxAlimentacao.avisos.push('DIAGNÓSTICO: requer análise da modalidade (PAT vs não-PAT) e folha de pagamento — CPSS sobre auxílio-alimentação (Tema 1.189 STF); não disponível no EFD-Contribuições');
     if (T.prevValeTransporte) T.prevValeTransporte.avisos.push('DIAGNÓSTICO: requer folha de pagamento — CPSS sobre vale-transporte (Tema 478 STJ; parcela do empregador acima de 6% do salário não integra base); não disponível no EFD-Contribuições');
-    if (T.prevAssistenciaMedica) T.prevAssistenciaMedica.avisos.push('DIAGNÓSTICO: requer análise da folha e contratos de benefícios — CPSS sobre plano de saúde/assistência médica (Súmula 310 STJ); não disponível no EFD-Contribuições');
+    if (T.prevAssistenciaMedica && !T.prevAssistenciaMedica.aplicavel) T.prevAssistenciaMedica.avisos.push('DIAGNÓSTICO: requer análise da folha e contratos de benefícios — CPSS sobre plano de saúde/assistência médica (Súmula 310 STJ); não disponível no EFD-Contribuições');
     if (T.icmsEnergia) T.icmsEnergia.avisos.push('DIAGNÓSTICO: requer SPED Fiscal (EFD ICMS/IPI) e faturas de energia elétrica — ICMS sobre energia elétrica em processo industrial (LC 87/1996, art. 20); não disponível no EFD-Contribuições');
     if (T.icmsInsumos) T.icmsInsumos.avisos.push('DIAGNÓSTICO: requer SPED Fiscal (EFD ICMS/IPI) — ICMS sobre insumos com crédito não aproveitado ou incorreto (LC 87/1996, art. 20); não disponível no EFD-Contribuições');
     if (T.icmsStErro) T.icmsStErro.avisos.push('DIAGNÓSTICO: requer análise de NFs e GNREs — ICMS-ST pago a maior por erro de apuração (MVA/base errada); não disponível no EFD-Contribuições');
