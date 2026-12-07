@@ -802,13 +802,13 @@
       classificacao: 'Revisão operacional', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
       fundamento: 'LC 87/1996, art. 20; RIPI (Decreto 7.212/2010). Revisão dos créditos de ICMS não aproveitados ou apropriados incorretamente sobre entradas de insumos, matérias-primas e materiais de acondicionamento. Exige SPED Fiscal.' },
     { id: 'fretePisCofins', tese: 'T017', nome: 'Créditos de PIS/COFINS sobre fretes e armazenagem', curto: 'PIS/COFINS — fretes e armazenagem',
-      classificacao: 'Consolidada em lei, caso a caso', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Consolidada em lei, caso a caso', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, IX; IN RFB 2.121/2022, art. 177. Crédito sobre frete na operação de venda (pagamento do comprador) e custos de armazenagem. Exige análise de notas fiscais e contratos de frete; EFD-Contribuições registra parcialmente (campo vlDesc e operações de saída).' },
     { id: 'energiaPisCofins', tese: 'T018', nome: 'Créditos de PIS/COFINS sobre energia elétrica', curto: 'PIS/COFINS — energia elétrica',
-      classificacao: 'Consolidada em lei', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Consolidada em lei', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, III; IN RFB 2.121/2022, art. 176. Crédito sobre energia elétrica consumida na produção ou prestação de serviços. Exige NF de energia e registro no EFD-Contribuições (CFOP 1.252/2.252); a triagem automática fica sujeita à CFOP declarada.' },
     { id: 'depreciacaoPisCofins', tese: 'T019', nome: 'Créditos de PIS/COFINS sobre depreciação de ativos', curto: 'PIS/COFINS — depreciação',
-      classificacao: 'Consolidada em lei', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Consolidada em lei', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, VI e VII; IN RFB 2.121/2022, arts. 169 a 175. Crédito calculado sobre depreciação de máquinas, equipamentos e edificações. Exige controle do ativo imobilizado (SPED Contábil/ECD) e planilha de depreciação; não disponível no EFD-Contribuições.' },
     { id: 'servicosEssenciais', tese: 'T020', nome: 'Créditos de PIS/COFINS sobre serviços essenciais à atividade', curto: 'PIS/COFINS — serviços essenciais',
       classificacao: 'Caso a caso — Tema 779/780', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
@@ -820,7 +820,7 @@
       classificacao: 'Judicial/administrativo estadual — analisar UF', natureza: 'potencial', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
       fundamento: 'STF, ADI 2.777 e ADI 2.675 (complementação); RE 593.849 (Tema 201): direito à restituição quando o preço efetivo for inferior à base presumida. Exige controle de preços efetivos de venda e confronto com MVA; não disponível no EFD-Contribuições.' },
     { id: 'creditosStPisCofins', tese: 'T023', nome: 'Créditos de PIS/COFINS sobre o ICMS-ST', curto: 'PIS/COFINS — crédito sobre ICMS-ST',
-      classificacao: 'Judicial — Tema 1.125 (efeitos para frente)', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Judicial — Tema 1.125 (efeitos para frente)', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'STJ, Tema 1.125 (REsp 1.896.678 e 1.958.265): após a exclusão do ICMS-ST da base do PIS/COFINS, discute-se o creditamento proporcional. Exige análise das entradas com ICMS-ST e da posição jurisprudencial vigente; não quantificável automaticamente pelo EFD-Contribuições.' },
     { id: 'icmsFrete', tese: 'T024', nome: 'Créditos de ICMS sobre fretes', curto: 'ICMS — fretes',
       classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
@@ -901,7 +901,7 @@
       classificacao: 'Consolidada em lei', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, II; IN RFB 2.121/2022, art. 176. Crédito sobre embalagens e materiais de acondicionamento utilizados na produção ou comercialização. Exige análise das entradas no EFD-Contribuições (CFOP e descrição dos itens).' },
     { id: 'manutencaoAtivos', tese: 'T057', nome: 'PIS/COFINS sobre manutenção e conservação de máquinas e ativos', curto: 'PIS/COFINS — manutenção de ativos',
-      classificacao: 'Consolidada em lei, caso a caso', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
+      classificacao: 'Consolidada em lei, caso a caso', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, II e IX; Solução de Consulta COSIT 101/2021. Crédito sobre peças, serviços de manutenção e conservação de bens do ativo imobilizado. Exige análise das NFs de entrada e dos contratos; EFD-Contribuições registra parcialmente.' },
     { id: 'combustivelPisCofins', tese: 'T058', nome: 'PIS/COFINS sobre combustíveis (transporte, agro e indústria)', curto: 'PIS/COFINS — combustíveis',
       classificacao: 'Consolidada em lei, limitada a CFOPs', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: false,
@@ -1261,6 +1261,41 @@
         { numDoc: a.numDoc, data: a.data, vlDoc: a.vlDoc, vlIss: a.vlIss,
           status: 'PIS/COFINS retidos na fonte — conferir cabimento e restituição (PER/DCOMP)' }, a.vlPis, a.vlCofins);
     });
+
+    // fretePisCofins, energiaPisCofins, manutencaoAtivos — Bloco F por NAT_BC_CRED
+    if (naoCumulativo && l.blocoF && l.blocoF.creditos && l.blocoF.creditos.porNat) {
+      var pn = l.blocoF.creditos.porNat;
+      [['fretePisCofins', '07'], ['energiaPisCofins', '04'], ['manutencaoAtivos', '06']]
+        .forEach(function (par) {
+          var nat = pn[par[1]];
+          if (nat && (nat.pis || nat.cofins))
+            lancar(par[0], l, comp, prescrito,
+              { natBcCred: par[1], base: nat.base, lancamentos: nat.lancamentos,
+                status: 'Crédito apurado pelo EFD-Contribuições (NAT_BC_CRED = ' + par[1] + ')' }, nat.pis, nat.cofins);
+        });
+      // depreciacaoPisCofins: NAT 08 (arrendamento) + 09 (imobilizado)
+      var dep = { pis: 0, cofins: 0, base: 0, lancamentos: 0 };
+      ['08', '09'].forEach(function (n) {
+        if (pn[n]) { dep.pis += pn[n].pis; dep.cofins += pn[n].cofins; dep.base += pn[n].base; dep.lancamentos += pn[n].lancamentos; }
+      });
+      if (dep.pis || dep.cofins)
+        lancar('depreciacaoPisCofins', l, comp, prescrito,
+          { natBcCred: '08+09', base: dep.base, lancamentos: dep.lancamentos,
+            status: 'Crédito apurado pelo EFD-Contribuições (NAT_BC_CRED = 08/09 — arrendamento e imobilizado)' }, dep.pis, dep.cofins);
+    }
+
+    // creditosStPisCofins — C170 entradas com ICMS-ST (Tema 1.125 STJ)
+    if (naoCumulativo) {
+      (l.entradas || []).forEach(function (e) {
+        if (!(e.vlIcmsSt > 0)) return;
+        var base = e.vlIcmsSt;
+        var pis = Math.round(base * ALIQ_NC.pis / 100), cofins = Math.round(base * ALIQ_NC.cofins / 100);
+        if (pis || cofins)
+          lancar('creditosStPisCofins', l, comp, prescrito,
+            Object.assign({}, e, { base: base,
+              status: 'Crédito PIS/COFINS sobre ICMS-ST — Tema 1.125 STJ (efeitos para frente)' }), pis, cofins);
+      });
+    }
 
     // Aviso interno: STF (não bloqueia o cálculo)
     T.tema118.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 592.616, Tema 118 — placar 5 × 5, sem data para retomada. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
