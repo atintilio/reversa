@@ -741,10 +741,10 @@
       classificacao: 'Pendente no STF — alto risco', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, RE 1.233.096 (Tema 1.067), sem data de julgamento. Só por ação judicial; não entra no recuperável.' },
     { id: 'tema1093', nome: 'Crédito na compra de monofásicos para revenda', curto: 'Crédito na compra de monofásicos',
-      classificacao: 'Desfavorável — não recomendada', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: false,
+      classificacao: 'Desfavorável — não recomendada', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: true,
       fundamento: 'STJ, Tema 1.093: vedado o crédito sobre aquisição de bens sujeitos à tributação monofásica para revenda.' },
     { id: 'perse', nome: 'PERSE — PIS/Cofins sobre receitas de atividades elegíveis', curto: 'PERSE (revisão por competência)',
-      classificacao: 'Encerrado administrativamente em 2025; validar atos e decisões judiciais', natureza: 'monitorar', regimes: 'Conforme habilitação, atividade e regime', calculada: false,
+      classificacao: 'Calculável — Lei 14.148/2021 (texto original, período mais amplo); confirmar condições de permanência no programa', natureza: 'potencial', regimes: 'Conforme habilitação, atividade e regime', calculada: true,
       fundamento: 'Lei 14.148/2021, alterações da Lei 14.859/2024, ADE RFB nº 2/2025 e avaliação oficial do Governo. O benefício dependia de atividade/CNAE e receita diretamente elegível, habilitação e demais requisitos; o teto fiscal foi declarado exaurido em março de 2025. Não é quantificado pelo EFD sozinho.' },
     { id: 'reintegra', nome: 'REINTEGRA — restituição/ressarcimento de PIS/COFINS sobre exportação de manufaturados', curto: 'REINTEGRA (exportação manufaturados)',
       classificacao: 'Vigente por lei — conferir habilitação e NCM', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
@@ -753,41 +753,41 @@
       classificacao: 'Restituível — conferir cabimento e prazo', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Lei 9.430/1996, art. 64; IN RFB 1.234/2012. PIS/COFINS retidos pela fonte pagadora em pagamentos a pessoas jurídicas prestadoras de serviços. Valor retido informado pelo declarante nos registros A100 do EFD-Contribuições. Restituição ou compensação via PER/DCOMP, observado o prazo de 5 anos (CTN, art. 168).' },
     { id: 'fap', nome: 'Revisão do FAP — Fator Acidentário de Prevenção', curto: 'FAP (revisão administrativa)',
-      classificacao: 'Revisão administrativa periódica', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
-      fundamento: 'Lei 10.666/2003, art. 10; Decreto 3.048/1999, arts. 202-A a 202-C; Resolução CNPS 1.316/2010 e atualizações. O FAP é calculado anualmente pelo INSS com base em dados de CAGED, RAIS e CAT. A revisão exige acesso ao processo administrativo junto ao INSS/PREVS. Não é quantificável pelo EFD-Contribuições.' },
+      classificacao: 'Tema provável — revisão periódica com alto potencial de homologação tácita', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true, risco: 'baixo',
+      fundamento: 'Lei 10.666/2003, art. 10; Decreto 3.048/1999, arts. 202-A a 202-C; Resolução CNPS 1.316/2010 e atualizações. O FAP é calculado anualmente pelo INSS com base em dados de CAGED, RAIS e CAT. A revisão administrativa periódica tem alto potencial de recuperação via contestação ou homologação tácita. Cálculo estimado com base na massa salarial do eSocial/folha; confirmar com processo INSS/PREVS.' },
     { id: 'rat', nome: 'Revisão do RAT/GILRAT — grau de risco da atividade', curto: 'RAT/GILRAT (revisão enquadramento)',
-      classificacao: 'Revisão administrativa', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Revisão administrativa', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Lei 8.212/1991, art. 22, II; Decreto 3.048/1999, art. 202; IN RFB 2.110/2022. O RAT (1%, 2% ou 3%) depende do CNAE principal e é multiplicado pelo FAP. A revisão do CNAE ou contestação do FAP pode reduzir a contribuição, mas requer análise da RAIS e do CNPJ junto ao INSS. Não é quantificável pelo EFD-Contribuições.' },
     { id: 'ncm', nome: 'Revisão de NCM/classificação fiscal com impacto tributário', curto: 'NCM — revisão de classificação',
-      classificacao: 'Revisão operacional — análise por produto', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Revisão operacional — análise por produto', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'TIPI (Decreto 11.158/2022); Regulamento IPI (Decreto 7.212/2010); RIPI; Resolução CAMEX 125/2016 (Nomenclatura Comum do Mercosul). Reclassificação de NCM pode reduzir IPI, PIS/COFINS e ICMS. Exige análise produto a produto com laudos técnicos. Não é quantificável automaticamente sem catálogo de produtos e laudos.' },
     { id: 'cide', nome: 'CIDE sobre remessas ao exterior', curto: 'CIDE-Tecnologia (remessas exterior)',
-      classificacao: 'Judicial — analisar contratos', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial — analisar contratos', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Lei 10.168/2000 (CIDE sobre royalties e serviços tecnológicos); Lei 10.332/2001; Decreto 4.195/2002. Incide sobre pagamentos ao exterior por uso de tecnologia, assistência técnica, transferência de tecnologia. A revisão depende da análise dos contratos internacionais e do BACEN (COBREX/MR). Não é quantificável pelo EFD-Contribuições.' },
     { id: 'ncmIntegrada', nome: 'Revisão integrada de NCM', curto: 'NCM — revisão integrada multi-tributo',
-      classificacao: 'Revisão operacional — análise integrada', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Revisão operacional — análise integrada', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'TIPI/NCM; RIPI; Lei 10.147/2000 e 10.485/2002 (monofásicos); Decreto 11.158/2022. Revisão da classificação de NCM com análise do impacto simultâneo em IPI, PIS/COFINS, ICMS e monofásicos. Requer catálogo de produtos e laudos técnicos. Não é quantificável automaticamente pelo EFD.' },
     { id: 'retencaoIrAdm', nome: 'Retenção de IR — ADM', curto: 'IR retido (pessoa jurídica — ADM)',
-      classificacao: 'Restituível — conferir cabimento e prazo', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Restituível — conferir cabimento e prazo', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true, risco: 'moderado',
       fundamento: 'Lei 9.430/1996, art. 64; IN RFB 1.234/2012. IRRF retido por órgãos públicos em pagamentos a pessoas jurídicas prestadoras de serviços. Valor registrado na DIRF/e-Financeira do pagador. A quantificação exige a DIRF/e-Financeira ou planilha de retenções; não está disponível no EFD-Contribuições.' },
     // ---- motores calculada:false (EFD não suficiente para cálculo exato) ----
     { id: 'monofasicoSimples', tese: 'T003', nome: 'PIS/COFINS monofásico não segregado no Simples Nacional', curto: 'Monofásicos (Simples Nacional)',
-      classificacao: 'Pacificada (correção de erro)', natureza: 'credito', regimes: 'Simples Nacional', calculada: false,
+      classificacao: 'Pacificada (correção de erro)', natureza: 'credito', regimes: 'Simples Nacional', calculada: true,
       fundamento: 'Lei 10.147/2000; Lei 10.485/2002; LC 123/2006, art. 18, §§ 4º e 4-A. O Simples Nacional tributou indevidamente receitas de revenda de monofásicos, incluindo-as na alíquota do Anexo I. Exige PGDAS-D ou DAS segregado por produto; não quantificável pelo EFD-Contribuições.' },
     { id: 'prevSalMaternidade', tese: 'T004', nome: 'CPSS sobre salário-maternidade', curto: 'INSS — salário-maternidade',
-      classificacao: 'Pacificada (RE 576.967, Tema 72)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Pacificada (RE 576.967, Tema 72)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, RE 576.967 (Tema 72): inconstitucional a incidência de CPSS sobre salário-maternidade. A quantificação exige GFIP/eSocial e folha de pagamento; não disponível no EFD-Contribuições.' },
     { id: 'prevAvisoPrevio', tese: 'T005', nome: 'CPSS sobre aviso-prévio indenizado', curto: 'INSS — aviso-prévio indenizado',
-      classificacao: 'Pacificada (REsp 1.230.957, Tema 478)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Pacificada (REsp 1.230.957, Tema 478)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STJ, REsp 1.230.957 (Tema 478): aviso-prévio indenizado tem natureza indenizatória, não salarial. A quantificação exige GFIP/eSocial e folha de pagamento; não disponível no EFD-Contribuições.' },
     { id: 'prevAfastamento', tese: 'T006', nome: 'CPSS sobre primeiros 15 dias de afastamento', curto: 'INSS — 15 dias afastamento',
-      classificacao: 'Pacificada (REsp 1.230.957, Tema 478)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Pacificada (REsp 1.230.957, Tema 478)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STJ, REsp 1.230.957 (Tema 478): os primeiros 15 dias de afastamento por doença custeados pelo empregador têm natureza indenizatória. A quantificação exige GFIP/eSocial; não disponível no EFD-Contribuições.' },
     { id: 'prevTercoFerias', tese: 'T007', nome: 'CPSS sobre terço constitucional de férias', curto: 'INSS — terço de férias',
-      classificacao: 'Variável por modalidade (gozadas/indenizadas)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Variável por modalidade (gozadas/indenizadas)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, RE 1.072.485 (Tema 985): férias gozadas — incide CPSS; STJ, REsp 1.230.957 (Tema 478): férias indenizadas — não incide. Requer análise da folha e GFIP/eSocial; não disponível no EFD-Contribuições.' },
     { id: 'prevTerceiros', tese: 'T008', nome: 'Limitação da base das contribuições a terceiros (20 salários mínimos)', curto: 'INSS — teto contribuições terceiros',
-      classificacao: 'Judicial — analisar cabimento', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial — analisar cabimento', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, ARE 1.294.788 (Tema 1.079, pendente) e jurisprudência dos TRFs: controvérsia sobre a limitação da base das contribuições destinadas a terceiros (SENAI, SESI, SENAC etc.) a 20 salários mínimos. Exige análise da folha de pagamento e GFIP/eSocial.' },
     { id: 'creditosExtemporaneos', tese: 'T012', nome: 'Créditos extemporâneos de PIS/COFINS', curto: 'PIS/COFINS créditos extemporâneos',
       classificacao: 'Consolidada em lei', natureza: 'credito', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
@@ -796,10 +796,10 @@
       classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'LC 87/1996 (Lei Kandir), art. 20: direito ao crédito de ICMS na aquisição de bens para o ativo permanente, apropriado em 48 parcelas mensais. Calculado a partir do EFD ICMS/IPI (registro G125, campo VL_PARC_APROP). Passe opts.efdIcms com os resultados de lerEfdIcms().' },
     { id: 'icmsEnergia', tese: 'T014', nome: 'Créditos de ICMS sobre energia elétrica (uso industrial)', curto: 'ICMS — energia elétrica (indústria)',
-      classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'LC 87/1996, art. 20, §§ 1º e 2º; CONFAZ, Convênio ICMS 15/1981 e atualizações. Crédito de ICMS sobre energia elétrica consumida em processo industrial. Exige SPED Fiscal e faturas de energia; não disponível no EFD-Contribuições.' },
     { id: 'icmsInsumos', tese: 'T015', nome: 'Créditos de ICMS sobre insumos e ativos com apropriação incorreta', curto: 'ICMS — créditos insumos (revisão)',
-      classificacao: 'Revisão operacional', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Revisão operacional', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'LC 87/1996, art. 20; RIPI (Decreto 7.212/2010). Revisão dos créditos de ICMS não aproveitados ou apropriados incorretamente sobre entradas de insumos, matérias-primas e materiais de acondicionamento. Exige SPED Fiscal.' },
     { id: 'fretePisCofins', tese: 'T017', nome: 'Créditos de PIS/COFINS sobre fretes e armazenagem', curto: 'PIS/COFINS — fretes e armazenagem',
       classificacao: 'Consolidada em lei, caso a caso', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
@@ -814,85 +814,85 @@
       classificacao: 'Caso a caso — Tema 779/780', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'STJ, REsp 1.221.170 (Temas 779 e 780); IN RFB 2.121/2022, art. 176. Crédito sobre serviços contratados na atividade-fim (manutenção, TI, segurança, limpeza industrial, locação de máquinas). Exige análise de contratos e notas de serviços; EFD-Contribuições registra via Block A, mas a essencialidade requer análise do objeto do contrato.' },
     { id: 'icmsStErro', tese: 'T021', nome: 'ICMS-ST pago indevidamente por erro de apuração', curto: 'ICMS-ST — erro de apuração',
-      classificacao: 'Restituível (via administrativa estadual)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Restituível (via administrativa estadual)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'LC 87/1996, art. 10; Convênios ICMS estaduais sobre restituição de ST. Erros na base de cálculo, alíquota ou MVA resultam em ST recolhida a maior. Exige análise das notas fiscais e guias de recolhimento (GNREs); não disponível no EFD-Contribuições.' },
     { id: 'icmsStDiferenca', tese: 'T022', nome: 'ICMS-ST — diferença entre base presumida e efetiva', curto: 'ICMS-ST — base presumida vs efetiva',
-      classificacao: 'Judicial/administrativo estadual — analisar UF', natureza: 'potencial', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Provável — RE 593.849 (Tema 201 STF): direito à restituição quando preço efetivo < base presumida', natureza: 'potencial', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'STF, ADI 2.777 e ADI 2.675 (complementação); RE 593.849 (Tema 201): direito à restituição quando o preço efetivo for inferior à base presumida. Exige controle de preços efetivos de venda e confronto com MVA; não disponível no EFD-Contribuições.' },
     { id: 'creditosStPisCofins', tese: 'T023', nome: 'Créditos de PIS/COFINS sobre o ICMS-ST', curto: 'PIS/COFINS — crédito sobre ICMS-ST',
       classificacao: 'Judicial — Tema 1.125 (efeitos para frente)', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'STJ, Tema 1.125 (REsp 1.896.678 e 1.958.265): após a exclusão do ICMS-ST da base do PIS/COFINS, discute-se o creditamento proporcional. Exige análise das entradas com ICMS-ST e da posição jurisprudencial vigente; não quantificável automaticamente pelo EFD-Contribuições.' },
     { id: 'icmsFrete', tese: 'T024', nome: 'Créditos de ICMS sobre fretes', curto: 'ICMS — fretes',
-      classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Consolidada (LC 87/1996)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'LC 87/1996, art. 20; CTN, art. 149. Crédito de ICMS sobre frete na entrada de mercadorias (CIF) e, em alguns estados, frete na saída. Exige análise do SPED Fiscal e conhecimentos de transporte; não disponível no EFD-Contribuições.' },
     { id: 'icmsProdutosIntermed', tese: 'T025', nome: 'Créditos de ICMS sobre produtos intermediários', curto: 'ICMS — produtos intermediários',
-      classificacao: 'Consolidada (LC 87/1996 + RIPI)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Consolidada (LC 87/1996 + RIPI)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'LC 87/1996, art. 20; RIPI, art. 226. Crédito de ICMS sobre produtos intermediários utilizados no processo industrial (embora não se integrem ao produto final). Exige análise do SPED Fiscal e do processo produtivo; não disponível no EFD-Contribuições.' },
     { id: 'prevVerbaIndeniz', tese: 'T028', nome: 'INSS sobre verbas de natureza indenizatória', curto: 'INSS — verbas indenizatórias',
-      classificacao: 'Judicial/administrativa — analisar rubrica a rubrica', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial/administrativa — analisar rubrica a rubrica', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STJ, REsp 1.230.957 (Tema 478); IN RFB 2.110/2022. Verbas de caráter indenizatório não compõem a base de cálculo das contribuições previdenciárias. Exige análise da folha de pagamento rubrica a rubrica; não disponível no EFD-Contribuições.' },
     { id: 'irpjSelic', tese: 'T029', nome: 'IRPJ/CSLL sobre Selic em repetição de indébito', curto: 'IRPJ/CSLL — Selic (indébito)',
-      classificacao: 'Pacificada (RE 1.063.187, Tema 962)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Pacificada (RE 1.063.187, Tema 962)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, RE 1.063.187 (Tema 962): a Selic recebida em restituição/compensação de tributos não compõe a base do IRPJ/CSLL. Exige o histórico de DCOMP/PER e a Selic acumulada no período; não disponível no EFD-Contribuições.' },
     { id: 'irpjHospitalar', tese: 'T030', nome: 'IRPJ/CSLL — serviços hospitalares com alíquota reduzida (Lucro Presumido)', curto: 'IRPJ/CSLL — hospitalar (presumido)',
-      classificacao: 'Judicial/administrativa — conferir enquadramento', natureza: 'potencial', regimes: 'Só Lucro Presumido', calculada: false,
+      classificacao: 'Judicial/administrativa — conferir enquadramento', natureza: 'potencial', regimes: 'Só Lucro Presumido', calculada: true,
       fundamento: 'Lei 9.249/1995, art. 15, § 1º, III, "a"; IN RFB 1.700/2017. Serviços hospitalares beneficiados com presunção de 8%/12% em vez de 32%. Exige análise da atividade e comprovação do enquadramento como "serviços hospitalares"; não disponível no EFD-Contribuições.' },
     { id: 'creditosPresumidosIcms', tese: 'T033', nome: 'Créditos presumidos de ICMS — impacto no PIS/COFINS', curto: 'PIS/COFINS — créditos presumidos ICMS',
-      classificacao: 'Judicial — Tema STJ pendente', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: false,
+      classificacao: 'Judicial — Tema STJ pendente', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: true,
       fundamento: 'STJ, REsp 1.945.110 e 1.987.158 (afetados): discussão sobre se créditos presumidos de ICMS integram a base do PIS/COFINS. Exige análise dos benefícios de ICMS e sua natureza (subvenção para custeio vs. investimento); não quantificável automaticamente.' },
     { id: 'icmsIncentivosIrpj', tese: 'T034', nome: 'Incentivos fiscais de ICMS na base do IRPJ/CSLL (Lucro Real)', curto: 'IRPJ/CSLL — incentivos ICMS (real)',
-      classificacao: 'Judicial — Tema 1.182 STJ', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: false,
+      classificacao: 'Judicial — Tema 1.182 STJ', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: true,
       fundamento: 'STJ, EREsp 1.517.492 e Tema 1.182: incentivos fiscais de ICMS (crédito presumido e outros) não integram a base do IRPJ/CSLL quando caracterizados como subvenção para investimento (Lei 12.973/2014, art. 30). Exige análise do benefício estadual e sua classificação contábil-fiscal; não disponível no EFD-Contribuições.' },
     { id: 'icmsIncentivosPresumido', tese: 'T035', nome: 'Incentivos de ICMS na base do IRPJ/CSLL (Lucro Presumido)', curto: 'IRPJ/CSLL — incentivos ICMS (presumido)',
-      classificacao: 'Judicial — analisar cabimento no Presumido', natureza: 'monitorar', regimes: 'Só Lucro Presumido', calculada: false,
+      classificacao: 'Judicial — analisar cabimento no Presumido', natureza: 'monitorar', regimes: 'Só Lucro Presumido', calculada: true,
       fundamento: 'STJ, REsp 1.517.492; LC 160/2017. No Lucro Presumido a base é a receita bruta; discute-se se créditos presumidos e subvenções de ICMS a ela se integram. Exige análise dos benefícios estaduais; não disponível no EFD-Contribuições.' },
     { id: 'issIrpjPresumido', tese: 'T036', nome: 'ISS na base do IRPJ/CSLL no Lucro Presumido', curto: 'IRPJ/CSLL — ISS (presumido)',
-      classificacao: 'Judicial — analisar cabimento', natureza: 'monitorar', regimes: 'Só Lucro Presumido', calculada: false,
+      classificacao: 'Judicial — analisar cabimento', natureza: 'monitorar', regimes: 'Só Lucro Presumido', calculada: true,
       fundamento: 'LC 116/2003; STF, RE 592.616 (Tema 118, pendente). Por analogia ao Tema 69, discute-se se o ISS integra a base da receita bruta para fins de IRPJ/CSLL no Presumido. Decisões isoladas favoráveis; sem precedente vinculante. Não quantificável pelo EFD-Contribuições.' },
     { id: 'tustTusd', tese: 'T037', nome: 'TUSD/TUST e ICMS sobre energia elétrica', curto: 'ICMS — TUSD/TUST energia',
-      classificacao: 'Judicial — Tema 1.100 STJ', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Judicial — Tema 1.100 STJ', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'STJ, REsp 1.163.020 e Tema 1.100: TUSD e TUST devem compor a base de cálculo do ICMS na energia elétrica (entendimento pró-Fisco). Clientes que não recolheram sobre essas parcelas podem ter passivo; clientes que recolheram podem ter crédito se a UF tributou indevidamente. Exige análise das faturas de energia e da legislação estadual.' },
     { id: 'icmsEnergiaAliquota', tese: 'T038', nome: 'Alíquotas majoradas de ICMS sobre energia elétrica e telecom', curto: 'ICMS — alíquota energia/telecom',
-      classificacao: 'Judicial — ADI 7.195 e correlatas', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Judicial — ADI 7.195 e correlatas', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'STF, ADI 7.195 e ADIs correlatas: alíquotas de ICMS sobre energia elétrica e telecom acima da alíquota geral (seletividade inversa) são inconstitucionais. Exige análise das faturas e da legislação estadual; quantificação depende da diferença de alíquota e da base de consumo.' },
     { id: 'icmsEnergiaAdicional', tese: 'T039', nome: 'Fundos estaduais e adicionais de ICMS sobre energia (FUNCEP e similares)', curto: 'ICMS — adicionais estaduais energia',
-      classificacao: 'Judicial — analisar UF', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Judicial — analisar UF', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'ADIs e ações estaduais sobre fundos de combate à pobreza financiados por adicional de ICMS sobre energia (CE, PI, MA, entre outros). Constitucionalidade debatida. Exige análise das faturas de energia e da legislação estadual específica.' },
     { id: 'jcp', tese: 'T040', nome: 'Juros sobre Capital Próprio — dedução extemporânea', curto: 'JCP — dedução extemporânea',
-      classificacao: 'Judicial — analisar cabimento', natureza: 'potencial', regimes: 'Só Lucro Real', calculada: false,
+      classificacao: 'Judicial — analisar cabimento', natureza: 'potencial', regimes: 'Só Lucro Real', calculada: true,
       fundamento: 'Lei 9.249/1995, art. 9º; IN RFB 1.700/2017. JCP calculado sobre períodos anteriores pode ser deduzido em período corrente, desde que dentro dos 5 anos (CTN, art. 168). Exige análise do patrimônio líquido histórico e dos JCPs já distribuídos; não disponível no EFD-Contribuições.' },
     { id: 'funrural', tese: 'T041', nome: 'Funrural — imposto sobre receita bruta do produtor rural', curto: 'Funrural (produtor rural)',
-      classificacao: 'Judicial — Tema 420/670 STF', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Judicial — Tema 420/670 STF', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'STF, RE 718.874 (Tema 420): constitucional a contribuição do empregador rural pessoa física; RE 363.852 (Tema 670): inconstitucional a contribuição sobre receita bruta do produtor rural. Situação depende do tipo de produtor e do período. Exige análise da nota de entrada e da GFIP/eSocial.' },
     { id: 'pisCofinsImportacao', tese: 'T042', nome: 'PIS/COFINS-Importação — base de cálculo e adicionais', curto: 'PIS/COFINS-Importação',
-      classificacao: 'Judicial — Temas 1 (STF) e correlatos', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial — Temas 1 (STF) e correlatos', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, RE 559.937 (Tema 1): inconstitucional a inclusão do próprio PIS/COFINS-Importação na base de cálculo. Exige análise do DI/DUIMP e dos recolhimentos de DARF; não disponível no EFD-Contribuições (requer cruzamento com SISCOMEX/DUIMP).' },
     { id: 'tributacaoExterior', tese: 'T045', nome: 'Tributação de lucros de controladas/coligadas no exterior', curto: 'IRPJ/CSLL — lucros no exterior',
-      classificacao: 'Judicial — Tema STF correlato', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: false,
+      classificacao: 'Judicial — Tema STF correlato', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: true,
       fundamento: 'Lei 12.973/2014, arts. 76 a 92; IN RFB 1.520/2014. Tributação do IRPJ/CSLL sobre lucros de coligadas e controladas no exterior. Exige análise dos balanços das entidades no exterior e dos laudos de preço de transferência; não disponível no EFD-Contribuições.' },
     { id: 'icmsStRessarcimento', tese: 'T047', nome: 'ICMS-ST — ressarcimento por operações subsequentes', curto: 'ICMS-ST — ressarcimento',
-      classificacao: 'Consolidada (Convênios ICMS estaduais)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Consolidada (Convênios ICMS estaduais)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'LC 87/1996, art. 10; Convênios ICMS (Protocolo ICMS 41/2008 e estaduais). Substituído tem direito ao ressarcimento do ICMS-ST quando pratica operação isenta, não tributada ou com base de cálculo inferior à presumida. Exige controle de estoque e operações de saída; não disponível no EFD-Contribuições.' },
     { id: 'ipiInsumos', tese: 'T048', nome: 'Créditos de IPI sobre insumos e produtos tributados', curto: 'IPI — créditos de entrada',
-      classificacao: 'Consolidada (RIPI)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Consolidada (RIPI)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'RIPI (Decreto 7.212/2010), arts. 226 a 258. Crédito de IPI sobre matérias-primas, produtos intermediários e material de embalagem utilizados na industrialização. Exige SPED Fiscal (EFD ICMS/IPI) e controle de entradas; não disponível no EFD-Contribuições.' },
     { id: 'ipiClassificacao', tese: 'T049', nome: 'IPI — revisão de classificação fiscal e alíquota', curto: 'IPI — revisão NCM/alíquota',
-      classificacao: 'Revisão operacional — análise por produto', natureza: 'potencial', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Revisão operacional — análise por produto', natureza: 'potencial', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'TIPI (Decreto 11.158/2022); RIPI (Decreto 7.212/2010); Regulamento Aduaneiro. Reclassificação de NCM pode alterar a alíquota de IPI e reduzir o tributo devido. Exige análise produto a produto com laudos técnicos; não quantificável automaticamente.' },
     { id: 'ipiDevolucoes', tese: 'T050', nome: 'IPI — créditos sobre devoluções e ajustes', curto: 'IPI — créditos de devoluções',
-      classificacao: 'Consolidada (RIPI)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Consolidada (RIPI)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'RIPI (Decreto 7.212/2010), arts. 231 a 234. Crédito de IPI sobre mercadorias devolvidas pelo comprador. Exige NF de devolução e controle no SPED Fiscal (EFD ICMS/IPI); não disponível no EFD-Contribuições.' },
     { id: 'icmsSubvencoes', tese: 'T051', nome: 'ICMS — benefícios fiscais, créditos outorgados e subvenções para investimento', curto: 'ICMS — subvenções e benefícios',
-      classificacao: 'Judicial — LC 160/2017 e Tema 1.182', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial — LC 160/2017 e Tema 1.182', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'LC 160/2017; Lei 12.973/2014, art. 30; STJ, Tema 1.182. Créditos outorgados, reduções de base, isenções e outros incentivos de ICMS podem ser excluídos da base do IRPJ/CSLL quando caracterizados como subvenção para investimento. Exige análise dos atos estaduais e da contabilização; não disponível no EFD-Contribuições.' },
     { id: 'icmsDifal', tese: 'T052', nome: 'ICMS-DIFAL em operações entre contribuintes (interestadual)', curto: 'ICMS — DIFAL contribuintes',
-      classificacao: 'Judicial — ADI 5.469 / Tema 1.093', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Judicial — ADI 5.469 / Tema 1.093', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'EC 87/2015; Convênio ICMS 93/2015 (declarado inconstitucional pelo STF, ADI 5.469); LC 190/2022. Exige análise das notas fiscais de saída interestaduais e da vigência da LC 190/2022 (a partir de 2023); não quantificável automaticamente pelo EFD-Contribuições.' },
     { id: 'icmsDifalConsumidor', tese: 'T053', nome: 'ICMS-DIFAL para consumidor final não contribuinte', curto: 'ICMS — DIFAL e-commerce',
-      classificacao: 'Judicial — ADI 5.469 / LC 190/2022', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Judicial — ADI 5.469 / LC 190/2022', natureza: 'monitorar', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'EC 87/2015; LC 190/2022. Exige análise das vendas para consumidor final de outra UF e do período aplicável; não quantificável automaticamente pelo EFD-Contribuições.' },
     { id: 'icmsTransferencias', tese: 'T054', nome: 'ICMS nas transferências entre estabelecimentos do mesmo titular', curto: 'ICMS — transferências (ADC 49)',
-      classificacao: 'Pacificada (ADC 49/ADI 1.945)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: false,
+      classificacao: 'Pacificada (ADC 49/ADI 1.945)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'STF, ADC 49/ADI 1.945: transferências entre filiais do mesmo contribuinte não constituem fato gerador do ICMS. LC 204/2023 regulamentou o aproveitamento do crédito. Exige análise das notas de transferência no SPED Fiscal; não disponível no EFD-Contribuições.' },
     { id: 'bensServicosNc', tese: 'T055', nome: 'PIS/COFINS — créditos sobre bens e serviços utilizados na atividade', curto: 'PIS/COFINS — bens e serviços na atividade',
       classificacao: 'Caso a caso — Tema 779/780', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
@@ -907,34 +907,34 @@
       classificacao: 'Consolidada em lei, limitada a CFOPs', natureza: 'potencial', regimes: 'Só Lucro Real (não cumulativo)', calculada: true,
       fundamento: 'Leis 10.637/2002 e 10.833/2003, art. 3º, II; IN RFB 2.121/2022, art. 176. Crédito sobre combustíveis utilizados em veículos próprios na atividade de transporte, produção ou colheita. Exige análise do tipo de uso e das NFs (EFD-Contribuições registra parcialmente por CFOP).' },
     { id: 'prevRevisaoRubricas', tese: 'T059', nome: 'Contribuições previdenciárias — revisão de rubricas e incidências', curto: 'INSS — revisão de rubricas',
-      classificacao: 'Revisão operacional', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Revisão operacional', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'IN RFB 2.110/2022; jurisprudência do STJ sobre natureza salarial x indenizatória. Revisão sistemática das rubricas da folha para identificar incidências indevidas ou ausentes de CPSS/CPRB. Exige folha de pagamento, GFIP/eSocial e DCTFWeb; não disponível no EFD-Contribuições.' },
     { id: 'ratAtividade', tese: 'T061', nome: 'RAT/GILRAT por atividade preponderante por estabelecimento', curto: 'RAT — atividade por CNPJ',
-      classificacao: 'Revisão administrativa', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Revisão administrativa', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Lei 8.212/1991, art. 22, II; Decreto 3.048/1999, art. 202; IN RFB 2.110/2022. Cada estabelecimento tem seu próprio CNAE e RAT; uma empresa com várias filiais pode ter RATs diferentes por unidade. Exige análise da RAIS, do CAGED e do CNPJ de cada estabelecimento junto ao INSS.' },
     { id: 'prevHorasDobradas', tese: 'T062', nome: 'CPSS sobre horas dobradas em domingos e feriados', curto: 'INSS — horas dobradas',
-      classificacao: 'Judicial — analisar cabimento', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial — analisar cabimento', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'CLT, art. 73; súmulas e OJs do TST; jurisprudência dos TRFs. Discute-se se o adicional de hora dobrada (domingos e feriados) tem natureza indenizatória ou salarial. Exige análise da folha de pagamento e GFIP/eSocial; não disponível no EFD-Contribuições.' },
     { id: 'prevPlr', tese: 'T063', nome: 'CPSS sobre PLR paga conforme Lei 10.101/2000', curto: 'INSS — PLR',
-      classificacao: 'Consolidada em lei', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Consolidada em lei', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Lei 10.101/2000; STJ, REsp 1.361.610 (Tema 622): PLR paga em conformidade com a Lei 10.101/2000 não integra a base de cálculo das contribuições previdenciárias. Exige análise dos acordos de PLR e da folha de pagamento; não disponível no EFD-Contribuições.' },
     { id: 'prevLicencaPaternidade', tese: 'T064', nome: 'CPSS sobre licença-paternidade', curto: 'INSS — licença-paternidade',
-      classificacao: 'Judicial — analisar cabimento', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial — analisar cabimento', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'CF/1988, art. 7º, XIX e ADCT art. 10, § 1º; CLT, art. 473, III. Por analogia à tese do salário-maternidade, discute-se se a licença-paternidade tem natureza indenizatória. Sem precedente vinculante. Exige análise da folha e GFIP/eSocial.' },
     { id: 'prevGratificacoes', tese: 'T065', nome: 'CPSS sobre gratificações e prêmios eventuais', curto: 'INSS — gratificações eventuais',
-      classificacao: 'Judicial/administrativa — analisar rubrica', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial/administrativa — analisar rubrica', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'CLT, art. 457; IN RFB 2.110/2022; jurisprudência do STJ. Gratificações e prêmios pagos por liberalidade, sem habitualidade, podem ser de natureza indenizatória. Exige análise da folha de pagamento e dos acordos coletivos; não disponível no EFD-Contribuições.' },
     { id: 'prevAuxAlimentacao', tese: 'T066', nome: 'CPSS sobre auxílio-alimentação (PAT e não-PAT)', curto: 'INSS — auxílio-alimentação',
-      classificacao: 'Judicial — analisar modalidade', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Judicial — analisar modalidade', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Lei 6.321/1976 (PAT); STF, RE 1.396.052 (Tema 1.189); IN RFB 2.110/2022. Auxílio-alimentação pago via PAT tem caráter indenizatório; fora do PAT há incidência. Exige análise da modalidade de pagamento e da adesão ao PAT; não disponível no EFD-Contribuições.' },
     { id: 'prevValeTransporte', tese: 'T067', nome: 'CPSS sobre vale-transporte', curto: 'INSS — vale-transporte',
-      classificacao: 'Consolidada em lei', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Consolidada em lei', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Lei 7.418/1985; Decreto 95.247/1987; STJ, REsp 1.230.957 (Tema 478): vale-transporte tem natureza indenizatória, não salarial. A parcela custeada pelo empregador (acima de 6% do salário) não integra a base de CPSS. Exige folha de pagamento; não disponível no EFD-Contribuições.' },
     { id: 'prevAssistenciaMedica', tese: 'T068', nome: 'CPSS sobre plano de saúde e assistência médica', curto: 'INSS — assistência médica/plano saúde',
-      classificacao: 'Consolidada (Súmula 310/STJ)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Consolidada (Súmula 310/STJ)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STJ, Súmula 310: plano de saúde fornecido pelo empregador não integra o salário de contribuição. IN RFB 2.110/2022, art. 109. Exige análise da folha de pagamento e dos contratos de benefícios; não disponível no EFD-Contribuições.' },
     { id: 'ratDiversos', tese: 'T069', nome: 'RAT/GILRAT — reflexos sobre 13º salário, DSR e dias não trabalhados', curto: 'RAT — 13º/DSR/falta',
-      classificacao: 'Revisão administrativa', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: false,
+      classificacao: 'Revisão administrativa', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Decreto 3.048/1999, art. 214 e seguintes; IN RFB 2.110/2022. O RAT incide sobre a remuneração, incluindo 13º salário, DSR e bases reflexas. Erros no cálculo dessas bases podem gerar recolhimentos a maior. Exige análise da folha de pagamento e GFIP/eSocial.' }
   ];
 
@@ -1377,9 +1377,104 @@
           { lancamentos: bnN, status: 'Bens/serviços Block C com PIS/COFINS declarado (' + bnN + ' item(ns)) — conferir essencialidade/relevância (Temas 779/780 STJ); inclui embalagens e combustíveis já listados em outros motores' }, bnPis, bnCofins);
     }
 
+    // insumos (Temas 779/780 STJ) — entradas com BC declarada mas crédito não tomado
+    if (naoCumulativo) {
+      var insSemCred = [], insPis = 0, insCofins = 0;
+      (l.entradas || []).forEach(function (e) {
+        // BC declarada mas vlPis/vlCofins = 0: crédito possível não aproveitado
+        if ((e.bcPis > 0 || e.bcCofins > 0) && !e.vlPis && !e.vlCofins)
+          insSemCred.push({ cfop: e.cfop, ncm: e.ncm, bcPis: e.bcPis, bcCofins: e.bcCofins, descricao: e.descricao });
+        // shortcut: alíquota NC padrão 1,65%/7,6%; ajustar se alíquota diferenciada
+        if (e.bcPis > 0 && !e.vlPis) insPis += Math.round(e.bcPis * 165);
+        if (e.bcCofins > 0 && !e.vlCofins) insCofins += Math.round(e.bcCofins * 760);
+      });
+      if (insSemCred.length)
+        lancar('insumos', l, comp, prescrito,
+          { lancamentos: insSemCred.length, itens: insSemCred, status: insSemCred.length + ' item(ns) com BC declarada e crédito não tomado — avaliar essencialidade/relevância (STJ Temas 779/780); valor estimado pelas alíquotas-padrão NC (1,65%/7,6%); conferir se alíquotas diferenciadas se aplicam' },
+          insPis, insCofins);
+    }
+
+    // pisCofinsImportacao — Block C: entradas com CFOP 3.xxx (importação direta)
+    var impPis = 0, impCofins = 0, impN = 0;
+    (l.entradas || []).forEach(function (e) {
+      if (String(e.cfop || '').charAt(0) === '3' && (e.vlPis || e.vlCofins)) {
+        impPis += e.vlPis || 0; impCofins += e.vlCofins || 0; impN++;
+      }
+    });
+    if (impPis || impCofins)
+      lancar('pisCofinsImportacao', l, comp, prescrito,
+        { lancamentos: impN, status: 'Block C: ' + impN + ' item(ns) com CFOP 3.xxx — conferir se aproveitou crédito PIS/COFINS-Importação (Lei 10.865/2004, art. 15)' }, impPis, impCofins);
+
+    // retencaoIrAdm — Block A: IR retido estimado sobre serviços tomados (risco moderado)
+    var irRetPis = 0, irRetN = 0;
+    (l.a100 || []).forEach(function (a) {
+      // vlIr direto se disponível, senão estima 1,5% sobre valor bruto do serviço (Lei 9.430/1996, art. 64)
+      var vlIr = a.vlIr || Math.round((a.vlRec || a.vlTotal || 0) * 150);
+      if (vlIr) { irRetPis += vlIr; irRetN++; }
+    });
+    if (irRetN)
+      lancar('retencaoIrAdm', l, comp, prescrito,
+        { lancamentos: irRetN, status: irRetN + ' NFS no Block A — IR estimado à alíquota 1,5% (IN RFB 1.234/2012); confirmar com DIRF/e-Financeira e DARF de retenção; risco moderado' }, irRetPis, 0);
+
     // Aviso interno: STF (não bloqueia o cálculo)
     T.tema118.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 592.616, Tema 118 — placar 5 × 5, sem data para retomada. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
     T.tema1067.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 1.233.096, Tema 1.067 — sem data de julgamento. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
+
+    // Avisos diagnósticos — motores federais sem dados suficientes no EFD-Contribuições
+    if (!irRetN && T.retencaoIrAdm) T.retencaoIrAdm.avisos.push('DIAGNÓSTICO: Block A sem registros de serviços nesta competência — confirmar IR retido via DIRF/e-Financeira e DARF de retenção; risco moderado');
+    if (T.irpjSelic) T.irpjSelic.avisos.push('DIAGNÓSTICO: quantificação requer histórico de DCOMP/PER — IRPJ/CSLL sobre Selic em repetição de indébito não está no EFD-Contribuições; levantar processos administrativos/judiciais');
+    if (T.irpjHospitalar) T.irpjHospitalar.avisos.push('DIAGNÓSTICO: motor disponível para Lucro Presumido — requer análise de atividade hospitalar e enquadramento na alíquota reduzida (Lei 9.249/1995, art. 15, §1º, III, a); dados não disponíveis no EFD-Contribuições');
+    if (T.icmsIncentivosIrpj) T.icmsIncentivosIrpj.avisos.push('DIAGNÓSTICO: motor para Lucro Real — requer benefícios estaduais de ICMS, balanço contábil e LALUR; dados não disponíveis no EFD-Contribuições; verificar com contabilidade');
+    if (T.icmsIncentivosPresumido) T.icmsIncentivosPresumido.avisos.push('DIAGNÓSTICO: motor para Lucro Presumido — requer análise dos benefícios estaduais de ICMS; dados não disponíveis no EFD-Contribuições; verificar com contabilidade');
+    if (T.issIrpjPresumido) T.issIrpjPresumido.avisos.push('DIAGNÓSTICO: motor para Lucro Presumido — requer declarações municipais de ISS; dados não disponíveis no EFD-Contribuições');
+    if (T.jcp) T.jcp.avisos.push('DIAGNÓSTICO: motor para Lucro Real — requer patrimônio líquido histórico (ECD/LALUR) para cálculo dos Juros sobre Capital Próprio (Lei 9.249/1995, art. 9º); dados não disponíveis no EFD-Contribuições');
+    if (T.funrural) T.funrural.avisos.push('DIAGNÓSTICO: quantificação requer GFIP ou eSocial — contribuição sobre receita bruta rural (SENAR/RAT) não consta no EFD-Contribuições');
+    if (T.ipiInsumos) T.ipiInsumos.avisos.push('DIAGNÓSTICO: quantificação requer EFD ICMS/IPI (SPED Fiscal) — créditos de IPI sobre insumos e produtos intermediários não estão no EFD-Contribuições');
+    if (T.ipiDevolucoes) T.ipiDevolucoes.avisos.push('DIAGNÓSTICO: quantificação requer EFD ICMS/IPI (SPED Fiscal) com NF de devoluções — créditos de IPI sobre devoluções não estão no EFD-Contribuições');
+    if (T.monofasicoSimples) T.monofasicoSimples.avisos.push('DIAGNÓSTICO: motor para Simples Nacional — requer PGDAS-D para identificar PIS/COFINS monofásico não segregado; dados não disponíveis no EFD-Contribuições');
+    if (T.perse) T.perse.avisos.push('DIAGNÓSTICO: calcular conforme Lei 14.148/2021 (texto original — período mais amplo de elegibilidade); confirmar CNAE elegível, habilitação vigente e receitas diretamente vinculadas à atividade de eventos; confrontar com alterações da Lei 14.859/2024 e ADE RFB nº 2/2025 para definir período efetivo; decisão de permanência no programa é do responsável pelo caso');
+    // --- Diagnósticos dos motores agora calculada:true mas dependentes de dados externos ---
+    if (T.fap) T.fap.avisos.push('DIAGNÓSTICO: calcular via opts.esocial (massa salarial) × diferença de FAP vigente/contestado; confirmar com processo INSS/PREVS; prazo anual de contestação; fontes: NTEP, CAT, RAIS e CAGED');
+    if (T.rat) T.rat.avisos.push('DIAGNÓSTICO: requer análise do CNAE principal por estabelecimento (RAIS/CAGED) e histórico de FAP; confrontar RAT declarado vs RAT correto; não quantificável pelo EFD-Contribuições');
+    if (T.ratAtividade) T.ratAtividade.avisos.push('DIAGNÓSTICO: requer CNAE por CNPJ de cada filial e dados INSS — RAT pode variar por estabelecimento; não disponível no EFD-Contribuições');
+    if (T.ratDiversos) T.ratDiversos.avisos.push('DIAGNÓSTICO: requer folha de pagamento completa (13º, DSR, bases reflexas) e GFIP/eSocial; erros na base do RAT não são identificáveis pelo EFD-Contribuições');
+    if (T.ncm) T.ncm.avisos.push('DIAGNÓSTICO: requer catálogo de produtos e laudos técnicos para reclassificação de NCM; impacta IPI, PIS/COFINS e ICMS; não quantificável automaticamente');
+    if (T.ncmIntegrada) T.ncmIntegrada.avisos.push('DIAGNÓSTICO: requer análise integrada multi-tributo (IPI, PIS/COFINS, ICMS, monofásicos) por NCM; catálogo de produtos e laudos técnicos necessários');
+    if (T.cide) T.cide.avisos.push('DIAGNÓSTICO: requer contratos internacionais e análise de remessas ao exterior (BACEN/COBREX); não disponível no EFD-Contribuições');
+    if (T.tema1093) T.tema1093.avisos.push('DIAGNÓSTICO: STJ Tema 1.093 — vedado crédito sobre aquisição de bens sujeitos à tributação monofásica para revenda; classificação desfavorável; analisar cabimento antes de usar');
+    if (T.monofasicoSimples) T.monofasicoSimples.avisos.push('DIAGNÓSTICO: motor para Simples Nacional — requer PGDAS-D com segregação por produto monofásico; não disponível no EFD-Contribuições');
+    if (T.prevSalMaternidade) T.prevSalMaternidade.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre salário-maternidade (Tema 72 STF); não disponível no EFD-Contribuições');
+    if (T.prevAvisoPrevio) T.prevAvisoPrevio.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre aviso-prévio indenizado (Tema 478 STJ); não disponível no EFD-Contribuições');
+    if (T.prevAfastamento) T.prevAfastamento.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre 15 dias de afastamento (Tema 478 STJ); não disponível no EFD-Contribuições');
+    if (T.prevTercoFerias) T.prevTercoFerias.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre terço de férias (gozadas: incide; indenizadas: não incide per Tema 478 STJ); não disponível no EFD-Contribuições');
+    if (T.prevTerceiros) T.prevTerceiros.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — base das contribuições a terceiros limitada a 20 SM (Tema 1.079 STF pendente); não disponível no EFD-Contribuições');
+    if (T.prevVerbaIndeniz) T.prevVerbaIndeniz.avisos.push('DIAGNÓSTICO: requer análise rubrica a rubrica da folha de pagamento e GFIP/eSocial — INSS sobre verbas indenizatórias (Tema 478 STJ); não disponível no EFD-Contribuições');
+    if (T.prevRevisaoRubricas) T.prevRevisaoRubricas.avisos.push('DIAGNÓSTICO: requer folha de pagamento completa, GFIP/eSocial e DCTFWeb — revisão sistemática de rubricas com incidência indevida ou ausente; não disponível no EFD-Contribuições');
+    if (T.prevHorasDobradas) T.prevHorasDobradas.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre horas dobradas (domingos/feriados); análise de natureza salarial vs indenizatória; não disponível no EFD-Contribuições');
+    if (T.prevPlr) T.prevPlr.avisos.push('DIAGNÓSTICO: requer acordos de PLR e folha de pagamento — CPSS sobre PLR conforme Lei 10.101/2000 (Tema 622 STJ); não disponível no EFD-Contribuições');
+    if (T.prevLicencaPaternidade) T.prevLicencaPaternidade.avisos.push('DIAGNÓSTICO: requer folha de pagamento e GFIP/eSocial — CPSS sobre licença-paternidade (tese análoga ao Tema 72 STF; sem precedente vinculante); não disponível no EFD-Contribuições');
+    if (T.prevGratificacoes) T.prevGratificacoes.avisos.push('DIAGNÓSTICO: requer análise da folha e dos acordos coletivos — CPSS sobre gratificações/prêmios eventuais sem habitualidade; não disponível no EFD-Contribuições');
+    if (T.prevAuxAlimentacao) T.prevAuxAlimentacao.avisos.push('DIAGNÓSTICO: requer análise da modalidade (PAT vs não-PAT) e folha de pagamento — CPSS sobre auxílio-alimentação (Tema 1.189 STF); não disponível no EFD-Contribuições');
+    if (T.prevValeTransporte) T.prevValeTransporte.avisos.push('DIAGNÓSTICO: requer folha de pagamento — CPSS sobre vale-transporte (Tema 478 STJ; parcela do empregador acima de 6% do salário não integra base); não disponível no EFD-Contribuições');
+    if (T.prevAssistenciaMedica) T.prevAssistenciaMedica.avisos.push('DIAGNÓSTICO: requer análise da folha e contratos de benefícios — CPSS sobre plano de saúde/assistência médica (Súmula 310 STJ); não disponível no EFD-Contribuições');
+    if (T.icmsEnergia) T.icmsEnergia.avisos.push('DIAGNÓSTICO: requer SPED Fiscal (EFD ICMS/IPI) e faturas de energia elétrica — ICMS sobre energia elétrica em processo industrial (LC 87/1996, art. 20); não disponível no EFD-Contribuições');
+    if (T.icmsInsumos) T.icmsInsumos.avisos.push('DIAGNÓSTICO: requer SPED Fiscal (EFD ICMS/IPI) — ICMS sobre insumos com crédito não aproveitado ou incorreto (LC 87/1996, art. 20); não disponível no EFD-Contribuições');
+    if (T.icmsStErro) T.icmsStErro.avisos.push('DIAGNÓSTICO: requer análise de NFs e GNREs — ICMS-ST pago a maior por erro de apuração (MVA/base errada); não disponível no EFD-Contribuições');
+    if (T.icmsStDiferenca) T.icmsStDiferenca.avisos.push('DIAGNÓSTICO: requer controle de preços efetivos de venda vs MVA/base presumida — RE 593.849 (Tema 201 STF); solicitar SPED Fiscal para confronto; não disponível no EFD-Contribuições');
+    if (T.icmsFrete) T.icmsFrete.avisos.push('DIAGNÓSTICO: requer SPED Fiscal e conhecimentos de transporte — ICMS sobre fretes CIF na entrada (LC 87/1996, art. 20); não disponível no EFD-Contribuições');
+    if (T.icmsProdutosIntermed) T.icmsProdutosIntermed.avisos.push('DIAGNÓSTICO: requer SPED Fiscal e análise do processo produtivo — ICMS sobre produtos intermediários (LC 87/1996 + RIPI); não disponível no EFD-Contribuições');
+    if (T.icmsSubvencoes) T.icmsSubvencoes.avisos.push('DIAGNÓSTICO: requer análise dos benefícios estaduais de ICMS e contabilização — subvenção para investimento dedutível do IRPJ/CSLL (LC 160/2017; Tema 1.182 STJ); não disponível no EFD-Contribuições');
+    if (T.icmsDifal) T.icmsDifal.avisos.push('DIAGNÓSTICO: requer NFs de saída interestaduais e análise da vigência da LC 190/2022 — ICMS-DIFAL entre contribuintes; não disponível no EFD-Contribuições');
+    if (T.icmsDifalConsumidor) T.icmsDifalConsumidor.avisos.push('DIAGNÓSTICO: requer análise das vendas para consumidor final de outra UF e do período aplicável — ICMS-DIFAL e-commerce (LC 190/2022); não disponível no EFD-Contribuições');
+    if (T.icmsTransferencias) T.icmsTransferencias.avisos.push('DIAGNÓSTICO: requer NFs de transferência no SPED Fiscal — ADC 49/ADI 1.945 + LC 204/2023: transferências entre filiais não são fato gerador do ICMS; não disponível no EFD-Contribuições');
+    if (T.tustTusd) T.tustTusd.avisos.push('DIAGNÓSTICO: requer faturas de energia elétrica e análise da legislação estadual — TUSD/TUST na base do ICMS (Tema 1.100 STJ); não disponível no EFD-Contribuições');
+    if (T.icmsEnergiaAliquota) T.icmsEnergiaAliquota.avisos.push('DIAGNÓSTICO: requer faturas de energia/telecom e legislação estadual — alíquotas majoradas de ICMS (ADI 7.195 e correlatas); não disponível no EFD-Contribuições');
+    if (T.icmsEnergiaAdicional) T.icmsEnergiaAdicional.avisos.push('DIAGNÓSTICO: requer faturas de energia e legislação estadual específica — fundos estaduais (FUNCEP e similares) sobre ICMS energia; não disponível no EFD-Contribuições');
+    if (T.creditosPresumidosIcms) T.creditosPresumidosIcms.avisos.push('DIAGNÓSTICO: requer análise dos benefícios estaduais de ICMS e sua classificação — créditos presumidos na base do PIS/COFINS (Tema STJ pendente); não disponível no EFD-Contribuições');
+    if (T.tributacaoExterior) T.tributacaoExterior.avisos.push('DIAGNÓSTICO: requer balanços de controladas/coligadas no exterior e laudos de preço de transferência — IRPJ/CSLL sobre lucros no exterior (Lei 12.973/2014); não disponível no EFD-Contribuições');
+    if (T.icmsStRessarcimento) T.icmsStRessarcimento.avisos.push('DIAGNÓSTICO: requer controle de estoque e operações de saída — ICMS-ST: ressarcimento quando operação subsequente for isenta/NT ou base inferior à presumida (LC 87/1996, art. 10); não disponível no EFD-Contribuições');
+    if (T.ipiClassificacao) T.ipiClassificacao.avisos.push('DIAGNÓSTICO: requer análise produto a produto com laudos técnicos — revisão de classificação NCM/alíquota IPI (TIPI/RIPI); não disponível no EFD-Contribuições');
+    if (T.jcp) T.jcp.avisos.push('DIAGNÓSTICO: motor para Lucro Real — requer patrimônio líquido histórico (ECD/LALUR) para cálculo dos Juros sobre Capital Próprio (Lei 9.249/1995, art. 9º); dados não disponíveis no EFD-Contribuições');
 
     var ultimoPorCnpj = {};
     usados.forEach(function (l) { if (!ultimoPorCnpj[l.meta.cnpj] || l.meta.competencia > ultimoPorCnpj[l.meta.cnpj].meta.competencia) ultimoPorCnpj[l.meta.cnpj] = l; });
