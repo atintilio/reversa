@@ -1251,8 +1251,6 @@
             { numDoc: a.numDoc, data: a.data, vlIss: a.vlIss, bcPis: a.bcPis,
               status: 'Crédito potencial — aguardar julgamento STF (RE 592.616, Tema 118)' }, exP, exC);
       });
-    });
-
     // reintegra — Lei 12.546/2011 arts. 52-54: 2% sobre receita de exportação de manufaturados (CFOP 7.xxx)
     // pis = 0,5%; cofins = 1,5% (proporção do total de 2%)
     (l.itens || []).forEach(function (it) {
@@ -1417,12 +1415,13 @@
       lancar('retencaoIrAdm', l, comp, prescrito,
         { lancamentos: irRetN, status: irRetN + ' NFS no Block A — IR estimado à alíquota 1,5% (IN RFB 1.234/2012); confirmar com DIRF/e-Financeira e DARF de retenção; risco moderado' }, irRetPis, 0);
 
+    });
+
     // Aviso interno: STF (não bloqueia o cálculo)
     T.tema118.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 592.616, Tema 118 — placar 5 × 5, sem data para retomada. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
     T.tema1067.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 1.233.096, Tema 1.067 — sem data de julgamento. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
 
     // Avisos diagnósticos — motores federais sem dados suficientes no EFD-Contribuições
-    if (!irRetN && T.retencaoIrAdm) T.retencaoIrAdm.avisos.push('DIAGNÓSTICO: Block A sem registros de serviços nesta competência — confirmar IR retido via DIRF/e-Financeira e DARF de retenção; risco moderado');
     if (T.irpjSelic) T.irpjSelic.avisos.push('DIAGNÓSTICO: quantificação requer histórico de DCOMP/PER — IRPJ/CSLL sobre Selic em repetição de indébito não está no EFD-Contribuições; levantar processos administrativos/judiciais');
     if (T.irpjHospitalar) T.irpjHospitalar.avisos.push('DIAGNÓSTICO: motor disponível para Lucro Presumido — requer análise de atividade hospitalar e enquadramento na alíquota reduzida (Lei 9.249/1995, art. 15, §1º, III, a); dados não disponíveis no EFD-Contribuições');
     if (T.icmsIncentivosIrpj) T.icmsIncentivosIrpj.avisos.push('DIAGNÓSTICO: motor para Lucro Real — requer benefícios estaduais de ICMS, balanço contábil e LALUR; dados não disponíveis no EFD-Contribuições; verificar com contabilidade');
