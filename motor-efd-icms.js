@@ -210,7 +210,7 @@
         if (reg === 'C170') {
           if (c.COD_ITEM) usados[c.COD_ITEM] = n;
           nota.itens.push({
-            numItem: c.NUM_ITEM, codItem: c.COD_ITEM, descrCompl: c.DESCR_COMPL, qtd: num(c, reg, 'QTD', n), unid: c.UNID, vlItem: num(c, reg, 'VL_ITEM', n), vlDesc: num(c, reg, 'VL_DESC', n),
+            linha: n, numItem: c.NUM_ITEM, codItem: c.COD_ITEM, descrCompl: c.DESCR_COMPL, qtd: num(c, reg, 'QTD', n), unid: c.UNID, vlItem: num(c, reg, 'VL_ITEM', n), vlDesc: num(c, reg, 'VL_DESC', n),
             cstIcms: c.CST_ICMS, cfop: c.CFOP, vlBcIcms: num(c, reg, 'VL_BC_ICMS', n), aliqIcms: num(c, reg, 'ALIQ_ICMS', n), vlIcms: num(c, reg, 'VL_ICMS', n),
             vlBcIcmsSt: num(c, reg, 'VL_BC_ICMS_ST', n), vlIcmsSt: num(c, reg, 'VL_ICMS_ST', n), vlIpi: num(c, reg, 'VL_IPI', n), ncm: null
           });

@@ -750,6 +750,12 @@
     { id: 'tema1067', nome: 'Exclusão do PIS/COFINS da própria base', curto: 'PIS/COFINS na própria base (Tema 1067)',
       classificacao: 'Cenário preliminar — decisão de aproveitamento pelo responsável', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'STF, RE 1.233.096 (Tema 1.067). Estimativa aritmética a partir dos valores declarados na EFD-Contribuições; não representa crédito comprovado nem saldo disponível.' },
+    { id: 'devolucoesPisCofins', nome: 'PIS/COFINS — operações de devolução identificadas no SPED Fiscal', curto: 'Devoluções — potencial PIS/COFINS',
+      classificacao: 'Cenário preliminar por CFOP', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
+      fundamento: 'Estimativa aritmética sobre C190 em CFOP 1201/2201/2203, às alíquotas cumulativas ou não cumulativas informadas no EFD-Contribuições. Sinal não prova a vinculação à venda original, o estorno na apuração federal ou pagamento; conferir no DOCI.' },
+    { id: 'beneficioIcmsPisCofins', nome: 'PIS/COFINS — cenário sobre ajustes de crédito outorgado de ICMS', curto: 'Crédito outorgado — cenário PIS/COFINS',
+      classificacao: 'Cenário preliminar sobre base estimada', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
+      fundamento: 'Estimativa sobre ajustes E111 SP020799 com descrição de crédito outorgado, abatidos por SP000299, às alíquotas do regime identificado na EFD-Contribuições. O sinal não confirma a natureza, o tratamento federal ou a tributação efetiva dos ajustes; conferir no DOCI.' },
     { id: 'vendaAtivoPiscofins', nome: 'PIS/COFINS declarados sobre venda de ativo imobilizado', curto: 'Venda de ativo — PIS/COFINS declarados',
       classificacao: 'Cenário preliminar — confirmar operação e recolhimento no DOCI', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'Sinal de PIS/COFINS declarado em registros F500/F550 com CFOP 5551/6551. A memória do DTI identifica o valor declarado; operação, tratamento fiscal e pagamento são comprovados no DOCI.' },
@@ -886,8 +892,8 @@
     { id: 'icmsStRessarcimento', tese: 'T047', nome: 'ICMS-ST — ressarcimento por operações subsequentes', curto: 'ICMS-ST — ressarcimento',
       classificacao: 'Consolidada (Convênios ICMS estaduais)', natureza: 'credito', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
       fundamento: 'LC 87/1996, art. 10; Convênios ICMS (Protocolo ICMS 41/2008 e estaduais). Substituído tem direito ao ressarcimento do ICMS-ST quando pratica operação isenta, não tributada ou com base de cálculo inferior à presumida. Exige controle de estoque e operações de saída; não disponível no EFD-Contribuições.' },
-    { id: 'ipiInsumos', tese: 'T048', nome: 'Créditos de IPI sobre insumos e produtos tributados', curto: 'IPI — créditos de entrada',
-      classificacao: 'Consolidada (RIPI)', natureza: 'credito', regimes: 'Lucro Real e Presumido', calculada: true,
+    { id: 'ipiInsumos', tese: 'T048', nome: 'IPI destacado em entradas industriais (CFOP 1101)', curto: 'IPI — sinal em entradas industriais',
+      classificacao: 'Sinal documental preliminar — validar apropriação', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'RIPI (Decreto 7.212/2010), arts. 226 a 258. Crédito de IPI sobre matérias-primas, produtos intermediários e material de embalagem utilizados na industrialização. Exige SPED Fiscal (EFD ICMS/IPI) e controle de entradas; não disponível no EFD-Contribuições.' },
     { id: 'ipiClassificacao', tese: 'T049', nome: 'IPI — revisão de classificação fiscal e alíquota', curto: 'IPI — revisão NCM/alíquota',
       classificacao: 'Revisão operacional — análise por produto', natureza: 'potencial', regimes: 'Lucro Real, Presumido e Simples', calculada: true,
@@ -952,6 +958,9 @@
   ];
 
   var COLUNAS = {
+    ipiInsumos: [
+      ['registro', 'Registro', 't'], ['linhaOrigem', 'Linha SPED', 'n'], ['numDoc', 'NF', 't'], ['codItem', 'Item', 't'], ['descricao', 'Descrição', 't'], ['cfop', 'CFOP', 't'],
+      ['base', 'Valor do item', 'm'], ['vlIpi', 'IPI destacado', 'm'], ['ipi', 'IPI sinal preliminar', 'm'], ['status', 'Situação', 't']],
     tema69: [
       ['data', 'Data', 't'], ['doc', 'NF', 't'], ['item', 'Item', 't'], ['cfop', 'CFOP', 't'], ['vlItem', 'Valor item', 'm'], ['vlIcms', 'ICMS', 'm'],
       ['bcPis', 'Base PIS decl.', 'm'], ['baseCorreta', 'Base correta', 'm'], ['excessoPis', 'Excesso base', 'm'], ['pis', 'Crédito PIS', 'm'], ['cofins', 'Crédito COFINS', 'm'], ['status', 'Situação', 't']],
@@ -986,6 +995,12 @@
       ['data', 'Data', 't'], ['doc', 'NF', 't'], ['item', 'Item', 't'], ['cfop', 'CFOP', 't'], ['vlItem', 'Valor item', 'm'],
       ['bcPis', 'Base PIS decl.', 'm'], ['vlPis', 'PIS declarado', 'm'], ['vlCofins', 'COFINS declarado', 'm'],
       ['excessoPis', 'PIS sobre si mesmo', 'm'], ['pis', 'Crédito PIS', 'm'], ['cofins', 'Crédito COFINS', 'm'], ['status', 'Situação', 't']],
+    devolucoesPisCofins: [
+      ['competencia', 'Competência', 't'], ['registro', 'Registro', 't'], ['cfop', 'CFOP', 't'], ['base', 'Valor C190', 'm'],
+      ['pis', 'PIS estimado', 'm'], ['cofins', 'COFINS estimada', 'm'], ['status', 'Situação', 't']],
+    beneficioIcmsPisCofins: [
+      ['competencia', 'Competência', 't'], ['registro', 'Registro', 't'], ['codigoAjuste', 'Código E111', 't'], ['base', 'Base líquida estimada', 'm'],
+      ['pis', 'PIS estimado', 'm'], ['cofins', 'COFINS estimada', 'm'], ['status', 'Situação', 't']],
     vendaAtivoPiscofins: [
       ['competencia', 'Competência', 't'], ['cfop', 'CFOP', 't'], ['receita', 'Receita declarada', 'm'], ['cstPis', 'CST PIS', 't'], ['cstCofins', 'CST COFINS', 't'],
       ['vlPis', 'PIS declarado', 'm'], ['vlCofins', 'COFINS declarado', 'm'], ['status', 'Situação', 't']],
@@ -1180,12 +1195,84 @@
       lc.pis += pis; lc.cofins += cofins; t.total.pis += pis; t.total.cofins += cofins;
       if (!prescrito && id !== 'saldoCredor') { t.totalNoPrazo.pis += pis; t.totalNoPrazo.cofins += cofins; }
     }
+      function lancarIpi(l, comp, prescrito, linha, ipi) {
+        var t = T.ipiInsumos;
+        if (!t || !ipi) return;
+        t.aplicavel = true;
+        t.total.ipi = (t.total.ipi || 0) + ipi;
+        var ck = l.meta.cnpj + '|' + comp;
+        var lc = t.competencias[ck] || (t.competencias[ck] = { cnpj: l.meta.cnpj, nome: l.meta.nome, competencia: comp, regime: l.meta.regime || '—', arquivo: l.arquivo,
+          retificadora: l.meta.retificadora, possivelmentePrescrito: prescrito, itens: 0, itensComValor: 0, pis: 0, cofins: 0, ipi: 0 });
+        linha.ipi = ipi; linha.pis = 0; linha.cofins = 0; linha.competencia = comp; linha.cnpjMatriz = l.meta.cnpj; linha.arquivo = l.arquivo; linha.possivelmentePrescrito = prescrito;
+        t.detalhes.push(linha); lc.itens++; lc.itensComValor++; t.total.itens++; t.total.itensComValor++; lc.ipi += ipi;
+        if (!prescrito) t.totalNoPrazo.ipi = (t.totalNoPrazo.ipi || 0) + ipi;
+      }
 
     // Índice de ICMS-ST de entradas de todos os arquivos usados (mesmo CNPJ/estabelecimento)
     var todasEntradas = [];
     usados.forEach(function (l) { (l.entradas || []).forEach(function (e) { todasEntradas.push(e); }); });
     var idxSt = indiceSt(todasEntradas);
     var stSemEntrada = { receita: 0, itens: 0 };
+
+      // DTI preliminar a partir do SPED Fiscal: mantém as cenarizações fora do DOCI e usa o regime da EFD-Contribuições.
+      var porRegime = {};
+      usados.forEach(function (l) { (porRegime[l.meta.cnpj] || (porRegime[l.meta.cnpj] = [])).push(l); });
+      function contribuinteFiscal(f, comp) {
+        var lista = porRegime[String(f.cnpj || '').replace(/\D/g, '')] || [];
+        var exato = lista.filter(function (l) { return l.meta.competencia === comp; })[0];
+        if (exato) return exato;
+        var anteriores = lista.filter(function (l) { return l.meta.competencia <= comp; }).sort(function (a, b) { return b.meta.competencia.localeCompare(a.meta.competencia); });
+        return anteriores[0] || lista.slice().sort(function (a, b) { return a.meta.competencia.localeCompare(b.meta.competencia); })[0] || null;
+      }
+      function aliquotas(l) {
+        return l && (l.meta.regimeCodigo === '1' || l.meta.regimeCodigo === '3') ? { pis: 1.65, cofins: 7.6 } : { pis: 0.65, cofins: 3 };
+      }
+      function repartir(base, aliquotasPct) {
+        var total = Math.round(base * (aliquotasPct.pis + aliquotasPct.cofins) / 100);
+        var pis = Math.round(base * aliquotasPct.pis / 100);
+        return { pis: pis, cofins: total - pis };
+      }
+      Object.keys(efdFiscal).sort().forEach(function (chaveFiscal) {
+        var f = efdFiscal[chaveFiscal], cnpjFiscal = String(f.cnpj || '').replace(/\D/g, ''), compFiscal = String(f.ini || '').slice(0, 7);
+        if (!cnpjFiscal || !/^\d{4}-\d{2}$/.test(compFiscal)) return;
+        var ref = contribuinteFiscal(f, compFiscal);
+        if (!ref) { T.devolucoesPisCofins.avisos.push(compFiscal + ': cenário não calculado — sem EFD-Contribuições para identificar regime e alíquotas.'); T.beneficioIcmsPisCofins.avisos.push(compFiscal + ': cenário não calculado — sem EFD-Contribuições para identificar regime e alíquotas.'); return; }
+        var taxa = aliquotas(ref), baseDev = 0, cfops = {}, ajustes = [], baseOut = 0;
+        (f.resumoC190 || []).forEach(function (g) {
+          if (['1201', '2201', '2203'].indexOf(String(g.cfop)) < 0) return;
+          baseDev += Number(g.vlOpr || 0); cfops[g.cfop] = (cfops[g.cfop] || 0) + Number(g.vlOpr || 0);
+        });
+        if (baseDev) {
+          var dev = repartir(Math.round(baseDev * 100), taxa), prescritoDev = possivelmentePrescrito(compFiscal, hoje);
+          lancar('devolucoesPisCofins', ref, compFiscal, prescritoDev,
+            { registro: 'C190', cfops: cfops, base: Math.round(baseDev * 100), aliquotaPis: taxa.pis, aliquotaCofins: taxa.cofins,
+              status: 'Potencial preliminar: base agregada de devoluções; verificar vínculo com venda original e estorno federal no DOCI' }, dev.pis, dev.cofins);
+        }
+        (f.ajustesE111 || []).forEach(function (a) {
+          var c = String(a.codAjApur || ''), desc = String(a.descrComplAj || ''), compA = String(a.periodo && a.periodo.ini || f.ini || '').slice(0, 7);
+          if (compA !== compFiscal) return;
+          if (c === 'SP020799' && /(credito|creditto) outorgado/i.test(desc)) { baseOut += Number(a.vlAjApur || 0); ajustes.push({ codigo: c, descricao: desc, valor: Number(a.vlAjApur || 0) }); }
+          else if (c === 'SP000299') { baseOut -= Number(a.vlAjApur || 0); ajustes.push({ codigo: c, descricao: desc, valor: -Number(a.vlAjApur || 0) }); }
+        });
+        if (baseOut) {
+          var out = repartir(Math.round(baseOut * 100), taxa), prescritoOut = possivelmentePrescrito(compFiscal, hoje);
+          lancar('beneficioIcmsPisCofins', ref, compFiscal, prescritoOut,
+            { registro: 'E111', codigoAjuste: 'SP020799 − SP000299', ajustes: ajustes, base: Math.round(baseOut * 100), aliquotaPis: taxa.pis, aliquotaCofins: taxa.cofins,
+              status: 'Cenário preliminar sobre ajustes E111 líquidos; tratamento fiscal do incentivo e inclusão em receita tributável precisam de validação no DOCI' }, out.pis, out.cofins);
+        }
+        (f.notas || []).forEach(function (nt) {
+          (nt.itens || []).forEach(function (it) {
+            if (String(it.cfop) !== '1101' || !(Number(it.vlIpi) > 0)) return;
+            var ipiCent = Math.round(Number(it.vlIpi) * 100), refIpi = ref.meta.cnpj === cnpjFiscal ? ref : {
+              meta: { cnpj: cnpjFiscal, nome: f.empresa || ref.meta.nome, regime: ref.meta.regime, regimeCodigo: ref.meta.regimeCodigo, retificadora: false }, arquivo: f.arquivo
+            };
+            lancarIpi(refIpi, compFiscal, possivelmentePrescrito(compFiscal, hoje),
+              { registro: 'C170', linhaOrigem: it.linha || nt.linha, numDoc: nt.numDoc, codItem: it.codItem, descricao: it.descrCompl, cfop: it.cfop,
+                vlItem: Math.round(Number(it.vlItem || 0) * 100), vlIpi: ipiCent, base: Math.round(Number(it.vlItem || 0) * 100),
+                status: 'IPI destacado em entrada industrial; validar utilização, escrituração e saldo do crédito no DOCI' }, ipiCent);
+          });
+        });
+      });
 
     // Compatibilidade com v0.1 (tela e PDF do Tema 69)
     var detalhes = [], competencias = {}, tot = { excessoPis: 0, creditoPis: 0, excessoCofins: 0, creditoCofins: 0, itens: 0, itensComCredito: 0 };
@@ -1514,7 +1601,9 @@
     if (T.issIrpjPresumido) T.issIrpjPresumido.avisos.push('DIAGNÓSTICO: motor para Lucro Presumido — requer declarações municipais de ISS; dados não disponíveis no EFD-Contribuições');
     if (T.jcp) T.jcp.avisos.push('DIAGNÓSTICO: motor para Lucro Real — requer patrimônio líquido histórico (ECD/LALUR) para cálculo dos Juros sobre Capital Próprio (Lei 9.249/1995, art. 9º); dados não disponíveis no EFD-Contribuições');
     if (T.funrural) T.funrural.avisos.push('DIAGNÓSTICO: quantificação requer GFIP ou eSocial — contribuição sobre receita bruta rural (SENAR/RAT) não consta no EFD-Contribuições');
-    if (T.ipiInsumos) T.ipiInsumos.avisos.push('DIAGNÓSTICO: quantificação requer EFD ICMS/IPI (SPED Fiscal) — créditos de IPI sobre insumos e produtos intermediários não estão no EFD-Contribuições');
+    if (T.ipiInsumos && !T.ipiInsumos.aplicavel) T.ipiInsumos.avisos.push((opts.efdIcms || []).length
+      ? 'DIAGNÓSTICO: EFD ICMS/IPI lido, mas nenhum valor positivo de IPI em C170 com CFOP 1101 foi identificado.'
+      : 'DIAGNÓSTICO: quantificação requer EFD ICMS/IPI (SPED Fiscal) — créditos de IPI sobre insumos e produtos intermediários não estão no EFD-Contribuições.');
     if (T.ipiDevolucoes) T.ipiDevolucoes.avisos.push('DIAGNÓSTICO: quantificação requer EFD ICMS/IPI (SPED Fiscal) com NF de devoluções — créditos de IPI sobre devoluções não estão no EFD-Contribuições');
     if (T.monofasicoSimples) T.monofasicoSimples.avisos.push('DIAGNÓSTICO: motor para Simples Nacional — requer PGDAS-D para identificar PIS/COFINS monofásico não segregado; dados não disponíveis no EFD-Contribuições');
     if (T.perse) T.perse.avisos.push('DIAGNÓSTICO: calcular conforme Lei 14.148/2021 (texto original — período mais amplo de elegibilidade); confirmar CNAE elegível, habilitação vigente e receitas diretamente vinculadas à atividade de eventos; confrontar com alterações da Lei 14.859/2024 e ADE RFB nº 2/2025 para definir período efetivo; decisão de permanência no programa é do responsável pelo caso');

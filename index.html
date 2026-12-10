@@ -542,7 +542,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     var dentro = function (comp) { return /^\d{4}-\d{2}$/.test(String(comp || '')); };
     var comSelic = !!(s.identificado && sel && !sel.indisponivel);
     var pis = [], prv = [], rows = [], rowsP = [];
-    if (res && res.teses) res.teses.filter(function (x) { return x.aplicavel; }).forEach(function (x) {
+    if (res && res.teses) res.teses.filter(function (x) { return x.aplicavel && x.id !== 'ipiInsumos'; }).forEach(function (x) {
       res.competencias.forEach(function (c) { // projeção: meses sem oportunidade contam na média
         if (!dentro(c.competencia)) return;
         var a = (x.competencias || []).find(function (k) { return k.cnpj === c.cnpj && k.competencia === c.competencia; });
@@ -552,7 +552,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
         var v = (c.pis || 0) + (c.cofins || 0);
         var ajuste = comSelic && sel.cred && sel.cred.teses[x.id];
         var linha = ajuste && ajuste.linhas.find(function (a) { return a.cnpj === c.cnpj && a.competencia === c.competencia; });
-        return { competencia: c.competencia, pis: c.pis || 0, cofins: c.cofins || 0, valor: v, at: linha ? linha.pisAt + linha.cofinsAt : null, prazo: c.possivelmentePrescrito ? 'Marco prescricional estimado; revisar no DOCI' : 'Marco prescricional não atingido pela estimativa' };
+        return { competencia: c.competencia, pis: c.pis || 0, cofins: c.cofins || 0, valor: v, at: linha ? linha.totalAt : null, prazo: c.possivelmentePrescrito ? 'Marco prescricional estimado; revisar no DOCI' : 'Marco prescricional não atingido pela estimativa' };
       }).sort(function (a, b) { return a.competencia < b.competencia ? -1 : 1; });
       if (l.length) {
         var fontes = Array.from(new Set(x.detalhes.filter(function (d) { return dentro(d.competencia); }).map(function (d) {
@@ -570,12 +570,21 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       var d = diagTese(x.id);
       if (l.length) prv.push({ id: x.id, nome: semCodigo(x.nome), base: d ? semCodigo(d.base) : '', classe: x.condicional ? 'Possível (condicionada)' : classeCliente(x.id), linhas: l });
     });
+    var ipiTese = res && res.teses && res.teses.filter(function (x) { return x.id === 'ipiInsumos' && x.aplicavel; })[0];
+    var ipi = [];
+    if (ipiTese) {
+      var ipiAjuste = comSelic && sel.cred && sel.cred.teses[ipiTese.id];
+      ipi = (ipiTese.competencias || []).filter(function (c) { return dentro(c.competencia) && c.ipi > 0; }).map(function (c) {
+        var linha = ipiAjuste && ipiAjuste.linhas.find(function (a) { return a.cnpj === c.cnpj && a.competencia === c.competencia; });
+        return { competencia: c.competencia, ipi: c.ipi, valor: c.ipi, at: linha ? linha.ipiAt : null, prazo: c.possivelmentePrescrito ? 'Marco prescricional estimado; revisar no DOCI' : 'Marco prescricional não atingido pela estimativa' };
+      }).sort(function (a, b) { return a.competencia < b.competencia ? -1 : 1; });
+    }
     var simples = root.DtiOportunidades.linhasSimples(pgdas, confronto);
     var totalSimples = simples.reduce(function (a, l) { return a + l.pis + l.cofins; }, 0);
     var soma = function (ts, k) { return ts.reduce(function (a, x) { return a + x.linhas.reduce(function (b, l) { return b + (l[k] || 0); }, 0); }, 0); };
     var temAt = function (ts) { return ts.some(function (x) { return x.linhas.some(function (l) { return l.at !== null; }); }); };
-    var o = { inicio: ini, fim: fim, selecao: s, pis: pis, simples: simples, prev: prv, tPis: soma(pis, 'valor'), tPisAt: soma(pis, 'at'), tSimples: totalSimples, tPrev: soma(prv, 'valor'), tPrevAt: soma(prv, 'at'),
-      selic: (temAt(pis) || temAt(prv)) && pis.concat(prv).every(function (x) { return x.linhas.every(function (l) { return l.at !== null; }); }), projecao: [], notasProj: [] };
+    var o = { inicio: ini, fim: fim, selecao: s, pis: pis, ipi: ipi, simples: simples, prev: prv, tPis: soma(pis, 'valor'), tPisAt: soma(pis, 'at'), tIpi: soma(ipi, 'valor'), tIpiAt: soma(ipi, 'at'), tSimples: totalSimples, tPrev: soma(prv, 'valor'), tPrevAt: soma(prv, 'at'),
+      selic: (temAt(pis) || temAt(prv) || ipi.some(function (l) { return l.at !== null; })) && pis.concat(prv).every(function (x) { return x.linhas.every(function (l) { return l.at !== null; }); }) && ipi.every(function (l) { return l.at !== null; }), projecao: [], notasProj: [] };
     // projeção (média x 12), mesma regra da amostra; fica em valores históricos e não se soma ao identificado
     if (rows.length) { var rr = root.DiagnosticoAmostra.calcular(rows, ini, false); if (s.projetado) { root.DiagnosticoAmostra.apresentar(rr, { projetado: true }); o.projecao.push(['PIS e COFINS', rr.competenciasAlvo, rr.projetado]); } }
     if (rowsP.length) {
@@ -812,8 +821,8 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     }
     function corpoCliente() {
       var C = dadosCliente(res, prev, sel, cli, opts.pgdas || [], opts.confronto || []), s = C.selecao, mostra = !!s.identificado, cS = mostra && C.selic;
-      var janela = C.inicio + ' a ' + C.fim, nT = C.pis.length + (C.simples.length ? 1 : 0) + C.prev.length;
-      var tot = C.tPis + C.tSimples + C.tPrev, totAt = C.tPisAt + C.tSimples + C.tPrevAt;
+      var janela = C.inicio + ' a ' + C.fim, nT = C.pis.length + (C.ipi.length ? 1 : 0) + (C.simples.length ? 1 : 0) + C.prev.length;
+      var tot = C.tPis + C.tIpi + C.tSimples + C.tPrev, totAt = C.tPisAt + C.tIpiAt + C.tSimples + C.tPrevAt;
       var periodoDe = function (ts) {
         var cs = []; ts.forEach(function (x) { x.linhas.forEach(function (l) { cs.push(l.competencia); }); }); cs.sort();
         return cs.length ? compFmt(cs[0]) + (cs.length > 1 && cs[cs.length - 1] !== cs[0] ? ' a ' + compFmt(cs[cs.length - 1]) : '') : '-';
@@ -844,6 +853,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       fonte('helvetica', 'normal', 14); cor(COR.bronze); doc.text(t('Oportunidades tributárias · ' + nT + ' tese(s)'), M, y); y += 12;
       var perL = [], fonL = [];
       if (res) { perL.push(['PIS/COFINS', periodo + ' (' + comps.length + ' competência' + (comps.length === 1 ? '' : 's') + ')']); fonL = fonL.concat(Array.from(new Set(C.pis.map(function (x) { return x.origem; })))); }
+      if (C.ipi.length) { var ipiPeriodo = C.ipi.map(function (l) { return l.competencia; }).sort(); perL.push(['IPI', compFmt(ipiPeriodo[0]) + (ipiPeriodo.length > 1 ? ' a ' + compFmt(ipiPeriodo[ipiPeriodo.length - 1]) : '') + ' (' + ipiPeriodo.length + ' competência(s))']); fonL.push('EFD ICMS/IPI · C170'); }
       if (dctfLegada && dctfLegada.lancamentos.length) fonL.push('DCTF antiga (.dec), R12 declarado');
       if (C.simples.length) { var pgs = C.simples.map(function (l) { return l.competencia; }).sort(); perL.push(['PIS/COFINS · Simples Nacional', compFmt(pgs[0]) + (pgs.length > 1 ? ' a ' + compFmt(pgs[pgs.length - 1]) : '') + ' (' + pgs.length + ' competência(s))']); fonL.push('PGDAS-D'); }
       if (prev) { perL.push(['Previdenciário', prev.periodo.inicio ? compFmt(prev.periodo.inicio) + ' a ' + compFmt(prev.periodo.fim) + ' (' + prev.periodo.competencias + ' competência' + (prev.periodo.competencias === 1 ? '' : 's') + ')' : '-']); fonL.push('eSocial (eventos de folha)'); }
@@ -862,6 +872,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       if (mostra && nT) {
         caixas.push(['Potencial preliminar estimado', R(tot), true]);
         if (C.pis.length) caixas.push(['PIS/Cofins', R(C.tPis)]);
+        if (C.ipi.length) caixas.push(['IPI · sinal preliminar', R(C.tIpi)]);
         if (C.simples.length) caixas.push(['PIS/Cofins · Simples Nacional', R(C.tSimples)]);
         if (C.prev.length) caixas.push(['Previdenciário', R(C.tPrev)]);
         if (cS) caixas.push(['Atualizado pela Selic (estimativa)', R(totAt)]);
@@ -895,6 +906,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       if (mostra && nT) {
         var cons = [];
         if (C.pis.length) cons.push(['PIS e COFINS', Array.from(new Set(C.pis.map(function (x) { return x.origem; }))).join('; '), periodoDe(C.pis), R(C.tPis)].concat(cS ? [R(C.tPisAt)] : []));
+        if (C.ipi.length) { var ipiComps = C.ipi.map(function (l) { return l.competencia; }).sort(); cons.push(['IPI · sinal preliminar', 'EFD ICMS/IPI · C170', compFmt(ipiComps[0]) + (ipiComps.length > 1 ? ' a ' + compFmt(ipiComps[ipiComps.length - 1]) : ''), R(C.tIpi)].concat(cS ? [R(C.tIpiAt)] : [])); }
         if (C.simples.length) {
           var compsSimples = C.simples.map(function (l) { return l.competencia; }).sort();
           cons.push(['PIS e COFINS monofásicos no Simples', 'PGDAS-D', compFmt(compsSimples[0]) + (compsSimples.length > 1 ? ' a ' + compFmt(compsSimples[compsSimples.length - 1]) : ''), R(C.tSimples)].concat(cS ? ['—', R(C.tSimples)] : []));
@@ -923,6 +935,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       if (nT) {
         titulo(++sec, 'Quadro das teses');
         var qt = C.pis.map(function (x) { return [x.curto, 'PIS e COFINS', x.classe, periodoDe([x]), soma(x.linhas, 'valor'), soma(x.linhas, 'at')]; })
+          .concat(C.ipi.length ? [['IPI · sinal em entradas industriais', 'IPI', 'Potencial preliminar', compFmt(C.ipi[0].competencia) + (C.ipi.length > 1 ? ' a ' + compFmt(C.ipi[C.ipi.length - 1].competencia) : ''), C.tIpi, C.tIpiAt]] : [])
           .concat(C.prev.map(function (x) { return [x.nome, 'Previdenciário', x.classe, periodoDe([x]), soma(x.linhas, 'valor'), soma(x.linhas, 'at')]; }));
         tabela({
           head: [['Tese', 'Grupo', 'Classificação', 'Período'].concat(mostra ? ['Potencial nominal estimado'] : []).concat(cS ? ['Atualizado pela Selic (estimativa)'] : [])],
@@ -961,6 +974,16 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
           columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' }, 4: { halign: 'right', fontStyle: 'bold' } }
         });
       });
+
+      if (C.ipi.length) {
+        doc.addPage(); y = M + 6;
+        titulo(++sec, 'IPI destacado em entradas industriais');
+        fonte('helvetica', 'bold', 8); cor(COR.bronze); doc.text(t('OPORTUNIDADE PRELIMINAR · IPI'), M, y); y += 6;
+        paragrafo('O valor abaixo é o IPI destacado em itens C170 com CFOP 1101, identificado no SPED Fiscal. É um sinal para investigação, não crédito confirmado: utilização industrial, apropriação na escrita, débitos do período e saldo disponível serão conferidos no DOCI.');
+        tabela({ head: [['Competência', 'IPI destacado', 'Marco de prazo', 'Atualizado pela Selic (est.)']],
+          body: C.ipi.map(function (l) { return [compFmt(l.competencia), R(l.ipi), t(l.prazo), cS ? R(l.at) : '—']; }),
+          foot: [['Total', R(C.tIpi), '', cS ? R(C.tIpiAt) : '—']], columnStyles: { 1: { halign: 'right' }, 3: { halign: 'right' } } });
+      }
 
       if (C.simples.length) {
         doc.addPage(); y = M + 6;
@@ -1031,7 +1054,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     if (!cli) paragrafo('Potencial de insumos a validar: ' + R(z.potencial.pis + z.potencial.cofins) + ' · Risco identificado (Lei 14.592/2023): ' + R(z.risco.pis + z.risco.cofins) + '.');
     if (cred) {
       fonte('helvetica', 'bold', 9); cor(COR.bronze);
-      var totalDtiAt = teses.reduce(function (s, x) { var a = cred.teses[x.id] && cred.teses[x.id].total; return s + (a ? a.pisAt + a.cofinsAt : 0); }, 0);
+      var totalDtiAt = teses.reduce(function (s, x) { var a = cred.teses[x.id] && cred.teses[x.id].total; return s + (a ? a.totalAt : 0); }, 0);
       doc.text(t('Atualização pela Selic (estimativa): ' + R(cli ? totalDtiAt : cred.resumo.recuperavelNoPrazo.pisAt + cred.resumo.recuperavelNoPrazo.cofinsAt) + ' · os valores nominais acima são mantidos.'), M, y); y += 7;
     }
     }
@@ -1104,7 +1127,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       body: teses.map(function (x) {
         var totalTese = cli ? x.total : x.totalNoPrazo, totalAt = cred && cred.teses[x.id] ? (cli ? cred.teses[x.id].total : cred.teses[x.id].totalNoPrazo) : null;
         return [t(x.curto), natTxt(x.natureza), t(x.classificacao), t(x.regimes), R(totalTese.pis), R(totalTese.cofins), R(totalTese.pis + totalTese.cofins), R(totalTese.pis + totalTese.cofins)]
-          .concat(cred ? [totalAt ? R(totalAt.pisAt + totalAt.cofinsAt) + (cred.teses[x.id].semSelic ? ' (crédito escritural, sem Selic)' : (x.id === 'lei14592' ? ' (juros de mora sobre débito)' : '')) : '—'] : []);
+          .concat(cred ? [totalAt ? R(totalAt.totalAt) + (cred.teses[x.id].semSelic ? ' (crédito escritural, sem Selic)' : (x.id === 'lei14592' ? ' (juros de mora sobre débito)' : '')) : '—'] : []);
       }),
       foot: [[cli ? 'Total bruto calculado' : 'Potencial nominal no prazo', '', '', '', R(cli ? totalDtiPis : z.recuperavel.pis), R(cli ? totalDtiCofins : z.recuperavel.cofins), R(cli ? totalDtiPis + totalDtiCofins : z.recuperavel.pis + z.recuperavel.cofins), R(cli ? totalDtiPis + totalDtiCofins : z.recuperavel.pis + z.recuperavel.cofins)]
         .concat(cred ? [cli ? R(totalDtiAt) : R(cred.resumo.recuperavelNoPrazo.pisAt + cred.resumo.recuperavelNoPrazo.cofinsAt)] : [])],
@@ -1199,16 +1222,16 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       var rot = rotulo(x);
       var cl = cred && cred.teses[x.id], clIdx = {};
       if (cl) cl.linhas.forEach(function (l) { clIdx[l.cnpj + '|' + l.competencia] = l; });
-      var sAt = function (o) { return R(o.pisAt + o.cofinsAt); };
+      var sAt = function (o) { return R(o.totalAt == null ? o.pisAt + o.cofinsAt : o.totalAt); };
       var competenciasConsideradas = cli ? x.competencias : x.competencias.filter(function (c) { return !c.possivelmentePrescrito; });
       tabela({
         head: [['Competência / documento de origem', 'CNPJ', 'Regime', 'Itens', rot + ' PIS', rot + ' COFINS', 'Nominal', 'Situação'].concat(cl ? ['Pagamento', 'Selic (diferença)', 'Atualizado'] : [])],
         body: competenciasConsideradas.map(function (c) {
           var l = clIdx[c.cnpj + '|' + c.competencia];
           return [compFmt(c.competencia) + '\n' + t(c.arquivo || 'Origem indisponível'), cnpjFmt(c.cnpj), t(c.regime), c.itensComValor + ' / ' + c.itens, R(c.pis), R(c.cofins), R(c.pis + c.cofins),
-            (c.retificadora ? 'Retificadora' : c.possivelmentePrescrito ? 'Marco prescricional estimado; revisar no DOCI' : 'Marco estimado não atingido')].concat(cl ? [l && l.pagamento ? dataIso(l.pagamento) : '-', l ? R(l.pisAt + l.cofinsAt - c.pis - c.cofins) : '-', l ? sAt(l) : '-'] : []);
+            (c.retificadora ? 'Retificadora' : c.possivelmentePrescrito ? 'Marco prescricional estimado; revisar no DOCI' : 'Marco estimado não atingido')].concat(cl ? [l && l.pagamento ? dataIso(l.pagamento) : '-', l ? R(l.totalAt - c.pis - c.cofins) : '-', l ? sAt(l) : '-'] : []);
         }),
-        foot: [['Total bruto calculado', '', '', '', R(cli ? x.total.pis : x.totalNoPrazo.pis), R(cli ? x.total.cofins : x.totalNoPrazo.cofins), R(cli ? x.total.pis + x.total.cofins : x.totalNoPrazo.pis + x.totalNoPrazo.cofins), ''].concat(cl ? ['', R(cli ? cl.total.pisAt + cl.total.cofinsAt - x.total.pis - x.total.cofins : cl.totalNoPrazo.pisAt + cl.totalNoPrazo.cofinsAt - x.totalNoPrazo.pis - x.totalNoPrazo.cofins), sAt(cli ? cl.total : cl.totalNoPrazo)] : [])],
+        foot: [['Total bruto calculado', '', '', '', R(cli ? x.total.pis : x.totalNoPrazo.pis), R(cli ? x.total.cofins : x.totalNoPrazo.cofins), R(cli ? x.total.pis + x.total.cofins : x.totalNoPrazo.pis + x.totalNoPrazo.cofins), ''].concat(cl ? ['', R((cli ? cl.total.totalAt : cl.totalNoPrazo.totalAt) - (cli ? x.total.pis + x.total.cofins : x.totalNoPrazo.pis + x.totalNoPrazo.cofins)), sAt(cli ? cl.total : cl.totalNoPrazo)] : [])],
         columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right', fontStyle: 'bold' }, 9: { halign: 'right', fontStyle: 'bold' } }
       });
 
@@ -2211,13 +2234,17 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       .reduce(function (s, t) { return s + t.total.pis + t.total.cofins; }, 0) + potencialSimples;
     var riscoTotal = res.teses.filter(function (t) { return t.aplicavel && t.natureza === 'risco'; })
       .reduce(function (s, t) { return s + t.total.pis + t.total.cofins; }, 0);
+    var ipiTeseDti = res.teses.filter(function (t) { return t.id === 'ipiInsumos'; })[0];
+    var ipiDti = ipiTeseDti ? ipiTeseDti.total.ipi || 0 : 0;
     var icmsEscriturado = Math.round((tec.credito + Math.max(0, tec.saldoCredorATransportar || 0)) * 100);
     // Selic (estimativa) ao lado do nominal, que continua em destaque; sem Selic (rota indisponível) só o nominal.
     var sc = estado.sdCred = SD.creditos(res, estado.selic, estado.hoje);
-    var sAt = function (o) { return R(o.pisAt + o.cofinsAt); };
+    var ipiDtiAt = sc && sc.teses.ipiInsumos ? sc.teses.ipiInsumos.total.ipiAt || 0 : 0;
+    var sAt = function (o) { return R(o.totalAt == null ? (o.pisAt || 0) + (o.cofinsAt || 0) : o.totalAt); };
     var ln = function (o) { return sc ? '<br>Atualizado pela Selic (estimativa): ' + sAt(o) : ''; };
     $('kpis').innerHTML =
       kpi('main', 'PIS/Cofins · valores calculados', R(potencialTeses), 'Todas as naturezas e competências encontradas', 't-teses') +
+      (ipiDti ? kpi('', 'IPI · potencial preliminar', R(ipiDti), (sc ? 'Atualizado pela Selic (estimativa): ' + R(ipiDtiAt) : 'Sinal em C170 · CFOP 1101'), 't-tec') : '') +
       kpi('', 'ICMS/IPI', R(icmsEscriturado), 'Composição escritural', 't-tec') +
       (sc ? kpi('', 'Atualização pela Selic', 'Ver valores', 'Nominal, Selic e total por tese', 'tab-teses') : '') +
       kpi('', 'Documentos processados', String(estado.lidos.length), 'Ver situação de leitura', 't-arquivos') +
@@ -2235,7 +2262,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       var antigos = t.competencias.some(function (c) { return c.possivelmentePrescrito; });
       return '<tr class="clic" data-tese="' + t.id + '"><td><strong>' + esc(t.curto) + '</strong><br><small>' + esc(fontes) + (antigos ? ' · contém competências com marco prescricional estimado; revisar no DOCI' : '') + '</small></td><td>' + natureza(t.natureza) + '</td><td>' + esc(t.classificacao) + '</td><td>' + esc(t.regimes) + '</td>' +
         '<td class="r">' + (t.aplicavel ? nominal.itensComValor + ' / ' + nominal.itens : '—') + '</td><td class="r">' + R(nominal.pis) + '</td><td class="r">' + R(nominal.cofins) + '</td><td class="r"><strong>' + R(tot) + '</strong></td>' +
-        (atual ? '<td class="r">' + sAt(atual) + '<br><small>Selic: ' + R(atual.pisAt + atual.cofinsAt - tot) + '</small></td>' : '') + '</tr>';
+        (atual ? '<td class="r">' + sAt(atual) + '<br><small>Selic: ' + R(atual.totalAt - tot) + '</small></td>' : '') + '</tr>';
     }).join('');
     if (pgdasLinhasDTI.length) {
       var pisS = pgdasLinhasDTI.reduce(function (s, l) { return s + l.pis; }, 0), cofinsS = pgdasLinhasDTI.reduce(function (s, l) { return s + l.cofins; }, 0);
@@ -2249,9 +2276,13 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
         linhasIcms += '<tr><td><strong>' + item[0] + '</strong><details><summary>Documento de origem</summary>' + esc(d.arquivo) + ' · ' + esc(d.competencia) + ' · registro E110</details></td><td>Valor declarado</td><td>Revisão da equipe</td><td>Conforme escrituração</td><td>—</td><td>—</td><td>—</td><td class="r">' + R(Math.round(item[1] * 100)) + '</td>' + (sc ? '<td>—</td>' : '') + '</tr>';
       });
     });
+    if (ipiTeseDti && ipiDti > 0) {
+      var nIpi = ipiTeseDti.detalhes.filter(function (d) { return d.ipi > 0; }).length;
+      linhasIcms += '<tr><td><strong>IPI destacado em entradas industriais</strong><details><summary>Origem e critério</summary>EFD ICMS/IPI · C170 · CFOP 1101 · ' + nIpi + ' item(ns). Sinal preliminar; validar apropriação e saldo no DOCI.</details></td><td>Potencial preliminar</td><td>Validar no DOCI</td><td>Lucro Real e Presumido</td><td class="r">' + nIpi + ' / ' + nIpi + '</td><td class="r">—</td><td class="r">—</td><td class="r">' + R(ipiDti) + '</td>' + (sc ? '<td class="r">' + R(ipiDtiAt) + '</td>' : '') + '</tr>';
+    }
     $('tab-teses').innerHTML = '<thead><tr><th>Oportunidade / composição</th><th>Natureza</th><th>Classificação</th><th>Regimes</th><th class="r">Itens c/ valor</th><th class="r">PIS</th><th class="r">COFINS</th><th class="r">Potencial nominal</th>' + (sc ? '<th class="r">Atualizado pela Selic</th>' : '') + '</tr></thead><tbody>' + linhas +
       '<tr><th colspan="7" scope="row">Total bruto dos valores calculados (sem depuração DOCI)</th><td class="r">' + R(potencialTeses) + '</td>' + (sc ? '<td>—</td>' : '') + '</tr></tbody>' +
-      (linhasIcms ? '<tbody><tr><th colspan="' + (sc ? 9 : 8) + '" scope="rowgroup">ICMS/IPI · escrituração</th></tr>' + linhasIcms + '</tbody>' : '');
+      (linhasIcms ? '<tbody><tr><th colspan="' + (sc ? 9 : 8) + '" scope="rowgroup">ICMS/IPI · escrituração e sinais de potencial</th></tr>' + linhasIcms + '</tbody>' : '');
     var nc = $('selic-nota-cred'), nh = notaSelic(sc && sc.estimados); nc.innerHTML = nh || ''; nc.hidden = !nh;
     Array.prototype.forEach.call(document.querySelectorAll('#tab-teses tr.clic'), function (tr) {
       tr.addEventListener('click', function () { estado.tese = tr.getAttribute('data-tese'); renderTese(); $('t-det').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -2507,7 +2538,18 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     var rotulo = t.natureza === 'risco' ? 'Em risco' : t.natureza === 'potencial' ? 'Potencial' : 'Crédito';
     var cl = estado.sdCred && estado.sdCred.teses[t.id], clIdx = {};
     if (cl) cl.linhas.forEach(function (l) { clIdx[l.cnpj + '|' + l.competencia] = l; });
-    var sAt = function (o) { return R(o.pisAt + o.cofinsAt); };
+    if (t.id === 'ipiInsumos') {
+      var ipiRows = t.competencias.map(function (c) {
+        var il = clIdx[c.cnpj + '|' + c.competencia];
+        var sit = c.possivelmentePrescrito ? '<span class="pill warn">MARCO ESTIMADO A REVISAR</span>' : '<span class="pill ok">MARCO ESTIMADO NÃO ATINGIDO</span>';
+        return '<tr><td class="num">' + compFmt(c.competencia) + '</td><td class="num">' + cnpjFmt(c.cnpj) + '</td><td>' + esc(c.regime) + '</td><td class="r">' + c.itensComValor + ' / ' + c.itens + '</td><td class="r">' + R(c.ipi || 0) + '</td>' + (cl ? '<td class="r">' + (il ? R(il.ipiAt || 0) : '—') + '</td>' : '') + '<td>' + sit + '</td></tr>';
+      }).join('');
+      $('tab-comp').innerHTML = t.competencias.length
+        ? '<thead><tr><th>Competência</th><th>CNPJ</th><th>Regime</th><th class="r">Itens c/ valor</th><th class="r">IPI sinal preliminar</th>' + (cl ? '<th class="r">Atualizado pela Selic (estimativa)</th>' : '') + '<th>Situação</th></tr></thead><tbody>' + ipiRows + '</tbody><tfoot><tr><td colspan="4">Total</td><td class="r">' + R(t.total.ipi || 0) + '</td>' + (cl ? '<td class="r">' + R(cl.total.ipiAt || 0) + '</td>' : '') + '<td></td></tr></tfoot>'
+        : '<tbody><tr><td class="empty">Nenhum item enquadrado nesta tese nos arquivos carregados.</td></tr></tbody>';
+      renderMemoria(); return;
+    }
+    var sAt = function (o) { return R(o.totalAt == null ? (o.pisAt || 0) + (o.cofinsAt || 0) : o.totalAt); };
     var competenciasNoPrazo = t.competencias;
     var rows = competenciasNoPrazo.map(function (c) {
       var sit = c.possivelmentePrescrito ? '<span class="pill warn">MARCO ESTIMADO A REVISAR</span>' : '<span class="pill ok">MARCO ESTIMADO NÃO ATINGIDO</span>';
@@ -2527,7 +2569,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   function filtrados() {
     var t = tese(estado.tese), so = $('so-credito').checked, q = $('busca').value.trim().toLowerCase();
     return (t.id === 'saldoCredor' ? [] : t.detalhes).filter(function (d) {
-      if (so && !(d.pis || d.cofins)) return false;
+      if (so && !(d.pis || d.cofins || d.ipi)) return false;
       if (q && [d.doc, d.serie, d.cfop, d.codItem, d.ncm, d.descricao, d.chave, d.status, d.estab].join(' ').toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
@@ -2569,6 +2611,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       if ('grupo' in d) { o['Grupo monofásico'] = d.grupo; o['Base legal'] = d.base; }
       if ('excessoPis' in d) { o['Excesso base PIS'] = reais(d.excessoPis); o['Excesso base COFINS'] = reais(d.excessoCofins); }
       o['Resultado PIS'] = reais(d.pis); o['Resultado COFINS'] = reais(d.cofins); o['Situação'] = d.status;
+      if ('ipi' in d) { o['IPI destacado'] = reais(d.vlIpi); o['Sinal IPI'] = reais(d.ipi); }
       o['Prazo'] = d.possivelmentePrescrito ? 'Valor mantido; marco estimado a revisar no DOCI' : 'Marco estimado não atingido';
       return o;
     });
@@ -2751,7 +2794,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
           linhas: window.DociLinhas.linhas(t, ajuste, estado.arquivos),
           memoria: t.competencias.filter(function (c) { return c.pis || c.cofins; }).map(function (c) {
             var linha = ajuste && ajuste.linhas.find(function (l) { return l.cnpj === c.cnpj && l.competencia === c.competencia; });
-            return { competencia: c.competencia, origem: c.arquivo, pis: c.pis, cofins: c.cofins, atualizado: linha ? linha.pisAt + linha.cofinsAt : null };
+            return { competencia: c.competencia, origem: c.arquivo, pis: c.pis, cofins: c.cofins, atualizado: linha ? linha.totalAt : null };
           }) };
       })
     };

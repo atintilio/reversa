@@ -61,10 +61,19 @@
     res.teses.forEach(function (t) {
       var linhas = (t.competencias || []).map(function (c) {
         var pg = vencPisCofins(c.competencia), esc = !!ESCRITURAL[t.id];
+        var pisAt = esc ? c.pis : calc.atualizar(c.pis, pg, 100), cofinsAt = esc ? c.cofins : calc.atualizar(c.cofins, pg, 100);
         return { cnpj: c.cnpj, competencia: c.competencia, pagamento: pg, noPrazo: !c.possivelmentePrescrito, pis: c.pis, cofins: c.cofins,
-          pisAt: esc ? c.pis : calc.atualizar(c.pis, pg, 100), cofinsAt: esc ? c.cofins : calc.atualizar(c.cofins, pg, 100) };
+          ipi: c.ipi || 0, pisAt: pisAt, cofinsAt: cofinsAt,
+          totalAt: esc ? c.pis + c.cofins : calc.atualizar(c.pis + c.cofins, pg, 100),
+          ipiAt: c.ipi ? calc.atualizar(c.ipi, pg, 100) : 0 };
       });
-      teses[t.id] = { linhas: linhas, total: soma(linhas, C), totalNoPrazo: soma(linhas.filter(function (l) { return l.noPrazo; }), C), natureza: t.natureza,
+      var total = soma(linhas, C), totalNoPrazo = soma(linhas.filter(function (l) { return l.noPrazo; }), C);
+      total.totalAt = linhas.reduce(function (s, l) { return s + l.totalAt; }, 0);
+      totalNoPrazo.totalAt = linhas.filter(function (l) { return l.noPrazo; }).reduce(function (s, l) { return s + l.totalAt; }, 0);
+      total.ipi = linhas.reduce(function (s, l) { return s + l.ipi; }, 0); total.ipiAt = linhas.reduce(function (s, l) { return s + l.ipiAt; }, 0);
+      totalNoPrazo.ipi = linhas.filter(function (l) { return l.noPrazo; }).reduce(function (s, l) { return s + l.ipi; }, 0);
+      totalNoPrazo.ipiAt = linhas.filter(function (l) { return l.noPrazo; }).reduce(function (s, l) { return s + l.ipiAt; }, 0);
+      teses[t.id] = { linhas: linhas, total: total, totalNoPrazo: totalNoPrazo, natureza: t.natureza,
         semSelic: !!ESCRITURAL[t.id], motivoSemSelic: ESCRITURAL[t.id] ? MOTIVO_ESCRITURAL : null };
     });
     var resumo = { recuperavel: soma([], C), recuperavelNoPrazo: soma([], C), potencial: soma([], C), risco: soma([], C) };
