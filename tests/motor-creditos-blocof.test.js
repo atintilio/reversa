@@ -64,7 +64,7 @@ reais('BLOCOF-002 os 12 meses: valores do motor iguais aos registros crus M200/M
   assert.equal(r.blocoF.total.receita, 11460000000);   // R$ 114.600.000,00 no ano
 });
 
-reais('BLOCOF-003 motivos de zero citam o bloco F e nenhuma tese é calculada sobre ele', () => {
+reais('BLOCOF-003 motivos de zero apontam dados agregados e ausência de cruzamento conciliado', () => {
   const r = M.apurar(ARQUIVOS.map(lerReal), { hoje: HOJE });
   const mo = r.leitura.motivos;
   ['tema69', 'monofasico', 'icmsSt', 'insumos', 'lei14592'].forEach((id) => {
@@ -206,4 +206,21 @@ test('BLOCOF-006 lê F500/F510/F550/F560 por leiaute e conserva os valores sem i
   const a = M.apurar([l], { hoje: HOJE });
   assert.equal(a.teses.find((x) => x.id === 'tema69').total.pis, 0);
   assert.match(a.leitura.motivos.tema69, /F550: receita R\$ 3\.000,00, base PIS R\$ 2\.995,00/);
+});
+
+test('BLOCOF-007 DTI estima Tema 69 e 1067 só após conciliar F550 com C190 e respeita regime cumulativo', () => {
+  const l = M.lerEfdContribuicoes(fim(cab([
+    '|F550|1000,00|01|0,00|1000,00|0,6500|6,50|01|0,00|1000,00|3,0000|30,00|55|5102|D1|competência|'
+  ])), 'consolidado.txt');
+  const fiscal = { cnpj: '11222333000181', ini: '2025-01-01', codFin: '0', arquivo: 'fiscal.txt', resumoC190: [
+    { sentido: 'saida', cfop: '5102', vlOpr: 1000, vlIcms: 170, vlIcmsSt: 0 }
+  ] };
+  const r = M.apurar([l], { hoje: HOJE, efdIcms: [fiscal] });
+  const t = (id) => r.teses.find((x) => x.id === id);
+  assert.deepEqual(t('tema69').total, { pis: 111, cofins: 510, itens: 1, itensComValor: 1 });
+  assert.deepEqual(t('tema1067').total, { pis: 24, cofins: 110, itens: 1, itensComValor: 1 });
+  assert.equal(t('tema69').detalhes[0].arquivoFiscal, 'fiscal.txt');
+  assert.equal(t('insumos').total.pis + t('insumos').total.cofins, 0, 'CST e valores no F550 não habilitam crédito de insumo no regime cumulativo');
+  const semConciliacao = M.apurar([l], { hoje: HOJE, efdIcms: [{ ...fiscal, resumoC190: [{ ...fiscal.resumoC190[0], vlOpr: 1200 }] }] });
+  assert.equal(semConciliacao.teses.find((x) => x.id === 'tema69').totalNoPrazo.pis, 0);
 });

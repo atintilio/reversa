@@ -44,15 +44,15 @@ test('MOTOR-004 competência fora de 5 anos permanece no histórico, não no pot
   assert.equal(e.possivelmentePrescrito, true);
 });
 
-test('MOTOR-007 competência exatamente no corte fica fora; mês seguinte entra', () => {
+test('MOTOR-007 usa vencimento estimado para o corte de cinco anos', () => {
   const sample = ler(arq('A_'));
-  sample.meta.competencia = '2021-10';
-  const noCorte = M.apurar([sample], { hoje: HOJE }).teses.find((t) => t.id === 'tema69');
-  assert.equal(noCorte.competencias[0].possivelmentePrescrito, true);
-  sample.meta.competencia = '2021-11';
-  const depoisDoCorte = M.apurar([sample], { hoje: HOJE }).teses.find((t) => t.id === 'tema69');
-  assert.equal(depoisDoCorte.competencias[0].possivelmentePrescrito, false);
-  assert.equal(depoisDoCorte.totalNoPrazo.pis, depoisDoCorte.total.pis);
+  sample.meta.competencia = '2021-08'; // vencimento estimado: 25/09/2021
+  const expirado = M.apurar([sample], { hoje: HOJE }).teses.find((t) => t.id === 'tema69');
+  assert.equal(expirado.competencias[0].possivelmentePrescrito, true);
+  sample.meta.competencia = '2021-09'; // vencimento estimado: 25/10/2021
+  const noPrazo = M.apurar([sample], { hoje: HOJE }).teses.find((t) => t.id === 'tema69');
+  assert.equal(noPrazo.competencias[0].possivelmentePrescrito, false);
+  assert.equal(noPrazo.totalNoPrazo.pis, noPrazo.total.pis);
 });
 
 test('MOTOR-005 monofásico tem prioridade e insumos/risco ficam fora do recuperável', () => {

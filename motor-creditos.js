@@ -75,6 +75,16 @@
     return d ? d.ano + '-' + (d.mes < 10 ? '0' : '') + d.mes : '?';
   }
 
+  // Estima o marco prescricional pelo vencimento de PIS/COFINS (dia 25 do mês seguinte);
+  // sem comprovante de pagamento, a data efetiva precisa ser confirmada no DOCI.
+  function possivelmentePrescrito(comp, hoje) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(comp || ''));
+    if (!m) return true;
+    var limite = new Date(+m[1], +m[2], 25, 23, 59, 59, 999);
+    limite.setFullYear(limite.getFullYear() + 5);
+    return limite < hoje;
+  }
+
   /** Divide a linha "|REG|A|B|" em ["REG","A","B"]. */
   function campos(linha) {
     var p = linha.split('|');
@@ -231,7 +241,7 @@
   }
 
   /**
-   * Resume os registros do bloco F (somente leitura; nenhuma tese é aplicada).
+   * Resume os registros do bloco F; estimativas de teses usam somente cruzamentos descritos em apurar().
    *   receitas : F100 com IND_OPER = 1, por CST de PIS e de COFINS (VL_OPER, base e contribuição)
    *   creditos : F100 (IND_OPER = 0), F120, F130 e F150, por NAT_BC_CRED
    *   aluguel  : subtotal dos créditos com NAT_BC_CRED 05 e 06
@@ -735,11 +745,14 @@
       classificacao: 'Em disputa — validar (amparo em solução de consulta, sem precedente judicial vinculante)', natureza: 'potencial', regimes: 'Só empresa com os dois regimes (Lucro Real, cumulativo e não cumulativo, com rateio proporcional)', calculada: true,
       fundamento: 'Lei 9.716/1998, art. 5º (equiparação da venda de veículos usados à consignação); Leis 10.637/2002 e 10.833/2003, art. 3º, §§ 7º a 9º, e arts. 8º, VII, "c", e 10, VII, "c"; IN SRF 247/2002, art. 100, e IN SRF 404/2004, art. 21; Parecer Cosit 45/2003; Solução de Consulta Cosit 543/2017 (19/12/2017): na equiparação a receita de usados é só a margem (venda menos custo de aquisição), também no rateio dos créditos comuns. Fontes consultadas são secundárias: conferir o texto oficial da SC 543/2017.' },
     { id: 'tema118', nome: 'Exclusão do ISS da base do PIS/COFINS', curto: 'ISS na base (Tema 118)',
-      classificacao: 'Em julgamento — alto risco', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: true,
-      fundamento: 'STF, RE 592.616 (Tema 118): placar empatado em 5 x 5, julgamento retirado da pauta de 25/02/2026. Só por ação judicial; não entra no recuperável.' },
+      classificacao: 'Cenário preliminar — decisão de aproveitamento pelo responsável', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
+      fundamento: 'STF, RE 592.616 (Tema 118). O DTI estima o valor identificado nas escriturações; o responsável decide a estratégia e o DOCI confirma documentos, pagamentos e usos anteriores.' },
     { id: 'tema1067', nome: 'Exclusão do PIS/COFINS da própria base', curto: 'PIS/COFINS na própria base (Tema 1067)',
-      classificacao: 'Pendente no STF — alto risco', natureza: 'monitorar', regimes: 'Lucro Real e Presumido', calculada: true,
-      fundamento: 'STF, RE 1.233.096 (Tema 1.067), sem data de julgamento. Só por ação judicial; não entra no recuperável.' },
+      classificacao: 'Cenário preliminar — decisão de aproveitamento pelo responsável', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
+      fundamento: 'STF, RE 1.233.096 (Tema 1.067). Estimativa aritmética a partir dos valores declarados na EFD-Contribuições; não representa crédito comprovado nem saldo disponível.' },
+    { id: 'vendaAtivoPiscofins', nome: 'PIS/COFINS declarados sobre venda de ativo imobilizado', curto: 'Venda de ativo — PIS/COFINS declarados',
+      classificacao: 'Cenário preliminar — confirmar operação e recolhimento no DOCI', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
+      fundamento: 'Sinal de PIS/COFINS declarado em registros F500/F550 com CFOP 5551/6551. A memória do DTI identifica o valor declarado; operação, tratamento fiscal e pagamento são comprovados no DOCI.' },
     { id: 'tema1093', nome: 'Crédito na compra de monofásicos para revenda', curto: 'Crédito na compra de monofásicos',
       classificacao: 'Desfavorável — não recomendada', natureza: 'monitorar', regimes: 'Só Lucro Real', calculada: true,
       fundamento: 'STJ, Tema 1.093: vedado o crédito sobre aquisição de bens sujeitos à tributação monofásica para revenda.' },
@@ -973,6 +986,9 @@
       ['data', 'Data', 't'], ['doc', 'NF', 't'], ['item', 'Item', 't'], ['cfop', 'CFOP', 't'], ['vlItem', 'Valor item', 'm'],
       ['bcPis', 'Base PIS decl.', 'm'], ['vlPis', 'PIS declarado', 'm'], ['vlCofins', 'COFINS declarado', 'm'],
       ['excessoPis', 'PIS sobre si mesmo', 'm'], ['pis', 'Crédito PIS', 'm'], ['cofins', 'Crédito COFINS', 'm'], ['status', 'Situação', 't']],
+    vendaAtivoPiscofins: [
+      ['competencia', 'Competência', 't'], ['cfop', 'CFOP', 't'], ['receita', 'Receita declarada', 'm'], ['cstPis', 'CST PIS', 't'], ['cstCofins', 'CST COFINS', 't'],
+      ['vlPis', 'PIS declarado', 'm'], ['vlCofins', 'COFINS declarado', 'm'], ['status', 'Situação', 't']],
     reintegra: [
       ['data', 'Data', 't'], ['doc', 'NF', 't'], ['item', 'Item', 't'], ['cfop', 'CFOP', 't'], ['vlItem', 'Valor item', 'm'],
       ['vlDesc', 'Desconto', 'm'], ['base', 'Base exportação', 'm'], ['pis', 'PIS (0,5%)', 'm'], ['cofins', 'COFINS (1,5%)', 'm'], ['status', 'Situação', 't']],
@@ -1023,7 +1039,7 @@
       });
       if (lado === 'entrada' && bf.creditosLanc) partes.push('créditos de ' + formatarReais(bf.credPis) + ' de PIS e ' + formatarReais(bf.credCofins) + ' de COFINS em F100/F120/F130/F150');
       return ' Receitas e créditos estão no bloco F' + (partes.length ? ' (' + partes.join('; ') + ')' : '') + '; a tese ' + tese +
-        ' depende de itens de nota fiscal (' + (lado === 'saida' ? 'saídas C170/C181' : 'entradas C170') + ') e não é aplicada ao bloco F sem regra aprovada.';
+        ' pode ser estimada por registros agregados quando há cruzamento conciliado. Sem a conciliação ou os dados de item exigidos pela tese, o valor fica sem quantificação; confira os avisos da memória.';
     }
     function algum(arr, fn) { return arr.some(fn); }
     var base0 = semItens ? ' Há ' + semItens + ' nota(s) de saída sem itens C170 (registro C100 sem detalhe): sem o item não há como calcular.' : '';
@@ -1121,6 +1137,12 @@
     // aviso sobre ICMS: movido para após construção de T (ver abaixo)
     var corte5anos = (hoje.getFullYear() - 5) + '-' + String(hoje.getMonth() + 1).padStart(2, '0');
     var avisos = [], porChave = {};
+    var efdFiscal = {};
+    (opts.efdIcms || []).forEach(function (ei) {
+      if (!ei || !ei.cnpj || !ei.ini || !ei.resumoC190) return;
+      var ck = String(ei.cnpj).replace(/\D/g, '') + '|' + String(ei.ini).slice(0, 7), old = efdFiscal[ck];
+      if (!old || (String(ei.codFin) === '1' && String(old.codFin) !== '1')) efdFiscal[ck] = ei;
+    });
 
     lidos.forEach(function (l) {
       if (!l.meta || (l.erros.length && !l.itens.length && !(l.entradas || []).length)) return;
@@ -1172,7 +1194,7 @@
 
     usados.forEach(function (l) {
       var comp = l.meta.competencia;
-      var prescrito = comp <= corte5anos;
+      var prescrito = possivelmentePrescrito(comp, hoje);
       var naoCumulativo = l.meta.regimeCodigo === '1' || l.meta.regimeCodigo === '3';
       regimes[l.meta.regime || '—'] = 1;
       var cKey = l.meta.cnpj + '|' + comp;
@@ -1223,6 +1245,69 @@
               exP67, exC67);
         }
       });
+
+      // DTI: F550/F500 + C190 permite estimativa agregada quando não há C170;
+      // o DOCI confirma os valores por documento e impede somar a mesma operação de novo.
+      if (!(l.itens || []).length && l.blocoF && l.blocoF.consolidados) {
+        var consol = l.blocoF.consolidados.linhas || [];
+        var fRegistro = consol.some(function (x) { return x.registro === 'F550'; }) ? 'F550' : 'F500';
+        var fRows = consol.filter(function (x) { return x.registro === fRegistro; });
+        var fiscal = efdFiscal[l.meta.cnpj + '|' + comp];
+        if (fRows.length) {
+          var porCfop = {};
+          fRows.forEach(function (x) { if (!x.cfop) return; (porCfop[x.cfop] || (porCfop[x.cfop] = [])).push(x); });
+          var matched69 = 0, unmatched69 = 0;
+          Object.keys(porCfop).sort().forEach(function (cfop) {
+            var rows = porCfop[cfop], recCent = rows.reduce(function (s, x) { return s + x.receita; }, 0);
+            var saidas190 = fiscal && fiscal.resumoC190.filter(function (x) { return x.sentido === 'saida' && x.cfop === cfop; });
+            if (!saidas190 || !saidas190.length) { unmatched69++; return; }
+            var vlOprCent = Math.round(saidas190.reduce(function (s, x) { return s + x.vlOpr; }, 0) * 100);
+            if (Math.abs(recCent - vlOprCent) > 100) { unmatched69++; return; }
+            var vlIcms = saidas190.reduce(function (s, x) { return s + x.vlIcms; }, 0) * 100;
+            function excessoBase(lado, cst) {
+              var tributadas = rows.filter(function (x) { return CST_TRIBUTADOS[x[cst]]; });
+              var base = tributadas.reduce(function (s, x) { return s + x['base' + lado]; }, 0);
+              var baseAntesIcms = tributadas.reduce(function (s, x) { return s + Math.max(0, x.receita - x['desconto' + lado]); }, 0);
+              var receitaTributada = tributadas.reduce(function (s, x) { return s + x.receita; }, 0);
+              var icmsAlocado = recCent ? vlIcms * receitaTributada / recCent : 0;
+              var excesso = Math.min(icmsAlocado, Math.max(0, base - Math.max(0, baseAntesIcms - icmsAlocado)));
+              var aliquota = base ? tributadas.reduce(function (s, x) { return s + x['base' + lado] * x['aliquota' + lado]; }, 0) / base : 0;
+              return Math.round(excesso * aliquota / 100);
+            }
+            var credPis = excessoBase('Pis', 'cstPis'), credCofins = excessoBase('Cofins', 'cstCofins');
+            if (!credPis && !credCofins) { unmatched69++; return; }
+            matched69++;
+            lancar('tema69', l, comp, prescrito, { registro: fRegistro + ' × C190', cfop: cfop, receita: recCent,
+              vlIcms: Math.round(vlIcms), arquivoFiscal: fiscal.arquivo,
+              status: 'Estimativa preliminar agregada por CFOP após comparar a base declarada com receita, descontos e ICMS; conferir NF e pagamento no DOCI' }, credPis, credCofins);
+          });
+          if (matched69) T.tema69.avisos.push(comp + ': estimativa preliminar por ' + matched69 + ' grupo(s) F550/F500 × C190; grupos sem conciliação por CFOP não quantificados' + (unmatched69 ? ' (' + unmatched69 + ')' : '') + '.');
+          else if (fRows.length) T.tema69.avisos.push(comp + ': há ' + fRows.length + ' linha(s) ' + fRegistro + ', mas sem conciliação de receita com C190 por CFOP; não foi atribuído valor ao Tema 69 agregado.');
+
+          var ativo = fRows.filter(function (x) { return x.cfop === '5551' || x.cfop === '6551'; });
+          ativo.forEach(function (x) {
+            if (!(x.vlPis || x.vlCofins)) return;
+            lancar('vendaAtivoPiscofins', l, comp, prescrito, { registro: fRegistro, linhaOrigem: x.linha, cfop: x.cfop, receita: x.receita,
+              cstPis: x.cstPis, cstCofins: x.cstCofins, fonteRegistro: fRegistro,
+              status: 'Valor declarado em cenário de venda de ativo; operação, pagamento e eventual recuperação anterior a confirmar no DOCI' }, x.vlPis, x.vlCofins);
+          });
+        }
+
+        if (!l.itens.length) {
+          var tributosF = fRows.reduce(function (s, x) { return s + x.vlPis + x.vlCofins; }, 0);
+          if (tributosF > 0) {
+            fRows.forEach(function (x) {
+              var tributos = x.vlPis + x.vlCofins;
+              if (!tributos || x.cfop === '5551' || x.cfop === '6551') return; // venda de ativo é cenário alternativo à exclusão da própria base
+              var p67 = CST_TRIBUTADOS[x.cstPis] ? Math.round(tributos * x.aliquotaPis / 100) : 0;
+              var c67 = CST_TRIBUTADOS[x.cstCofins] ? Math.round(tributos * x.aliquotaCofins / 100) : 0;
+              if (p67 || c67) lancar('tema1067', l, comp, prescrito, { registro: fRegistro, linhaOrigem: x.linha, cfop: x.cfop,
+                vlPis: x.vlPis, vlCofins: x.vlCofins, excessoPis: p67,
+                status: 'Cenário preliminar sobre tributos declarados em ' + fRegistro + ' às alíquotas do arquivo; DOCI confirma por documento e recolhimento' }, p67, c67);
+            });
+          }
+        }
+      }
 
       (l.consolidados || []).forEach(function (it) {
         var mono = calcularMonofasico(it, extras);
@@ -1419,7 +1504,7 @@
 
     // Aviso interno: STF (não bloqueia o cálculo)
     T.tema118.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 592.616, Tema 118 — placar 5 × 5, sem data para retomada. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
-    T.tema1067.avisos.push('RESSALVA JURÍDICA (uso interno): STF RE 1.233.096, Tema 1.067 — sem data de julgamento. Alto risco. Decisão sobre aproveitamento é do responsável pelo caso.');
+    T.tema1067.avisos.push('Cenário preliminar (uso interno): STF RE 1.233.096, Tema 1.067. O valor é aritmético sobre tributos declarados; não prova pagamento ou saldo disponível. A decisão de estratégia é do responsável pelo caso.');
 
     // Avisos diagnósticos — motores federais sem dados suficientes no EFD-Contribuições
     if (T.irpjSelic) T.irpjSelic.avisos.push('DIAGNÓSTICO: quantificação requer histórico de DCOMP/PER — IRPJ/CSLL sobre Selic em repetição de indébito não está no EFD-Contribuições; levantar processos administrativos/judiciais');
@@ -1459,7 +1544,7 @@
           var pc = tese.porComp[comp];
           var val = Math.round((pc.valor || 0) * 100);
           if (!val) return;
-          var prescrito = comp <= corte5anos;
+          var prescrito = possivelmentePrescrito(comp, hoje);
           lancar(motorId, esocL, comp, prescrito,
             { fonte: 'eSocial', tese: teseId, base: pc.base || 0, status: 'Calculado via motor-esocial' }, val, 0);
         });
@@ -1562,7 +1647,7 @@
       }
       lista.forEach(function (l) {
         if (!(l.meta.regimeCodigo === '1' || l.meta.regimeCodigo === '3')) { T.valeTransporte.avisos.push('Competência ' + comp + ' (' + l.meta.cnpj + '): regime cumulativo, sem crédito de PIS/COFINS.'); return; }
-        var prescrito = comp <= corte5anos;
+        var prescrito = possivelmentePrescrito(comp, hoje);
         var ja = e.raiz != null ? jaTotal : ((l.vtApropriado && l.vtApropriado.base) || 0);
         var desconhecido = e.desc == null, desc = desconhecido ? Math.round(e.bruto * VT_DESCONTO_PADRAO) : e.desc; // sem dado real: desconto padrão de 6% sobre o valor pago (revisão final após contrato)
         var base = Math.max(0, e.bruto - desc - ja);
@@ -1634,7 +1719,7 @@
       if (r.apropriacao && r.apropriacao !== '2') { T.veiculosUsados.avisos.push(tag + 'não aplicável: os créditos não são apropriados por rateio proporcional (0110, IND_APRO_CRED = ' + r.apropriacao + ').'); return; }
       if (!r.rec || !(r.rec.total > 0)) { T.veiculosUsados.avisos.push(tag + 'EFD sem o registro 0111 (receita bruta para o rateio): não foi possível recalcular o coeficiente.'); return; }
       if (!(e.custo > 0)) { T.veiculosUsados.avisos.push(tag + 'venda de usados de ' + formatarReais(e.venda) + ' identificada (' + e.origemVenda + '), mas o custo de aquisição não foi identificado: informe-o em opts.veiculosUsados para calcular a margem.'); return; }
-      var prescrito = comp <= corte5anos;
+      var prescrito = possivelmentePrescrito(comp, hoje);
       var nc = r.rec.ncTrib + r.rec.ncNt + r.rec.ncExp, margem = Math.max(0, e.venda - e.custo), reduz = e.venda - margem;
       var coefDecl = nc / r.rec.total, den = r.rec.total - reduz, coefNovo = den > 0 ? nc / den : coefDecl;
       var pct = function (x) { return (Math.round(x * 10000) / 100).toFixed(2) + '%'; };
@@ -1706,7 +1791,7 @@
       creditosAproveitados: credAprov.linhas.length ? credAprov : null,
       catalogo: CATALOGO,
       leitura: leitura,
-      // Bloco F e apuração M, uma linha por CNPJ/competência (somente leitura; nenhuma tese é calculada sobre o bloco F).
+      // Bloco F e apuração M resumidos por CNPJ/competência; estimativas preliminares estão detalhadas nas teses.
       blocoF: resumoF.blocoF,
       apuracaoM: resumoF.apuracaoM,
       avisos: avisos
@@ -1726,6 +1811,7 @@
     calcularItem: calcularItem,
     calcularMonofasico: calcularMonofasico,
     calcularIcmsSt: calcularIcmsSt,
+    possivelmentePrescrito: possivelmentePrescrito,
     classificarMonofasico: classificarMonofasico,
     apurar: apurar,
     resumirBlocoF: resumirBlocoF, resumirApuracaoM: resumirApuracaoM,

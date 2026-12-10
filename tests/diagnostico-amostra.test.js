@@ -37,10 +37,10 @@ test('meses sem oportunidade contam na média e valor ocultado não aparece no P
     };
     return new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}) });
   }
-  const window = { jspdf: { jsPDF: PDF }, DiagnosticoAmostra: M, MotorCreditos: { formatarReais: x => `VALOR:${x}` } };
+  const window = { jspdf: { jsPDF: PDF }, DiagnosticoAmostra: M, DtiOportunidades: require('../dti-oportunidades'), MotorCreditos: { formatarReais: x => `VALOR:${x}` } };
   vm.runInNewContext(script, { window });
   const comps = amostra().map(x => ({ ...x, nome: 'Cliente' }));
-  const res = { competencias: comps, teses: [{ natureza: 'credito', aplicavel: true, curto: 'T', competencias: comps.filter(x => x.competencia.endsWith('-01')).map(x => ({ ...x, pis: 30000, cofins: 0 })) }] };
+  const res = { competencias: comps, teses: [{ natureza: 'credito', aplicavel: true, curto: 'T', total: { pis: 150000, cofins: 0 }, totalNoPrazo: { pis: 150000, cofins: 0 }, detalhes: [], competencias: comps.filter(x => x.competencia.endsWith('-01')).map(x => ({ ...x, pis: 30000, cofins: 0 })) }] };
   window.GeradorMemoria.apresentar(res, 2021, { projetado: true });
   const str = JSON.stringify(textos);
   assert.ok(str.includes('VALOR:600000')); assert.ok(!str.includes('VALOR:150000'));
@@ -49,7 +49,7 @@ test('meses sem oportunidade contam na média e valor ocultado não aparece no P
   assert.ok(JSON.stringify(textos).includes('VALOR:150000')); assert.ok(!JSON.stringify(textos).includes('VALOR:600000'));
 });
 
-test('apresentação ao cliente: condicional só entra se marcada, regime sempre consta e sem código técnico', () => {
+test('DTI apresenta valores de tese condicional sem confirmação prévia, registra o regime e não expõe código técnico', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]).find(x => x.includes('root.GeradorMemoria ='));
   const textos = [];
@@ -62,7 +62,7 @@ test('apresentação ao cliente: condicional só entra se marcada, regime sempre
     };
     return new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}) });
   }
-  const window = { jspdf: { jsPDF: PDF }, DiagnosticoAmostra: M, TesesDiagnostico: require('../teses-diagnostico'), MotorCreditos: { formatarReais: x => `VALOR:${x}` } };
+  const window = { jspdf: { jsPDF: PDF }, DiagnosticoAmostra: M, DtiOportunidades: require('../dti-oportunidades'), TesesDiagnostico: require('../teses-diagnostico'), MotorCreditos: { formatarReais: x => `VALOR:${x}` } };
   vm.runInNewContext(script, { window });
   const tese = (id, nome, valor, extra) => ({ id, nome, rubricas: [], valorNoPrazo: valor * 2, valor: valor * 2, baseNoPrazo: 0, porCompetencia: [{ competencia: '2023-03', valor }, { competencia: '2023-04', valor }], ...extra });
   const prev = {
@@ -72,16 +72,14 @@ test('apresentação ao cliente: condicional só entra se marcada, regime sempre
   };
   const gera = inc => { textos.length = 0; window.GeradorMemoria.apresentar(null, 2021, { identificado: true }, { prev, cnpj: '12345678000190', incluirCondicionais: inc }); return JSON.stringify(textos); };
   let str = gera({});
-  assert.ok(str.includes('VALOR:20000') && !str.includes('VALOR:155400') && !str.includes('Terceiros acima'));
+  assert.ok(str.includes('VALOR:175400') && str.includes('Terceiros acima'));
   assert.ok(str.includes('Regime tributário ao longo do tempo') && str.includes('Pessoa jurídica em geral (Lucro Real/Presumido)'));
-  assert.ok(!/classTrib|classificação tributária|T008/.test(str)); assert.ok(str.includes('pagamento das contribuições ainda não foi confirmado'));
-  str = gera({ T008: true });
-  assert.ok(str.includes('Terceiros acima') && str.includes('VALOR:175400')); // 20000 + 155400, igual à soma exibida
+  assert.ok(!/classTrib|classificação tributária|T008/.test(str)); assert.ok(str.includes('pagamento ainda não confirmado'));
   prev.escopo = undefined; str = gera({});
   assert.ok(str.includes('Regime não identificado nos arquivos lidos'));
 });
 
-test('relatório técnico interno traz "Teses calculadas, a avaliar"; o do cliente não', () => {
+test('relatório interno conserva a ressalva desfavorável e DTI mantém a estimativa calculada', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]).find(x => x.includes('root.GeradorMemoria ='));
   const textos = [];
@@ -95,7 +93,7 @@ test('relatório técnico interno traz "Teses calculadas, a avaliar"; o do clien
     return new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}) });
   }
   const TD = require('../teses-diagnostico');
-  const window = { jspdf: { jsPDF: PDF }, DiagnosticoAmostra: M, TesesDiagnostico: TD, MotorCreditos: { formatarReais: x => `VALOR:${x}` } };
+  const window = { jspdf: { jsPDF: PDF }, DiagnosticoAmostra: M, DtiOportunidades: require('../dti-oportunidades'), TesesDiagnostico: TD, MotorCreditos: { formatarReais: x => `VALOR:${x}` } };
   vm.runInNewContext(script, { window });
   const tese = (id, nome, valor) => ({ id, nome, rubricas: [], valorNoPrazo: valor, valor, baseNoPrazo: 0, porCompetencia: [{ competencia: '2023-03', valor }] });
   const prev = {
@@ -111,7 +109,7 @@ test('relatório técnico interno traz "Teses calculadas, a avaliar"; o do clien
   textos.length = 0;
   window.GeradorMemoria.apresentar(null, 2021, { identificado: true }, { prev, cnpj: '12345678000190', incluirCondicionais: {} });
   str = JSON.stringify(textos);
-  assert.ok(!str.includes("a avaliar") && !str.includes('Terço de férias') && !str.includes('Tema 985'));
+  assert.ok(!str.includes("a avaliar") && str.includes('Terço de férias') && str.includes('VALOR:55500'));
 });
 
 test('selos da tela previdenciária: tooltip da T007 e chip "Requer documento"', () => {
