@@ -51,6 +51,7 @@
   function p(reg, campo, fallback) {
     return (posMap[reg] && posMap[reg][campo]) ? posMap[reg][campo] : fallback;
   }
+  function dataSped(v) { v = String(v || '').replace(/\D/g, ''); return v.length === 8 ? v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 8) : ''; }
   var ALIQ_IRPJ = 0.15, ADIC_IRPJ = 0.10, LIMITE_ADIC_MES = 20000, ALIQ_CSLL = 0.09;
 
   // Ordem importa: o primeiro que casa vence. "revisar" e "indedutivel" vêm antes das dedutíveis.
@@ -108,9 +109,20 @@
   var RE_LUCRO_CSLL = /LUCRO\s*ANTES\s*DA\s*CSLL/i;
   var RE_ADICOES = /^ADI[ÇC][ÕO]ES$/i;
   var RE_EXCLUSOES = /^EXCLUS[ÕO]ES$/i;
+  var FORMA_TRIB_ECF = {
+    '1': { texto: 'Lucro Real', regimes: ['real'] },
+    '2': { texto: 'Lucro Real ou Arbitrado', regimes: ['real', 'arbitrado'] },
+    '3': { texto: 'Lucro Presumido ou Real', regimes: ['presumido', 'real'] },
+    '4': { texto: 'Lucro Presumido, Real ou Arbitrado', regimes: ['presumido', 'real', 'arbitrado'] },
+    '5': { texto: 'Lucro Presumido', regimes: ['presumido'] },
+    '6': { texto: 'Lucro Arbitrado', regimes: ['arbitrado'] },
+    '7': { texto: 'Lucro Presumido ou Arbitrado', regimes: ['presumido', 'arbitrado'] },
+    '8': { texto: 'Imune do IRPJ', regimes: ['imune'] },
+    '9': { texto: 'Isento do IRPJ', regimes: ['isento'] }
+  };
 
   function lerEcf(texto, nome) {
-    var out = { arquivo: nome || '', tipo: 'ecf', cnpj: '', empresa: '', ano: null, trimestres: [], avisos: catalogoAvisos.slice(), periodos: [] };
+    var out = { arquivo: nome || '', tipo: 'ecf', cnpj: '', empresa: '', ano: null, formaTrib: '', formaTribPer: '', formaApuracao: '', regimeFiscal: null, regimesPossiveis: [], trimestres: [], avisos: catalogoAvisos.slice(), periodos: [] };
     var linhas = String(texto || '').split(/\r?\n/), q = -1, tri = null, ponto = false;
     var n500 = [], n630 = [], n650 = [], n670 = [];
     function novoTrimestre() {
@@ -133,9 +145,23 @@
         // 0000: pos4=CNPJ | pos5=NOME | pos10=DT_INI | pos11=DT_FIN | pos3=COD_VER (para LECF check)
         out.empresa = f[p('0000', 'NOME', 5)] || '';
         out.cnpj = (f[p('0000', 'CNPJ', 4)] || '').replace(/\D/g, '');
-        out.dtIni = f[p('0000', 'DT_INI', 10)] || ''; out.dtFin = f[p('0000', 'DT_FIN', 11)] || '';
+        out.dtIni = dataSped(f[p('0000', 'DT_INI', 10)]); out.dtFin = dataSped(f[p('0000', 'DT_FIN', 11)]);
         out.ano = +String(out.dtFin || '').slice(0, 4) || null;
+        out.retificadora = /^(?:S|1|SIM)$/i.test(f[p('0000', 'RETIFICADORA', 12)] || '');
         if (f[p('0000', 'NOME_ESC', 2)] !== 'LECF') out.avisos.push('O arquivo não é uma ECF (registro 0000 sem LECF).');
+      } else if (reg === '0010') {
+        // O leiaute varia entre versões; localiza FORMA_TRIB pelo par com FORMA_APUR (A/T).
+        var posForma = p('0010', 'FORMA_TRIB', 5);
+        for (var k = 3; k <= 7; k++) if (/^[1-9]$/.test(f[k] || '') && /^[AT]$/.test(f[k + 1] || '')) { posForma = k; break; }
+        out.formaTrib = f[posForma] || '';
+        out.formaApuracao = f[posForma + 1] === 'A' ? 'anual' : f[posForma + 1] === 'T' ? 'trimestral' : '';
+        out.formaTribPer = f[p('0010', 'FORMA_TRIB_PER', 7)] || '';
+        var forma = FORMA_TRIB_ECF[out.formaTrib];
+        out.regimesPossiveis = forma ? forma.regimes.slice() : [];
+        out.regimeFiscal = forma && forma.regimes.length === 1 ? forma.regimes[0] : null;
+        out.regimeFiscalTexto = forma ? forma.texto : 'Forma de tributação não identificada';
+        if (!forma) out.avisos.push('Registro 0010 sem FORMA_TRIB reconhecida; regime empresarial não identificado pela ECF.');
+        else if (forma.regimes.length > 1) out.avisos.push('ECF informa enquadramento combinado (' + forma.texto + '); a forma por período precisa ser conferida antes de atribuir regime a cada competência.');
       } else if (reg === 'M030' || reg === 'N030') {
         // M030/N030: pos2=DT_INI | pos3=DT_FIN | pos4=PER_APUR
         out.periodos.push({ cod: f[p(reg, 'PER_APUR', 4)] || '', ini: f[p(reg, 'DT_INI', 2)] || '', fin: f[p(reg, 'DT_FIN', 3)] || '', bloco: reg });

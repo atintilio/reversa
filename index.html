@@ -498,6 +498,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
 <script src="/doci-governanca.js"></script>
 <script src="/dti-oportunidades.js"></script>
 <script src="/teses-regras.js"></script>
+<script src="/regime-periodos.js"></script>
 <script src="/teses-diagnostico.js"></script>
 <script src="/demo-sped.js"></script>
 <script>
@@ -606,6 +607,8 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     if (!(res && res.competencias && res.competencias.length)) res = null; // sem EFD-Contribuições o DTI segue com os demais arquivos
     lidos = lidos || [];
     var prev = opts.prev || null, tecn = opts.tecnico || null, ecfD = tecn && tecn.ecf || null, outros = (tecn && tecn.outros) || [];
+    // O DTI comercial oculta a análise detalhada da ECF, mas precisa preservar seu regime anual.
+    var ecfsRegime = ecfD && ecfD.ecfs || [];
     if (opts.dociEsfera === 'nao_previdenciario') prev = null;
     if (opts.dociEsfera === 'previdenciario') { res = null; tecn = null; ecfD = null; outros = []; }
     var outrosArq = opts.outrosArquivos || [], darfsLidos = opts.darfs || [], dctfLegada = opts.dctfLegada || null;
@@ -800,18 +803,22 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     }
     function linhasRegime(limpo) {
       var linhas = [], per = function (a, b) { return a ? compFmt(a) + (b && b !== a ? ' a ' + compFmt(b) : '') : '-'; };
+      var cnpjRegime = opts.regimeCnpj != null ? opts.regimeCnpj : (opts.cnpj || (res && res.competencias && res.competencias[0] && res.competencias[0].cnpj) || '');
+      var regimeDados = root.RegimePeriodos && root.RegimePeriodos.consolidar({ cnpj: cnpjRegime, pgdas: opts.pgdas || [], ecf: ecfsRegime, efdContribuicoes: lidos });
+      if (regimeDados && regimeDados.empresaAmbigua) linhas.push(['-', 'Mais de um CNPJ na fila; regime deve ser conferido por empresa', 'Documentos do DTI']);
       if (prev && prev.escopo) {
         var hs = (prev.escopo.historico && prev.escopo.historico.length) ? prev.escopo.historico : [{ ini: prev.periodo && prev.periodo.inicio, fim: prev.periodo && prev.periodo.fim, classTrib: prev.escopo.classTrib, cprb: prev.escopo.cprb }];
         hs.forEach(function (h) { linhas.push([per(h.ini, h.fim), regimeEsocial(h, limpo), limpo ? 'eSocial' : 'eSocial (S-1000)']); });
       }
-      if (res) { // EFD-Contribuições: regime de incidência por período, juntando competências seguidas com o mesmo regime
-        var cs = res.competencias.slice().sort(function (a, b) { return a.competencia < b.competencia ? -1 : 1; }), ini = null, ult = null, reg = null;
-        var fecha = function () { if (reg !== null) linhas.push([per(ini, ult), reg, limpo ? 'EFD-Contribuições' : 'EFD-Contribuições (registro 0110)']); };
-        cs.forEach(function (c) { var r = c.regime || 'Não identificado'; if (r !== reg) { fecha(); reg = r; ini = c.competencia; } ult = c.competencia; });
-        fecha();
-      }
-      if (!limpo && ecfD) linhas.push(['-', 'Regime da ECF não identificado (o leitor da ECF não extrai a forma de tributação)', 'ECF']);
-      if (!linhas.length) linhas.push(['-', 'Regime não identificado nos arquivos lidos', '-']);
+      if (regimeDados) regimeDados.blocos.forEach(function (b) {
+        var periodo = per(b.inicio, b.fim);
+        if (b.conflito) linhas.push([periodo, 'Conflito de evidências; regime não atribuído automaticamente', (b.fontesFiscal || []).join('; ') || 'Fontes fiscais']);
+        else if (b.regimeFiscal) linhas.push([periodo, root.RegimePeriodos.rotuloFiscal(b.regimeFiscal), limpo ? (b.fontesFiscal || []).join('; ') : (b.fontesFiscal || []).join('; ')]);
+        else if (b.regimesPossiveis && b.regimesPossiveis.length) linhas.push([periodo, 'Forma combinada; possibilidades: ' + b.regimesPossiveis.map(root.RegimePeriodos.rotuloFiscal).join(' / ') + (limpo ? '' : ' — identificar o regime de cada período'), (b.fontesFiscal || []).join('; ')]);
+        if (b.regimeContribuicao) linhas.push([periodo, root.RegimePeriodos.rotuloContribuicao(b.regimeContribuicao), limpo ? 'EFD-Contribuições' : 'EFD-Contribuições (registro 0110; incidência PIS/Cofins)']);
+        else if (b.fontesFiscal && b.fontesFiscal.length && !b.regimeFiscal && !(b.regimesPossiveis || []).length && !b.conflito) linhas.push([periodo, 'Regime empresarial não identificado para a competência', b.fontesFiscal.join('; ')]);
+      });
+      if (!linhas.length) linhas.push(['-', regimeDados && regimeDados.empresaAmbigua ? 'Mais de um CNPJ na fila; regime deve ser conferido por empresa' : 'Regime não identificado nos arquivos lidos', '-']);
       return linhas;
     }
     function blocoRegime(limpo) {
@@ -1579,7 +1586,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   'use strict';
   var M = window.MotorCreditos, ME = window.MotorEsocial;
   var EXEMPLO = window.REVERSA_EXEMPLO || [];
-  var estado = { prevLidos: [], prevIncluir: {}, darfs: [], arquivos: [], lidos: [], efdIcmsLidos: [], res: null, prev: null, exemplo: false, tese: 'tema69', dti: false, tecDados: null, outrosArq: [], ignorados: [], cnpjBase: '', nTec: 0, nDarf: 0, pgdasLidos: [], dctfwebLidos: [], dctfLegada: null, comprovantes: [] };
+  var estado = { prevLidos: [], prevIncluir: {}, darfs: [], arquivos: [], lidos: [], efdIcmsLidos: [], ecfRegimeLidos: [], regimePeriodos: null, res: null, prev: null, exemplo: false, tese: 'tema69', dti: false, tecDados: null, outrosArq: [], ignorados: [], cnpjBase: '', nTec: 0, nDarf: 0, pgdasLidos: [], dctfwebLidos: [], dctfLegada: null, comprovantes: [] };
   // Produção começa vazia; os arquivos sintéticos só aparecem na área de demonstração (?demo=1).
   var DEMO = /(^|[?&])demo=1(&|$)/.test(location.search.slice(1));
   var $ = function (id) { return document.getElementById(id); };
@@ -1709,7 +1716,22 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     out.detalhes.forEach(function (d) { Object.keys(d).forEach(function (k) { if (k !== 'arquivo' && k !== 'competencia') d[k] = Math.round(d[k] * 100) / 100; }); });
     return out;
   }
-  function apurar() { estado.res = M.apurar(estado.lidos, opcoesCreditos()); render(); }
+  function cnpjAlvoRegime() {
+    var lista = [];
+    (estado.lidos || []).forEach(function (e) { if (e && e.meta && e.meta.cnpj) lista.push(e.meta.cnpj); });
+    (estado.pgdas || []).forEach(function (e) { if (e && e.cnpj) lista.push(e.cnpj); });
+    (estado.ecfRegimeLidos || []).forEach(function (e) { if (e && e.cnpj) lista.push(e.cnpj); });
+    var raizes = [];
+    lista.forEach(function (c) { var r = String(c).replace(/\D/g, '').slice(0, 8); if (r && raizes.indexOf(r) < 0) raizes.push(r); });
+    if (raizes.length > 1) return '';
+    if (estado.cnpjBase && (!raizes.length || String(estado.cnpjBase).replace(/\D/g, '').slice(0, 8) === raizes[0])) return estado.cnpjBase;
+    return lista[0] || estado.cnpjBase || '';
+  }
+  function apurar() {
+    estado.res = M.apurar(estado.lidos, opcoesCreditos());
+    estado.regimePeriodos = window.RegimePeriodos.consolidar({ cnpj: cnpjAlvoRegime(), pgdas: estado.pgdas || [], ecf: estado.ecfRegimeLidos || [], efdContribuicoes: estado.lidos || [] });
+    render();
+  }
   function processar(arquivos, exemplo) {
     calcularHashes(arquivos);
     estado.arquivos = arquivos;
@@ -1827,7 +1849,17 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   function reapurarPrev() { if (!estado.prevLidos.length) return; estado.prev = apurarPrev(); renderPrev(); renderCobertura(); }
   ['prev-exc', 'prev-exc-ini', 'prev-exc-fim', 'prev-forcar'].forEach(function (id) { $(id).addEventListener('change', reapurarPrev); });
   function esValidos() { return fila.filter(function (x) { return ehEs(x) && !x.lido.erros.length && x.lido.eventos.length; }); }
-  function zerarDerivados() { estado.ecdLidos = []; estado.efdIcmsLidos = []; estado.dti = false; estado.tecDados = null; estado.tecnicoResumo = null; estado.sdCred = null; estado.sdPrev = null; estado.sdEcf = null; estado.outrosArq = []; estado.ignorados = []; estado.cnpjBase = ''; estado.nTec = 0; estado.nDarf = 0; estado.dctfLegada = null; }
+  function cnpjsFila() {
+    var raizes = [];
+    fila.forEach(function (x) {
+      if (!x || !x.lido || x.lido.erros && x.lido.erros.length) return;
+      var l = x.lido, c = x.es && x.es.raiz || l.meta && l.meta.cnpj || l.cnpj || l.cpf || l.cnpjRaiz || '';
+      var r = String(c).replace(/\D/g, '').slice(0, 8);
+      if (r && raizes.indexOf(r) < 0) raizes.push(r);
+    });
+    return raizes;
+  }
+  function zerarDerivados() { estado.ecdLidos = []; estado.efdIcmsLidos = []; estado.ecfRegimeLidos = []; estado.regimePeriodos = null; estado.dti = false; estado.tecDados = null; estado.tecnicoResumo = null; estado.sdCred = null; estado.sdPrev = null; estado.sdEcf = null; estado.outrosArq = []; estado.ignorados = []; estado.cnpjBase = ''; estado.nTec = 0; estado.nDarf = 0; estado.dctfLegada = null; }
   function limparResultado() { estado.res = null; estado.prev = null; zerarDerivados(); secoesResultado(false); secaoDti(false); $('sec-prev').hidden = true; $('sec-cob').hidden = true; $('sec-tec').hidden = true; $('sec-fiscal').hidden = true; $('banner').innerHTML = ''; }
   function adicionarFila(arq) {
     fila.push(arq); return true;
@@ -1960,6 +1992,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   $('fila-gerar').addEventListener('click', function () {
     var validos = efdValidos(), es = esValidos(), tec = tecValidos();
     if (!validos.length && !es.length && !tec.length && !darfValidos().length && !dctfValidos().length && !dctfLegadaValidos().length && !pgdasValidos().length) return;
+    if (cnpjsFila().length > 1) { toast('A fila contém documentos de mais de uma empresa. Separe por CNPJ e gere um DTI para cada empresa; os arquivos continuam na lista.'); return; }
     var btn = $('fila-gerar'); btn.disabled = true;
     carregarSelic().then(function () { gerarDiagnostico(validos, es, tec); }).catch(function (e) { toast('Não foi possível gerar o diagnóstico: ' + erroMsg(e)); }).finally(function () { btn.disabled = false; });
   });
@@ -1983,6 +2016,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     estado.prevLidos = es.map(function (x) { return x.lido; }); estado.prevPeriodos = es.flatMap(function (x) { return (x.es && x.es.comps || []).map(function (c) { return { competencia: c, cnpj: x.es.raiz || '' }; }); }); estado.prevIncluir = {};
     estado.ecdLidos = tec.filter(function (x) { return x.tipo === 'ecd'; }).map(function (x) { return x.lido; });
     estado.efdIcmsLidos = tec.filter(function (x) { return x.tipo === 'icms'; }).map(function (x) { return x.lido; });
+    estado.ecfRegimeLidos = tec.filter(function (x) { return x.tipo === 'ecf'; }).map(function (x) { return x.lido; });
     estado.prev = apurarPrev();
     estado.nEs = es.length; estado.nTec = tec.length; estado.nDarf = dv.length;
     estado.tecnicoResumo = resumirTecnico(tec);
@@ -2429,11 +2463,6 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       var c = res.catalogo.filter(function (x) { return x.id === id; })[0];
       return '<li><strong>' + esc(c ? c.curto : id) + ':</strong> ' + esc(motivos[id]) + '</li>';
     }).join('');
-    var cod = { regime: null };
-    if (res && res.teses) {
-      var codigos = {}; estado.lidos.forEach(function (l) { if (l.meta) codigos[l.meta.regimeCodigo] = 1; });
-      cod.regime = codigos['1'] || codigos['3'] ? 'real' : codigos['2'] ? 'presumido' : null;
-    }
     var perfil = {};
     if (p) perfil.folha = true;
     if (res) {
@@ -2442,25 +2471,36 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       if (nt('icmsSt')) perfil.st = true;
     }
     var calc = { T001: 'tema69', T002: 'icmsSt', T016: 'insumos', T046: 'monofasico', T011: 'saldoCredor' };
-    var n = { calc: 0, apurar: 0, nao: 0 };
+    var alvoCnpj = cnpjAlvoRegime(), raizAlvo = String(alvoCnpj || '').replace(/\D/g, '').slice(0, 8);
+    var rp = window.RegimePeriodos, timeline = estado.regimePeriodos || (rp && rp.consolidar({ cnpj: alvoCnpj, pgdas: estado.pgdas || [], ecf: estado.ecfRegimeLidos || [], efdContribuicoes: estado.lidos || [] }));
+    var pgdasMono = window.DtiOportunidades.linhasSimples(estado.pgdas || [], estado.confronto || []).filter(function (l) { return !raizAlvo || String(l.cnpj || '').replace(/\D/g, '').slice(0, 8) === raizAlvo; });
+    var t003 = pgdasMono.reduce(function (s, l) { return s + l.pis + l.cofins; }, 0);
+    var n = { calc: 0, sinal: 0, apurar: 0, nao: 0 };
     var linhas = TR.TESES.map(function (t) {
       var d = TD && TD.de ? TD.de(t.id) || {} : {};
-      var valor = null, estado_ = '';
+      var valor = null;
       if (calc[t.id] && res) {
         var tt = res.teses.filter(function (x) { return x.id === calc[t.id]; })[0];
         if (tt && tt.aplicavel) valor = (tt.totalNoPrazo.pis + tt.totalNoPrazo.cofins);
       }
+      var sinalPgdas = t.id === 'T003' && t003 > 0 && !(timeline && timeline.empresaAmbigua);
+      if (sinalPgdas) valor = t003;
       if (p) { var pt = p.teses.filter(function (x) { return x.id === t.id; })[0]; if (pt) valor = Math.round(pt.valorNoPrazo * 100); }
-      var av = TR.avaliar(t, { regime: cod.regime, perfil: perfil });
+      if (timeline && timeline.empresaAmbigua) valor = null;
+      var perfilAv = TR.avaliar(t, { perfil: perfil });
+      var ap = rp ? rp.avaliarTese(t, timeline, perfil, TR) : { estado: perfilAv.estado, descricao: '' };
+      var av = perfilAv.estado === 'nao' ? perfilAv : { estado: ap.estado, motivos: [ap.descricao || 'Regime por competência a conferir'] };
       var cel, ordem;
-      if (valor !== null && valor > 0) { n.calc++; cel = '<span class="pill ok">CALCULADA</span>'; ordem = 0; }
+      if (sinalPgdas) { n.sinal++; cel = '<span class="pill warn">SINAL PGDAS</span>'; ordem = 0; }
+      else if (valor !== null && valor > 0) { n.calc++; cel = '<span class="pill ok">CALCULADA</span>'; ordem = 0; }
       else if (av.estado === 'nao') { n.nao++; cel = '<span class="pill neu">NÃO SE APLICA</span>'; ordem = 2; }
       else { n.apurar++; cel = '<span class="pill warn">A APURAR</span>'; ordem = 1; }
       var docs = (d.docs || []).join(', ') || '—';
-      return { o: ordem, h: '<tr><td class="num">' + t.id + '</td><td class="wrapc">' + esc(t.nome) + '</td><td>' + esc(t.tributo) + '</td><td>' + cel + '</td><td class="r">' + (valor ? R(valor) : '—') + '</td><td class="wrapc"><small>' + (ordem === 2 ? esc(av.motivos.join('; ')) : esc(docs)) + '</small></td></tr>' };
+      var detalheRegime = timeline && timeline.empresaAmbigua ? 'Documentos de mais de um CNPJ na fila; separar a análise por empresa.' : (sinalPgdas ? 'Valor declarado/segregado no PGDAS-D; conciliar pagamento e prazo antes de tratar como potencial recuperável.' : (ordem === 2 ? av.motivos.join('; ') : [ap.descricao, docs].filter(Boolean).join(' · ')));
+      return { o: ordem, h: '<tr><td class="num">' + t.id + '</td><td class="wrapc">' + esc(t.nome) + '</td><td>' + esc(t.tributo) + '</td><td>' + cel + '</td><td class="r">' + (valor ? R(valor) : '—') + '</td><td class="wrapc"><small>' + esc(detalheRegime || 'Período/regime tributário não identificado nos documentos.') + '</small></td></tr>' };
     }).sort(function (a, b) { return a.o - b.o; });
-    $('cob-resumo').textContent = 'Todas as teses cadastradas — ' + n.calc + ' calculada(s), ' + n.apurar + ' a apurar com outros documentos, ' + n.nao + ' fora do regime';
-    $('tab-cob').innerHTML = '<thead><tr><th>Cód.</th><th>Tese</th><th>Tributo</th><th>Situação</th><th class="r">Valor no prazo</th><th>Documento necessário / motivo</th></tr></thead><tbody>' + linhas.map(function (x) { return x.h; }).join('') + '</tbody>';
+    $('cob-resumo').textContent = 'Todas as teses cadastradas — ' + n.calc + ' calculada(s) por motor, ' + n.sinal + ' sinal(is) declarado(s) no PGDAS-D, ' + n.apurar + ' a apurar por competência/documentação, ' + n.nao + ' não aplicáveis pelo perfil informado. Regimes fiscal e de PIS/Cofins são lidos separadamente.';
+    $('tab-cob').innerHTML = '<thead><tr><th>Cód.</th><th>Tese</th><th>Tributo</th><th>Situação</th><th class="r">Valor identificado</th><th>Documento necessário / motivo</th></tr></thead><tbody>' + linhas.map(function (x) { return x.h; }).join('') + '</tbody>';
   }
   // selos da tela previdenciária: tese calculada porém desaconselhada (tooltip acessível) e tese que exige documento externo
   function selosTese(id) {
@@ -2706,7 +2746,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       if (!temDiagnostico()) throw new Error('Carregue os arquivos do cliente e gere o diagnóstico antes da apresentação.');
       var blob = window.GeradorMemoria.apresentar(resEfd(), Number($('amostra-ano').value), {
         identificado: $('cliente-identificado').checked, projetado: $('cliente-projetado').checked
-      }, { exemplo: !!estado.exemplo, selic: selicPdf(), prev: estado.prev, incluirCondicionais: estado.prevIncluir, cnpj: estado.cnpjBase, tecnico: estado.tecDados, darfs: estado.darfs, dctfLegada: estado.dctfLegada, composicaoIcms: estado.tecnicoResumo, pgdas: estado.pgdas, confronto: estado.confronto });
+      }, { exemplo: !!estado.exemplo, selic: selicPdf(), prev: estado.prev, incluirCondicionais: estado.prevIncluir, cnpj: estado.cnpjBase, regimeCnpj: cnpjAlvoRegime(), tecnico: estado.tecDados, darfs: estado.darfs, dctfLegada: estado.dctfLegada, composicaoIcms: estado.tecnicoResumo, pgdas: estado.pgdas, confronto: estado.confronto });
       salvar('DTI-' + nomeBase() + '.pdf', blob);
     } catch (err) { toast(erroMsg(err)); }
   });

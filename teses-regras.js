@@ -50,19 +50,19 @@
     { id: 'T008', nome: 'Limitação da base das contribuições destinadas a terceiros', tributo: 'Previdenciário', via: 'judicial', risco: 'baixo', regimes: RP, todos: ['folha'], motor: 'prevTerceiros' },
     { id: 'T009', nome: 'Revisão do FAP', tributo: 'Previdenciário', via: 'administrativa', risco: 'baixo', regimes: RP, todos: ['folha'], motor: 'fap' },
     { id: 'T010', nome: 'Revisão do RAT/GILRAT', tributo: 'Previdenciário', via: 'administrativa', risco: 'baixo', regimes: RP, todos: ['folha'], motor: 'rat' },
-    { id: 'T011', nome: 'Créditos de PIS/COFINS não utilizados', tributo: 'PIS/COFINS', via: 'operacional', risco: 'baixo', regimes: R, motor: 'saldoCredor' },
-    { id: 'T012', nome: 'Créditos extemporâneos de PIS/COFINS', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'baixo', regimes: R, motor: 'creditosExtemporaneos' },
+    { id: 'T011', nome: 'Créditos de PIS/COFINS não utilizados', tributo: 'PIS/COFINS', via: 'operacional', risco: 'baixo', regimes: R, regimesContribuicao: ['nao_cumulativo'], motor: 'saldoCredor' },
+    { id: 'T012', nome: 'Créditos extemporâneos de PIS/COFINS', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'baixo', regimes: R, regimesContribuicao: ['nao_cumulativo'], motor: 'creditosExtemporaneos' },
     { id: 'T013', nome: 'Créditos de ICMS sobre ativo imobilizado', tributo: 'ICMS', via: 'operacional', risco: 'baixo', regimes: RP, algum: ['comercio', 'industria'], todos: ['imobilizado'], motor: 'icmsImobilizado' },
     { id: 'T014', nome: 'Créditos de ICMS sobre energia elétrica em hipóteses legais', tributo: 'ICMS', via: 'operacional', risco: 'baixo', regimes: RP, todos: ['industria', 'energia'], motor: 'icmsEnergia' },
     { id: 'T015', nome: 'Créditos de ICMS sobre ativos/insumos com apropriação incorreta', tributo: 'ICMS', via: 'operacional', risco: 'baixo', regimes: RP, algum: ['comercio', 'industria'], motor: 'icmsInsumos' },
-    { id: 'T016', nome: 'Insumos de PIS/COFINS — essencialidade e relevância', tributo: 'PIS/COFINS', via: 'judicial_administrativa', risco: 'medio', regimes: R, algum: ['industria', 'servicos', 'transporte', 'agro'], motor: 'insumos' },
-    { id: 'T017', nome: 'Créditos de PIS/COFINS sobre fretes e armazenagem', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, algum: ['comercio', 'industria', 'transporte'], motor: 'fretePisCofins' },
-    { id: 'T018', nome: 'Créditos de PIS/COFINS sobre energia elétrica', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, todos: ['energia'], motor: 'energiaPisCofins' },
-    { id: 'T019', nome: 'Créditos de PIS/COFINS sobre depreciação', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, todos: ['imobilizado'], motor: 'depreciacaoPisCofins' },
-    { id: 'T020', nome: 'Créditos de PIS/COFINS sobre serviços essenciais', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, algum: ['industria', 'servicos', 'transporte'], motor: 'servicosEssenciais' },
+    { id: 'T016', nome: 'Insumos de PIS/COFINS — essencialidade e relevância', tributo: 'PIS/COFINS', via: 'judicial_administrativa', risco: 'medio', regimes: R, regimesContribuicao: ['nao_cumulativo'], algum: ['industria', 'servicos', 'transporte', 'agro'], motor: 'insumos' },
+    { id: 'T017', nome: 'Créditos de PIS/COFINS sobre fretes e armazenagem', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, regimesContribuicao: ['nao_cumulativo'], algum: ['comercio', 'industria', 'transporte'], motor: 'fretePisCofins' },
+    { id: 'T018', nome: 'Créditos de PIS/COFINS sobre energia elétrica', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, regimesContribuicao: ['nao_cumulativo'], todos: ['energia'], motor: 'energiaPisCofins' },
+    { id: 'T019', nome: 'Créditos de PIS/COFINS sobre depreciação', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, regimesContribuicao: ['nao_cumulativo'], todos: ['imobilizado'], motor: 'depreciacaoPisCofins' },
+    { id: 'T020', nome: 'Créditos de PIS/COFINS sobre serviços essenciais', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, regimesContribuicao: ['nao_cumulativo'], algum: ['industria', 'servicos', 'transporte'], motor: 'servicosEssenciais' },
     { id: 'T021', nome: 'ICMS-ST pago indevidamente por erro de apuração', tributo: 'ICMS', via: 'administrativa', risco: 'medio', regimes: TODOS, todos: ['st'], motor: 'icmsStErro' },
     { id: 'T022', nome: 'ICMS-ST — diferença entre base presumida e efetiva', tributo: 'ICMS', via: 'judicial_administrativa', risco: 'medio', regimes: TODOS, todos: ['st', 'comercio'], motor: 'icmsStDiferenca' },
-    { id: 'T023', nome: 'Créditos relacionados ao ICMS-ST no PIS/COFINS', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, todos: ['st'], motor: 'creditosStPisCofins' },
+    { id: 'T023', nome: 'Créditos relacionados ao ICMS-ST no PIS/COFINS', tributo: 'PIS/COFINS', via: 'administrativa', risco: 'medio', regimes: R, regimesContribuicao: ['nao_cumulativo'], todos: ['st'], motor: 'creditosStPisCofins' },
     { id: 'T024', nome: 'Créditos de ICMS sobre fretes', tributo: 'ICMS', via: 'operacional', risco: 'medio', regimes: RP, algum: ['comercio', 'industria', 'transporte'], motor: 'icmsFrete' },
     { id: 'T025', nome: 'Créditos de ICMS sobre produtos intermediários', tributo: 'ICMS', via: 'operacional', risco: 'medio', regimes: RP, todos: ['industria'], motor: 'icmsProdutosIntermed' },
     { id: 'T026', nome: 'Revisão de NCM/classificação fiscal com impacto tributário', tributo: 'Indiretos', via: 'operacional', risco: 'medio', regimes: TODOS, algum: ['comercio', 'industria', 'importador'], motor: 'ncm' },
@@ -136,14 +136,23 @@
   function avaliar(tese, cliente) {
     var perfil = (cliente && cliente.perfil) || {};
     var regime = cliente && (REGIMES[cliente.regime] ? cliente.regime : regimeDe(cliente.regime));
+    var modoContrib = cliente && cliente.regimeContribuicao;
+    var regimeContribAplicavel = !!(modoContrib && tese.regimesContribuicao && tese.regimesContribuicao.indexOf(modoContrib) >= 0);
     var motivos = [], faltam = [], nao = false;
-    if (!regime) faltam.push('regime tributário');
+    if (tese.regimesContribuicao && modoContrib) {
+      if (modoContrib === 'misto' && tese.regimesContribuicao.indexOf('nao_cumulativo') >= 0) {
+        faltam.push('segregação das receitas/base não cumulativas');
+        motivos.push('A EFD indica incidência mista; a parcela elegível exige segregação por operação/receita');
+      }
+      else if (regimeContribAplicavel) motivos.push('Incidência não cumulativa identificada na EFD-Contribuições');
+      else { nao = true; motivos.push('A competência está no regime de PIS/COFINS ' + (modoContrib === 'cumulativo' ? 'cumulativo' : modoContrib) + ', sem crédito não cumulativo para esta tese'); }
+    } else if (!regime) faltam.push('regime tributário');
     else if (regime === 'ente') {
       if (tese.tributo !== 'Previdenciário') { nao = true; motivos.push('Não se aplica a ente público: o município é imune a impostos e não tem faturamento tributável'); }
       else if (ENTE_FORA.indexOf(tese.id) >= 0) { nao = true; motivos.push('Não se aplica a ente público (administração direta não recolhe terceiros; sem PLR nem produção rural)'); }
       if (perfil.folha !== false) perfil = Object.assign({}, perfil, { folha: true });
     }
-    else if (tese.regimes.indexOf(regime) < 0) { nao = true; motivos.push('Não se aplica ao ' + REGIMES[regime] + ' (vale para ' + tese.regimes.map(function (r) { return REGIMES[r]; }).join(', ') + ')'); }
+    else if (!regimeContribAplicavel && tese.regimes.indexOf(regime) < 0) { nao = true; motivos.push('Não se aplica ao ' + REGIMES[regime] + ' (vale para ' + tese.regimes.map(function (r) { return REGIMES[r]; }).join(', ') + ')'); }
     (tese.todos || []).forEach(function (k) {
       var v = valor(perfil, k);
       if (v === false) { nao = true; motivos.push('Exige: ' + curto(k)); }
