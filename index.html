@@ -2814,9 +2814,10 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       comps = comps.concat(pg.map(function (p) { return p.competencia; }).filter(Boolean)).sort();
     }
     var res = estado.res, btn = $('btn-pasta'), st = $('pasta-status');
+    var emCentavos = function (v) { return Math.round((Number(v) || 0) * 100); };
     var pgItens = pg.filter(function (p) { return Number(p.pisCofinsMono || 0) > 0; }).map(function (p) {
       var cf = (estado.confronto || []).find(function (c) { return c.competencia === p.competencia; });
-      return { competencia: p.competencia, origem: p.arquivo, pis: Number(p.pisMono || 0), cofins: Number(p.cofinsMono || 0), total: Number(p.pisCofinsMono || 0), dataPagamento: cf && cf.dataPagamento || null, pagamentoNoPrazo: !!(cf && cf.pagamentoNoPrazo), statusPagamento: cf && cf.status || 'nao_pago' };
+      return { competencia: p.competencia, origem: p.arquivo, pis: emCentavos(p.pisMono), cofins: emCentavos(p.cofinsMono), total: emCentavos(p.pisCofinsMono), dataPagamento: cf && cf.dataPagamento || null, pagamentoNoPrazo: !!(cf && cf.pagamentoNoPrazo), statusPagamento: cf && cf.status || 'nao_pago' };
     });
     var pgTotal = pgItens.reduce(function (s, p) { return { pis: s.pis + p.pis, cofins: s.cofins + p.cofins, total: s.total + p.total }; }, { pis: 0, cofins: 0, total: 0 });
     var pgPrazo = pgItens.filter(function (p) { return p.pagamentoNoPrazo; }).reduce(function (s, p) { return { pis: s.pis + p.pis, cofins: s.cofins + p.cofins, total: s.total + p.total }; }, { pis: 0, cofins: 0, total: 0 });
