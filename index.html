@@ -525,10 +525,16 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     docs.sort(function (a, b) { return a.fin < b.fin ? 1 : a.fin > b.fin ? -1 : /retif/i.test(a.arquivo) ? -1 : 1; });
     var e = docs[0], contas = {};
     (e.contas || []).forEach(function (c) { if (c.tipo === 'A' && c.natureza === '01' && String(c.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim() === 'SIMPLES NACIONAL A RECUPERAR') contas[c.codigo] = c; });
-    var saldos = (e.saldos || []).filter(function (s) { return s.fin === e.fin && contas[s.conta] && s.dcFin === 'D'; });
+    var saldos = (e.saldos || []).filter(function (s) { return contas[s.conta] && s.dcFin === 'D'; }).sort(function (a, b) { return a.fin < b.fin ? -1 : a.fin > b.fin ? 1 : 0; });
     if (!saldos.length) return null;
-    var centavos = Math.round(saldos.reduce(function (a, s) { return a + (Number(s.sldFin) || 0); }, 0) * 100);
-    return centavos > 0 ? { centavos: centavos, competencia: e.fin.slice(0, 7), origem: e.arquivo, conta: 'Simples Nacional a Recuperar', regime: 'Simples Nacional' } : null;
+    var primeiro = saldos[0], ultimo = saldos[saldos.length - 1], centavos = Math.round((Number(ultimo.sldFin) || 0) * 100);
+    var debitos = Math.round(saldos.reduce(function (a, s) { return a + (Number(s.deb) || 0); }, 0) * 100);
+    var creditos = Math.round(saldos.reduce(function (a, s) { return a + (Number(s.cred) || 0); }, 0) * 100);
+    var conta = contas[ultimo.conta], pai = (e.contas || []).filter(function (c) { return c.codigo === conta.superior; })[0];
+    return centavos > 0 ? { centavos: centavos, competencia: e.fin.slice(0, 7), periodoInicio: e.ini, periodoFim: e.fin, origem: e.arquivo,
+      conta: conta.nome, codigoConta: conta.codigo, contaPai: pai ? pai.nome : '', codigoContaPai: pai ? pai.codigo : '',
+      saldoInicialCentavos: Math.round((Number(primeiro.sldIni) || 0) * 100), debitosCentavos: debitos, creditosCentavos: creditos,
+      saldoFinalCentavos: centavos, regime: 'Simples Nacional' } : null;
   }
   function motoresAtualizadosSemDuplicidade(res) {
     if (!res) return null;
@@ -953,7 +959,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       if (caixas.length) {
         cartoesPdf(caixas);
       } else { paragrafo('Com os documentos recebidos até o momento não há oportunidade de PIS/COFINS ou previdenciária a apresentar. A análise segue com a validação dos demais documentos.'); y += 2; }
-      if (C.ecdSaldo) paragrafo('A ECD registra R$ ' + R(C.tEcd) + ' na conta Simples Nacional a Recuperar. O saldo contábil é exibido uma vez, sem Selic e sem comprovar crédito disponível. Sinais de PGDAS do período do Simples não foram somados separadamente para evitar possível duplicidade; a conciliação por competência e utilizações fica para o DOCI.');
+      if (C.ecdSaldo) paragrafo('Origem do saldo contábil: a ECD de ' + C.ecdSaldo.periodoFim.slice(0, 4) + ' registra R$ ' + R(C.ecdSaldo.saldoInicialCentavos) + ' de abertura na conta analítica ' + C.ecdSaldo.codigoConta + ' — ' + C.ecdSaldo.conta + ' —, subordinada a ' + C.ecdSaldo.codigoContaPai + ' — ' + C.ecdSaldo.contaPai + '. O saldo permaneceu em R$ ' + R(C.ecdSaldo.saldoFinalCentavos) + ' até dezembro, sem débitos ou créditos nessa conta durante o exercício. A conta contábil identifica a natureza como “Simples Nacional a Recuperar”, mas a ECD disponível não discrimina as competências, produtos/NCM, pagamentos ou operações que formaram o valor. É um saldo contábil histórico, exibido uma vez, sem Selic; sua composição e eventual utilização dependem de conciliação documental no DOCI.');
       if (dctfLegada && dctfLegada.lancamentos.length) {
         espaco(48);
         titulo(++sec, 'DCTF antiga — valores declarados no registro R12');
@@ -2372,7 +2378,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
         '<td class="r">' + (t.aplicavel ? nominal.itensComValor + ' / ' + nominal.itens : '—') + '</td><td class="r">' + R(nominal.pis) + '</td><td class="r">' + R(nominal.cofins) + '</td><td class="r"><strong>' + R(tot) + '</strong></td>' +
         (atual ? '<td class="r">' + sAt(atual) + '<br><small>Selic: ' + R(atual.totalAt - tot) + '</small></td>' : '') + '</tr>';
     }).join('');
-    if (ecdFederal) linhas += '<tr><td><strong>Saldo contábil federal — Simples Nacional a Recuperar</strong><br><small>ECD · ' + esc(ecdFederal.origem) + ' · saldo de ' + compFmt(ecdFederal.competencia) + '</small></td><td>' + natureza('potencial') + '</td><td>Saldo histórico a conciliar no DOCI</td><td>Simples Nacional</td><td class="r">1 / 1</td><td class="r">—</td><td class="r">—</td><td class="r"><strong>' + R(ecdFederal.centavos) + '</strong></td>' + (sc ? '<td class="r">—</td>' : '') + '</tr>';
+    if (ecdFederal) linhas += '<tr><td><strong>Saldo contábil federal — Simples Nacional a Recuperar</strong><br><small>ECD ' + esc(ecdFederal.periodoFim.slice(0, 4)) + ' · conta ' + esc(ecdFederal.codigoConta) + ' · abertura ' + R(ecdFederal.saldoInicialCentavos) + ' · débitos ' + R(ecdFederal.debitosCentavos) + ' · créditos ' + R(ecdFederal.creditosCentavos) + ' · ' + esc(ecdFederal.origem) + '</small></td><td>' + natureza('potencial') + '</td><td>Saldo carregado; origem econômica a conciliar no DOCI</td><td>Simples Nacional</td><td class="r">1 / 1</td><td class="r">—</td><td class="r">—</td><td class="r"><strong>' + R(ecdFederal.centavos) + '</strong></td>' + (sc ? '<td class="r">—</td>' : '') + '</tr>';
     if (pgdasLinhasDTI.length) {
       var pisS = pgdasLinhasDTI.reduce(function (s, l) { return s + l.pis; }, 0), cofinsS = pgdasLinhasDTI.reduce(function (s, l) { return s + l.cofins; }, 0);
       var detalhePgdas = pgdasLinhasDTI.map(function (l) { return compFmt(l.competencia) + ' · ' + esc(l.arquivo || 'PGDAS-D') + ' · ' + R(l.pis + l.cofins); }).join('<br>');
@@ -2929,7 +2935,9 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
         valorCentavos: n.total, valorNoPrazoCentavos: n.total, doci: { regimePeriodo: 'Lucro Presumido', competencia: n.memoria[0] && n.memoria[0].competencia || '', fontes: ['efd_contribuicoes'] }, memoria: n.memoria });
     });
     if (saldoEcd) corpo.teses.push({ id: 'ecd-simples-a-recuperar', nome: 'Saldo contábil federal — Simples Nacional a Recuperar', curto: 'ECD · saldo histórico do Simples', natureza: 'potencial', itens: 1,
-      valorCentavos: saldoEcd.centavos, valorNoPrazoCentavos: 0, origemDado: 'ecd_saldo', origem: saldoEcd.origem, conta: saldoEcd.conta, competencia: saldoEcd.competencia,
+      valorCentavos: saldoEcd.centavos, valorNoPrazoCentavos: 0, origemDado: 'ecd_saldo', origem: saldoEcd.origem, conta: saldoEcd.conta, codigoConta: saldoEcd.codigoConta,
+      contaPai: saldoEcd.contaPai, codigoContaPai: saldoEcd.codigoContaPai, periodoInicio: saldoEcd.periodoInicio, periodoFim: saldoEcd.periodoFim,
+      saldoInicialCentavos: saldoEcd.saldoInicialCentavos, debitosCentavos: saldoEcd.debitosCentavos, creditosCentavos: saldoEcd.creditosCentavos, competencia: saldoEcd.competencia,
       total: { pis: 0, cofins: 0, total: saldoEcd.centavos, itensComValor: 1 }, totalNoPrazo: { pis: 0, cofins: 0, total: 0, itensComValor: 0 },
       observacao: 'Saldo contábil exibido uma vez; sua composição, utilização e possível coincidência com tese anterior devem ser conciliadas no DOCI.' });
     if (temPgdas && pgTotal.total > 0 && !saldoEcd) corpo.teses.push({
