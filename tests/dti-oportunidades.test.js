@@ -27,12 +27,12 @@ test('DTI conserva valor mesmo com pagamento fora do prazo e identifica situaç�
 
 test('DTI mostra somente oportunidades calculadas e integra PGDAS-D sem teses pendentes de dimensionamento', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
-  assert.match(html, /dadosCliente\(res, prev, sel, cli, opts\.pgdas/);
+  assert.match(html, /dadosCliente\(res, prev, sel, cli, pgdas/);
   assert.match(html, /PIS\/Cofins monofásicos — Simples Nacional/);
-  assert.match(html, /Total bruto dos valores calculados/);
-  assert.match(html, /var potencialTeses = res\.teses\.filter\(function \(t\) \{ return t\.aplicavel; \}\)/);
+  assert.match(html, /Total bruto calculado/);
+  assert.match(html, /res\.teses\.filter\(function \(t\) \{ return t\.aplicavel && motorFederal\(t\.id\)/);
   const cliente = html.slice(html.indexOf('function dadosCliente'), html.indexOf('function gerar('));
-  assert.match(cliente, /return x\.aplicavel;/);
+  assert.match(cliente, /return x\.aplicavel && x\.id !== 'ipiInsumos' && motorFederal\(x\.id\)/);
   assert.doesNotMatch(cliente, /!c\.possivelmentePrescrito/);
   assert.doesNotMatch(html, /res\.catalogo\.filter\(function \(c\) \{ return !c\.calculada; \}\)/);
 });

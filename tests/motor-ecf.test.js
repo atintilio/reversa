@@ -92,8 +92,8 @@ test('le o 0000 no leiaute oficial: CNPJ no campo 04 e o periodo nos campos 10 e
   assert.equal(l.cnpj, '99303403000177', 'CNPJ vem do campo 04 do 0000');
   assert.equal(l.empresa, 'Teste S.A.', 'nome vem do campo 05 do 0000');
   assert.equal(l.ano, 2025, 'ano vem do fim do periodo (campo 11 do 0000)');
-  assert.equal(l.dtIni, '20250101');
-  assert.equal(l.dtFin, '20251231');
+  assert.equal(l.dtIni, '2025-01-01');
+  assert.equal(l.dtFin, '2025-12-31');
 });
 test('le o M030 no leiaute oficial: DT_INI, DT_FIN e PER_APUR', () => {
   const l = M.lerEcf(ecf(true), 'a.txt');

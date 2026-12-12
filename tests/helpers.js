@@ -29,7 +29,14 @@ function freshRequire(modulePath) {
   return require(path.join(ROOT, modulePath));
 }
 
+const CSRF_TOKEN = 'token-csrf-de-teste';
+
 function call(handler, { method = 'GET', body, query = {}, cookie = '', headers = {}, url = '/' } = {}) {
+  // Emula o navegador, que busca o token em /api/csrf antes de enviar formulários (api/login.js exige par cookie+corpo).
+  if (method !== 'GET' && body && typeof body === 'object' && !('_csrf' in body)) {
+    body = { ...body, _csrf: CSRF_TOKEN };
+    if (!/(^|;\s*)rv_csrf=/.test(cookie)) cookie = (cookie ? cookie + '; ' : '') + 'rv_csrf=' + CSRF_TOKEN;
+  }
   return new Promise((resolve, reject) => {
     const res = {
       statusCode: 200,

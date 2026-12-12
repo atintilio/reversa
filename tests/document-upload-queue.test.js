@@ -13,6 +13,7 @@ test('comprovante sem avisos aparece na fila sem bloquear o diagnóstico', () =>
     efdValidos: () => [{}].slice(0, 0), esValidos: () => [], tecValidos: () => [], darfValidos: () => [],
     dctfValidos: () => [], pgdasValidos: () => [{}], comprovantesValidos: () => [{}],
     ehEs: () => false, ehTec: () => false, ehDarf: () => false, ehDctf: () => false, ehPgdas: () => false,
+    dctfLegadaValidos: () => [], ehDctfLegada: () => false, erroMsg: (e) => String((e && e.message) || e),
     esc: String, compFmt: String };
   vm.runInNewContext(html.slice(start, html.indexOf('  function linhaTec', start)), ctx);
   ctx.renderFila();
@@ -34,6 +35,7 @@ test('fila aguarda PDF, isola parser defeituoso e deduplica conteúdo', async ()
     lerPdfArquivo: async f => [{ nome: f.name, texto: '', pdf: true, content: f.content }],
     extrairPdf: async a => { await Promise.resolve(); if (a.pdf) a.texto = a.content; return a; },
     hashConteudo: async a => crypto.createHash('sha256').update(a.texto).digest('hex'),
+    erroMsg: (e) => String((e && e.message) || e), dctfLegadaValidos: () => [], ehDctfLegada: () => false, reprocessandoArmazenados: false,
     lerNaFila: a => { if (a.texto === 'bad') throw new Error('Arquivo truncado'); assert.ok(a.texto); a.lido = { erros: [], avisos: [] }; }
   };
   vm.createContext(ctx); vm.runInContext(source, ctx);

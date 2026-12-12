@@ -113,13 +113,27 @@ test('análises do motor: crédito fica pendente de aprovação; potencial e ris
   assert.equal(det.analyses.length, 4); assert.equal(det.cases[0].id, caseId);
 });
 
-test('revisão: só admin aprova; aprovação registra evento e muda o dashboard', async () => {
+test('revisão: só admin aprova; aprovação registra evento e muda o dashboard', async (t) => {
+  // Aprovar exige prova de depuração com o original preservado (regra documentada em diagnosticos.test.js).
+  const { mkdtemp, rm } = require('node:fs/promises');
+  const root = await mkdtemp(require('node:path').join(require('node:os').tmpdir(), 'reversa-domain-'));
+  const anterior = process.env.REVERSA_DOCUMENT_ROOT;
+  process.env.REVERSA_DOCUMENT_ROOT = root;
+  t.after(async () => {
+    if (anterior === undefined) delete process.env.REVERSA_DOCUMENT_ROOT; else process.env.REVERSA_DOCUMENT_ROOT = anterior;
+    await rm(root, { recursive: true, force: true });
+  });
+  const store = require('../lib/document-store').createStore(root);
+  const bytes = Buffer.from('EFD-Contribuicoes 2021 a 2025');
+  const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  await store.upload(orgA, taxpayerId, { name: 'EFD-Contribuicoes_2025-12.txt', size: bytes.length, offset: 0, sha256: hash, data: bytes.toString('base64') });
+  const prova = { arquivos: [hash], fundamento: 'Tema 69 — ICMS na base do PIS/COFINS', memoria: 'Valores do motor conferidos', conciliacao: 'Sem uso anterior do crédito' };
   const credito = (await sql`select id from tax_analyses where status = 'recoverable_pending_approval'`)[0].id;
   assert.equal((await v1(`analyses/${credito}/review`, { method: 'POST', cookie: analista, body: { decision: 'approve' } })).statusCode, 403);
   assert.equal((await v1(`analyses/${credito}/review`, { method: 'POST', cookie: admin, body: { decision: 'reject' } })).statusCode, 400, 'rejeição exige motivo');
   let d = J(await v1('dashboard', { cookie: admin }));
   assert.equal(d.total.pendingApproval, 5000); assert.equal(d.total.approved, 0); assert.equal(d.total.potential, 1700); assert.equal(d.total.risk, 280);
-  const r = await v1(`analyses/${credito}/review`, { method: 'POST', cookie: admin, body: { decision: 'approve', note: 'Conferido' } });
+  const r = await v1(`analyses/${credito}/review`, { method: 'POST', cookie: admin, body: { decision: 'approve', note: 'Conferido', prova } });
   assert.equal(J(r).status, 'recoverable_approved');
   d = J(await v1('dashboard', { cookie: admin }));
   assert.equal(d.total.approved, 5000); assert.equal(d.total.pendingApproval, 0);

@@ -122,9 +122,11 @@
     'M500': { COD_CRED: 1, IND_CRED_ORI: 2, VL_CRED: 7, VL_CRED_DISP: 11, IND_DESC_CRED: 12, VL_CRED_DESC: 13, SLD_CRED: 14 },
     // ---- Bloco A: notas fiscais de serviços (NFS-e) — VL_ISS para o Tema 118.
     'A010': { CNPJ: 1 },
-    'A100': { IND_OPER: 1, COD_PART: 2, COD_SIT: 3, NUM_DOC: 4, DT_DOC: 6, VL_DOC: 8,
-              VL_ISS: 13, VL_PIS: 14, VL_COFINS: 15, CST_PIS: 16, VL_BC_PIS: 17, ALIQ_PIS: 18,
-              CST_COFINS: 20, VL_BC_COFINS: 21, ALIQ_COFINS: 22 },
+    // Leiaute oficial do A100 (NFS-e): 2 IND_OPER | 3 IND_EMIT | 4 COD_PART | 5 COD_SIT | 8 NUM_DOC | 10 DT_DOC |
+    // 12 VL_DOC | 15 VL_BC_PIS | 16 VL_PIS | 17 VL_BC_COFINS | 18 VL_COFINS | 19 VL_PIS_RET | 20 VL_COFINS_RET | 21 VL_ISS.
+    // O A100 oficial não tem CST nem alíquota (ficam no A170). Índice 0-based, com REG no índice 0.
+    'A100': { IND_OPER: 1, COD_PART: 3, COD_SIT: 4, NUM_DOC: 7, DT_DOC: 9, VL_DOC: 11,
+              VL_BC_PIS: 14, VL_PIS: 15, VL_BC_COFINS: 16, VL_COFINS: 17, VL_ISS: 20 },
     // ---- Bloco F e apuração M (Guia Prático da EFD-Contribuições; REG = índice 0). Ver nota de fontes abaixo.
     'F010': { CNPJ: 1 },
     'F100': { IND_OPER: 1, COD_PART: 2, COD_ITEM: 3, DT_OPER: 4, VL_OPER: 5, CST_PIS: 6, VL_BC_PIS: 7, ALIQ_PIS: 8, VL_PIS: 9,
@@ -1413,11 +1415,10 @@
       // tema118 — exclusão do ISS da base do PIS/COFINS (Bloco A, registros A100)
       (l.a100 || []).forEach(function (a) {
         if (!a.vlIss) return;
-        var exP = 0, exC = 0;
-        if (CST_TRIBUTADOS[a.cstPis] && a.aliqPis > 0 && a.bcPis > 0)
-          exP = Math.round(Math.min(a.vlIss, a.bcPis) * a.aliqPis / 100);
-        if (CST_TRIBUTADOS[a.cstCofins] && a.aliqCofins > 0 && a.bcCofins > 0)
-          exC = Math.round(Math.min(a.vlIss, a.bcCofins) * a.aliqCofins / 100);
+        // O A100 oficial (NFS-e) não traz CST nem alíquota: traz VL_BC_PIS/VL_PIS e VL_BC_COFINS/VL_COFINS.
+        // A parcela do ISS na base é proporcional: valor do tributo x ISS / base. Sem base, não calcula.
+        var exP = a.bcPis > 0 && a.vlPis > 0 ? Math.round(a.vlPis * Math.min(a.vlIss, a.bcPis) / a.bcPis) : 0;
+        var exC = a.bcCofins > 0 && a.vlCofins > 0 ? Math.round(a.vlCofins * Math.min(a.vlIss, a.bcCofins) / a.bcCofins) : 0;
         if (exP || exC)
           lancar('tema118', l, comp, prescrito,
             { numDoc: a.numDoc, data: a.data, vlIss: a.vlIss, bcPis: a.bcPis,
