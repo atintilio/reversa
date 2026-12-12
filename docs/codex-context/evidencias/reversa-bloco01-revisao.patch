@@ -1,0 +1,381 @@
+--- a/clientes.html
++++ b/clientes.html
+@@ -49,7 +49,7 @@
+ </main>
+ 
+ <main id="v-pasta" hidden>
+-  <a class="voltar" href="/clientes.html">← Todos os clientes</a>
++  <a class="voltar" id="p-voltar" href="/clientes.html">← Todos os clientes</a>
+   <div class="cab">
+     <div><h1 id="p-nome"></h1><p class="sub" id="p-sub"></p></div>
+     <div class="acoes"><a class="btn" id="p-pdf" href="#" download>Exportar relatório do CRM</a><a class="btn sec" id="p-crm" href="/crm.html">Abrir no CRM</a><a class="btn" id="p-novo-dti" href="/">Gerar novo DTI</a><button class="sec" id="p-editar" type="button" data-write hidden>Editar dados</button></div>
+@@ -94,7 +94,7 @@
+     <h2 id="dlg-t">Nova empresa</h2>
+     <label>Razão social<input id="c-nome" required maxlength="240"></label>
+     <label>CNPJ<input id="c-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></label>
+-    <label>Regime<select id="c-regime"><option value="">—</option><option>Lucro Real</option><option>Lucro Presumido</option><option>Ente público (RGPS)</option></select></label>
++    <label>Regime<select id="c-regime"><option value="">—</option><option>Simples Nacional</option><option>Lucro Real</option><option>Lucro Presumido</option><option>Ente público (RGPS)</option></select></label>
+     <label id="c-grupo-l" hidden>Grupo econômico: órgãos e entidades (uma por linha: nome; CNPJ opcional)<textarea id="c-grupo" rows="5" maxlength="4000" placeholder="Fundo Municipal de Saúde; 00.000.000/0001-00&#10;Câmara Municipal"></textarea></label>
+     <div class="acoes" style="justify-content:flex-end"><button type="button" class="sec" id="c-cancel">Cancelar</button><button type="submit">Salvar</button></div>
+   </form>
+@@ -218,6 +218,8 @@
+   }
+   function renderPasta(j) {
+     pasta = j; var t = j.taxpayer, caso = j.cases[0];
++    var origem = new URLSearchParams(location.search).get('origem');
++    if (origem === 'simples') { var back = new URLSearchParams(location.search); var f = back.get('f') || 'all'; $('p-voltar').href = '/simples.html?f=' + encodeURIComponent(f) + '&q=' + encodeURIComponent(back.get('q') || ''); $('p-voltar').textContent = '← Central do Simples'; }
+     $('p-crm').href = '/crm.html?id=' + t.id;
+     $('p-novo-dti').href = '/?cliente=' + encodeURIComponent(t.id) + '&reprocessar=1';
+     $('p-pdf').href = '/api/v1/crm/clients/' + t.id + '/report';
+@@ -391,7 +393,7 @@
+   function abrir(t) {
+     $('dlg-t').textContent = t ? 'Editar dados da empresa' : 'Nova empresa';
+     $('c-nome').value = t ? t.legalName : ''; $('c-cnpj').value = t ? RV.cnpj(t.cnpj) : ''; $('c-cnpj').disabled = !!t;
+-    $('c-regime').value = t && t.taxRegime ? (/Ente/i.test(t.taxRegime) ? 'Ente público (RGPS)' : /Real/.test(t.taxRegime) ? 'Lucro Real' : /Presumido/.test(t.taxRegime) ? 'Lucro Presumido' : '') : '';
++    $('c-regime').value = t && t.taxRegime ? (/Simples/i.test(t.taxRegime) ? 'Simples Nacional' : /Ente/i.test(t.taxRegime) ? 'Ente público (RGPS)' : /Real/.test(t.taxRegime) ? 'Lucro Real' : /Presumido/.test(t.taxRegime) ? 'Lucro Presumido' : '') : '';
+     $('c-grupo').value = t && t.grupo ? (t.grupo.membros || []).map(function (m) { return m.nome + (m.cnpj ? '; ' + RV.cnpj(m.cnpj) : ''); }).join('\n') : '';
+     mostrarGrupo();
+     $('dlg').showModal(); $('c-nome').focus();
+--- /dev/null
++++ b/coleta/worker.js
+@@ -0,0 +1,31 @@
++'use strict';
++// Executor de leitura, deliberadamente sem adaptador governamental padrão.
++// A conexão de controle deve ser fornecida pelo processo autorizado, separada do banco principal.
++async function runOnce({sql, adapters, now = () => new Date()}) {
++  if (!sql || !adapters) throw new Error('CONFIGURACAO_COLETA_AUSENTE');
++  const rows = await sql`select t.id, t.tipo, t.autorizacao_id, a.servicos, a.validade_ate, o.documento
++    from tarefas_coleta t join autorizacoes a on a.id=t.autorizacao_id join outorgantes o on o.id=a.outorgante_id
++    where t.estado='pendente' and a.status='ativa' and a.validade_ate >= (now() at time zone 'America/Sao_Paulo')::date
++    and not exists (select 1 from tarefas_coleta x where x.autorizacao_id=a.id and x.estado='em_execucao')
++    order by t.criada_em limit 1`;
++  const task = rows[0]; if (!task) return {status:'idle'};
++  const adapter = Object.hasOwn(adapters, task.tipo) ? adapters[task.tipo] : null;
++  // Serviços devem estar explicitamente mapeados, nunca inferidos por similaridade textual.
++  if (!adapter || typeof adapter.read !== 'function' || typeof adapter.service !== 'string' || !Array.isArray(task.servicos) || !task.servicos.includes(adapter.service)) return {status:'blocked', reason:'SERVICO_NAO_HOMOLOGADO_OU_NAO_AUTORIZADO'};
++  let claimed;
++  try { claimed = await sql`update tarefas_coleta t set estado='em_execucao', tentativas=tentativas+1,iniciada_em=now()
++    where t.id=${task.id} and t.estado='pendente' and exists(select 1 from autorizacoes a where a.id=t.autorizacao_id and a.status='ativa' and a.validade_ate >= (now() at time zone 'America/Sao_Paulo')::date and a.servicos ? ${adapter.service}) returning t.id`; }
++  catch(e){if(e.code==='23505')return {status:'busy'};throw e;}
++  if(!claimed.length)return {status:'busy'};
++  let status='falhou', reason='FALHA_COLETA', count=0;
++  try {
++    // O adaptador deve revalidar a procuração na fonte imediatamente antes da leitura.
++    if(typeof adapter.verify !== 'function' || await adapter.verify(task)!==true){status='aguardando_humano';reason='AUTORIZACAO_NAO_VERIFICADA';}
++    else {const result=await adapter.read(task); if(!result || !Number.isSafeInteger(result.storedCount)||result.storedCount<0)throw new Error('INVALID_RESULT');count=result.storedCount;status='concluida';reason=null;}
++  } catch(e){if(e && ['2FA','CAPTCHA'].includes(e.code)){status='aguardando_humano';reason=e.code;}}
++  const summary=JSON.stringify({storedCount:count});
++  await sql`update tarefas_coleta set estado=${status},motivo_pausa=${reason},resultado_resumo=${summary}::jsonb,finalizada_em=${now().toISOString()} where id=${task.id} and estado='em_execucao'`;
++  await sql`insert into auditoria (ator,acao,autorizacao_id,tarefa_id,detalhe) values ('worker',${status},${task.autorizacao_id},${task.id},${summary}::jsonb)`;
++  return {status,storedCount:count};
++}
++module.exports={runOnce};
+--- a/dashboard.html
++++ b/dashboard.html
+@@ -15,6 +15,10 @@
+   details { margin-top: 14px; font-size: 14px; }
+   summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+   .carimbo { font-size: 13px; color: var(--muted); }
++  .rv-acessos {display:flex;gap:16px;flex-wrap:wrap;align-items:center}
++  .rv-central {display:flex;align-items:center;justify-content:space-between;gap:18px;flex:1 1 300px;border:1px solid var(--teal);padding:14px;border-radius:8px;text-decoration:none;color:var(--fg)}
++  .rv-central small {display:block;color:var(--muted);font-weight:400}
++  .rv-central:hover {background:var(--soft)}
+ </style>
+ </head>
+ <body class="rv">
+@@ -31,6 +35,10 @@
+     <div class="kpi destaque"><div class="r">Créditos identificados</div><div class="v">…</div></div>
+   </div>
+ 
++  <section class="card rv-acessos" aria-label="Acessos operacionais">
++    <a class="rv-central" href="/simples.html"><span><strong>Central do Simples Nacional</strong><small>Carteira, documentos e diagnósticos</small></span><span aria-hidden="true">→</span></a>
++    <a href="/clientes.html">Carteira de clientes →</a><a href="/crm.html">CRM →</a><a href="/" >Novo diagnóstico →</a>
++  </section>
+   <div class="dois">
+     <section class="card" aria-labelledby="t-tese">
+       <h2 id="t-tese">Créditos por tese</h2>
+--- a/doci-governanca.js
++++ b/doci-governanca.js
+@@ -29,7 +29,7 @@
+   lacunasMensais(efd, (d) => d.meta && d.meta.competencia, (d) => d.meta && d.meta.cnpj, 'EFD-Contribuições', 'Não localizado no conjunto processado; verificar a entrega no e-CAC');
+   lacunasMensais(pgdas, (d) => d.competencia, (d) => d.cnpj, 'PGDAS-D e recibo', 'Não localizado no conjunto processado; verificar se houve declaração no período');
+   pgdas.forEach((p) => {
+-    const c = confronto.find((x) => x.competencia === p.competencia && (!p.cnpj || !x.cnpj || String(x.cnpj).replace(/\D/g, '').slice(0, 8) === String(p.cnpj).replace(/\D/g, '').slice(0, 8)));
++    const c = confronto.find((x) => x.competencia === p.competencia && (p.cnpj && x.cnpj && String(x.cnpj).replace(/\D/g, '') === String(p.cnpj).replace(/\D/g, '')));
+     if (!c || !c.dasPago) add(p.competencia, 'Comprovante de pagamento do DAS', 'Não localizado no conjunto analisado', p.cnpj);
+   });
+   const prev = new Map();
+--- /dev/null
++++ b/docs/BLOCO-01-ENTREGA-INCREMENTAL.md
+@@ -0,0 +1,16 @@
++# Reversa — Bloco 01 / entrega incremental para revisão
++Base: ZIP main, 4ffb8fe81f3261e854e5c832f91ec336d1778e3b. Não aplicar diretamente em produção.
++
++## Entregue nesta revisão
++- Login e convite: frase institucional, sem alteração de fontes, CSS ou logotipos do login.
++- Dashboard: acesso acionável ao Simples, CRM, clientes e diagnóstico; menu compartilhado com Central. A Central usa as APIs autenticadas existentes, filtra regime cadastrado e exibe detalhes e contagem de documentos/diagnósticos. Não é prova de regime histórico ou de procuração. Pesquisa e filtro preservados na URL; retorno à Central pela pasta do cliente. Layout adaptável via CSS, sem alteração da classificação das oportunidades.
++- Coleta: núcleo runOnce com dependências injetadas, consulta/claim da fila de controle, validação de escopo/validade local e exigência de revalidação externa antes da leitura. Sem adaptador oficial, retorna bloqueio; sem integração de armazenamento comprovada. Não executar em produção. Necessários recuperação de leases, auditoria transacional, proteção de credenciais, isolamento multiempresa, monitoramento, adaptador de armazenamento, homologação SQL e serviço oficial.
++- Cálculo: prioridade cronológica das retificadoras PGDAS; DARF não prova utilização de crédito; líquido recuperável permanece indeterminado; cruzamento de pagamento pelo CNPJ completo; data de referência controlada. Não altera valores históricos salvos. Reavaliar casos existentes afetados antes de execução. Cobertura serviços/indústria, conciliação oficial e revisão normativa continuam pendentes.
++- Retificação: validação explícita de erros na entrada de novos artefatos; testes dos retificadores existentes. Ainda falta editor em massa, validação oficial e análise de arquivos reais autorizados.
++- Transmissão: função isolada para hash do manifesto de artefatos e bloqueio explícito de adaptador não homologado. Não conectada ao fluxo de aprovação existente; não comprova autorização jurídica nem assinatura digital. O registro manual de recibos existente permanece intacto. Próxima etapa: persistência de autorização externa verificada, validade, escopo, hash, revogação e autorização atômica antes de qualquer transmissão.
++
++## Homologação obrigatória
++Executar npm ci e npm test em ambiente isolado com banco de testes e sem credenciais produtivas. Comparar baseline e diferenças, corrigir falhas; executar e2e desktop/mobile, modo claro/escuro, isolamento por organização e demo. O navegador deste ambiente bloqueou a navegação (ERR_BLOCKED_BY_ADMINISTRATOR). A suíte completa local contém falhas preexistentes e dependências ausentes; não liberar deploy. Não foram executadas migrações, transmissões, chamadas oficiais, nem acesso à VPS/Neon. Revisão por segunda IA independente e aprovação humana ainda pendentes.
++
++## UX restante
++A pesquisa global existente já possui Ctrl/Cmd+K; não duplicar. Falta concluir contexto persistente transversal, central de notificações, tabelas configuráveis, monitor de coleta real, ações financeiras, histórico transversal, e revisão visual de todas as páginas. Manter módulos 6–10 congelados; não confundir protótipo com funcionalidade homologada.
+--- a/dti-oportunidades.js
++++ b/dti-oportunidades.js
+@@ -6,7 +6,7 @@
+       return true;
+     }).map(function (p) {
+       var c = (confronto || []).find(function (x) {
+-        return x.competencia === p.competencia && (!x.cnpj || String(x.cnpj).replace(/\D/g, '').slice(0, 8) === String(p.cnpj).replace(/\D/g, '').slice(0, 8));
++        return x.competencia === p.competencia && (x.cnpj && String(x.cnpj).replace(/\D/g, '') === String(p.cnpj).replace(/\D/g, ''));
+       });
+       return { competencia: p.competencia, arquivo: p.arquivo || '', cnpj: p.cnpj, retificadora: !!p.retificadora,
+         pis: Math.round(Number(p.pisMono || 0) * 100), cofins: Math.round(Number(p.cofinsMono || 0) * 100),
+--- a/index.html
++++ b/index.html
+@@ -1497,7 +1497,7 @@
+       titulo(++sec, 'PGDAS-D · PIS/Cofins sobre receitas monofásicas');
+       paragrafo('A origem é a declaração da competência. O valor é a soma do PIS e da Cofins declarados sobre as receitas identificadas pelo leitor. Trata-se de potencial documental, ainda sujeito à conferência da segregação, do DAS efetivamente pago e da via própria do Simples Nacional.');
+       tabela({ head: [['Competência', 'Declaração de origem', 'PIS', 'Cofins', 'Total declarado', 'Pagamento DAS']], body: pgdas.map(function (p) {
+-        var cf = (opts.confronto || []).find(function (c) { return c.competencia === p.competencia; });
++        var cf = (opts.confronto || []).find(function (c) { return c.competencia === p.competencia && c.cnpj === p.cnpj; });
+         return [compFmt(p.competencia), t(p.arquivo), RP(p.pisMono), RP(p.cofinsMono), RP(p.pisCofinsMono), cf && cf.dataPagamento ? dataIso(cf.dataPagamento) + (cf.pagamentoNoPrazo ? ' · dentro do prazo' : ' · fora do prazo') : 'Falta documentação de comprovação'];
+       }) });
+     }
+@@ -2167,7 +2167,7 @@
+     (estado.pgdas || []).forEach(function (p) {
+       if (!p || !p.cnpj || !p.competencia || Number(p.pisCofinsMono || 0) <= 0) return;
+       var k = p.cnpj + '|' + p.competencia;
+-      if (!por[k] || p.retificadora) por[k] = p;
++      if (!por[k]) por[k] = p; else por[k] = window.MotorPgdas.consolidar([por[k], p])[0];
+     });
+     var meses = Object.keys(por).map(function (k) { return por[k]; });
+     var total = meses.reduce(function (s, p) { return s + Number(p.pisCofinsMono || 0); }, 0);
+@@ -2197,7 +2197,7 @@
+       '</tr></thead><tbody>' + rows + '</tbody>' +
+       '<tfoot><tr><td colspan="5"><strong>Potencial de oportunidade</strong></td><td class="num"><strong>' + RP(totalRec) + '</strong></td></tr></tfoot>' +
+       '</table>' +
+-      '<p class="aviso-warn">Total considera as declarações PGDAS-D carregadas. Competências sem documento ficam como lacuna; este quadro não projeta valores ausentes.</p>' +
++      '<p class="aviso-warn">Total considera as declarações PGDAS-D carregadas. Competências sem documento ficam como lacuna; este quadro não projeta valores ausentes. DARF não comprova compensação anterior. O valor líquido recuperável depende da conciliação oficial de utilizações anteriores.</p>' +
+       '<div class="card-info" style="margin-top:1rem">' +
+         '<h3>Recomendações legais</h3>' +
+         '<ul>' +
+@@ -2901,7 +2901,7 @@
+     var saldoEcd = saldoSimplesEcd(), motoresNetos = saldoEcd ? motoresAtualizadosSemDuplicidade(res) : null;
+     var emCentavos = function (v) { return Math.round((Number(v) || 0) * 100); };
+     var pgItens = pg.filter(function (p) { return Number(p.pisCofinsMono || 0) > 0; }).map(function (p) {
+-      var cf = (estado.confronto || []).find(function (c) { return c.competencia === p.competencia; });
++      var cf = (estado.confronto || []).find(function (c) { return c.competencia === p.competencia && c.cnpj === p.cnpj; });
+       return { competencia: p.competencia, origem: p.arquivo, pis: emCentavos(p.pisMono), cofins: emCentavos(p.cofinsMono), total: emCentavos(p.pisCofinsMono), dataPagamento: cf && cf.dataPagamento || null, pagamentoNoPrazo: !!(cf && cf.pagamentoNoPrazo), statusPagamento: cf && cf.status || 'nao_pago' };
+     });
+     var pgTotal = pgItens.reduce(function (s, p) { return { pis: s.pis + p.pis, cofins: s.cofins + p.cofins, total: s.total + p.total }; }, { pis: 0, cofins: 0, total: 0 });
+--- a/lib/domain/execucao.js
++++ b/lib/domain/execucao.js
+@@ -202,7 +202,8 @@
+   // represent an effective change (a retification with no changed item, or identical to the original, is not one).
+   return a && typeof a === 'object' && a.comprovado === true && /^\d{4}-(0[1-9]|1[0-2])$/.test(String(a.competencia || ''))
+     && /^[0-9a-f]{64}$/.test(String(a.shaOriginal || '')) && /^[0-9a-f]{64}$/.test(String(a.shaRetificada || ''))
+-    && String(a.shaOriginal) !== String(a.shaRetificada) && num(a.itensAlterados) > 0;
++    && String(a.shaOriginal) !== String(a.shaRetificada) && num(a.itensAlterados) > 0
++    && a.validacao && Number.isInteger(a.validacao.erros) && a.validacao.erros >= 0;
+ }
+ function apur(x) {
+   x = x || {};
+--- /dev/null
++++ b/lib/domain/transmission-evidence.js
+@@ -0,0 +1,14 @@
++'use strict';
++const crypto=require('node:crypto');
++// Preparação para futura integração; NÃO valida assinatura digital ou procuração na fonte.
++function manifestHash(artifacts){
++ if(!Array.isArray(artifacts)||!artifacts.length)throw new Error('SEM_ARTEFATOS');
++ const rows=artifacts.map(a=>{
++  if(!a||!/^\d{14}$/.test(a.cnpj)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(a.competencia)||!(/^[a-f0-9]{64}$/).test(a.shaRetificada)||!a.tipo)throw new Error('ARTEFATO_INVALIDO');
++  return JSON.stringify([a.cnpj,a.competencia,a.tipo,a.shaRetificada]);
++ }).sort();
++ if(new Set(rows).size!==rows.length)throw new Error('ARTEFATO_DUPLICADO');
++ return crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex');
++}
++function requireOfficialAdapter(){throw new Error('TRANSMISSAO_AUTOMATICA_NAO_HOMOLOGADA');}
++module.exports={manifestHash,requireOfficialAdapter};
+--- a/lib/mailer.js
++++ b/lib/mailer.js
+@@ -75,7 +75,7 @@
+ async function sendInvite({ to, token, name, inviterName, organizationName }) {
+   const baseUrl = (process.env.APP_BASE_URL || 'https://reversa.argusprime.com.br').replace(/\/$/, '');
+   const link = `${baseUrl}/reset-password.html?convite=1&token=${encodeURIComponent(token)}`;
+-  const html = `<p>Olá${name ? `, ${escapeHtml(name)}` : ''}.</p><p>${escapeHtml(inviterName || 'A Argus Prime')} convidou você para acessar a Reversa Tax${organizationName ? ` (${escapeHtml(organizationName)})` : ''}.</p><p><a href="${escapeHtml(link)}">Criar minha senha</a></p><p>O link expira em 48 horas e pode ser usado uma única vez. A senha deve ter pelo menos 12 caracteres.</p><p>Se você não esperava este convite, ignore esta mensagem.</p><p>Reversa Tax — Diagnóstico preciso. Recuperação inteligente.</p>`;
++  const html = `<p>Olá${name ? `, ${escapeHtml(name)}` : ''}.</p><p>${escapeHtml(inviterName || 'A Argus Prime')} convidou você para acessar a Reversa Tax${organizationName ? ` (${escapeHtml(organizationName)})` : ''}.</p><p><a href="${escapeHtml(link)}">Criar minha senha</a></p><p>O link expira em 48 horas e pode ser usado uma única vez. A senha deve ter pelo menos 12 caracteres.</p><p>Se você não esperava este convite, ignore esta mensagem.</p><p>Reversa Tax — Governar o processo e sustentar o resultado.</p>`;
+   return sendGraphMail({ to, subject: 'Convite de acesso — Reversa Tax', html });
+ }
+ 
+--- a/login.html
++++ b/login.html
+@@ -100,7 +100,7 @@
+   <canvas id="fundo" aria-hidden="true"></canvas>
+   <img class="logo-canto" src="/assets/logo-wordmark.png" alt="Reversa Tax">
+   <div>
+-    <h2>Diagnóstico preciso.<br><span>Recuperação inteligente.</span></h2>
++    <h2>Governar o processo<br><span>e sustentar o resultado.</span></h2>
+   </div>
+   <small><img src="/assets/argus-prime-monograma.png" alt="Argus Prime" style="height:18px;width:auto;vertical-align:-4px;margin-right:6px">Reversa é uma solução <b>Argus Prime</b> · Engenharia Financeira e Tributária</small>
+ </aside>
+--- a/motor-comprovantes.js
++++ b/motor-comprovantes.js
+@@ -222,7 +222,7 @@
+   // comprovantes: saída de consolidar()
+   // Retorna: [{competencia, pisMono, cofinsMono, pisCofinsMono, status, dasPago, compensado, valorCompensado, recuperavel}]
+   // status: 'pago' | 'nao_pago' | 'compensado' | 'parcialmente_compensado'
+-  function confrontar(pgdasDados, comprovantes) {
++  function confrontar(pgdasDados, comprovantes, dataReferencia) {
+     var comps = comprovantes || [];
+     return (pgdasDados || []).map(function(pg) {
+       var cnpj = pg.cnpj || '';
+@@ -230,7 +230,7 @@
+       var pcc  = Number(pg.pisCofinsMono) || 0;
+       var pi   = Number(pg.pisMono)  || 0;
+       var co   = Number(pg.cofinsMono) || 0;
+-      function matchCnpj(c) { return !cnpj || c.cnpj === cnpj; }
++      function matchCnpj(c) { return /^\d{14}$/.test(cnpj) && c.cnpj === cnpj; }
+ 
+       // DAS pago para esta competência
+       var das = comps.find(function(c) {
+@@ -239,31 +239,23 @@
+       });
+       var dasPago = !!das;
+ 
+-      // DARF 8109 (PIS mono) ou 2172 (COFINS mono) → indício de compensação anterior via PERDCOMP
++      // DARF não é prova de utilização de crédito. Não inferir compensação.
+       var darfsMono = comps.filter(function(c) {
+-        return c.tipo === 'DARF' &&
+-               (c.codigoReceita === '8109' || c.codigoReceita === '2172') &&
+-               c.competencia === comp && matchCnpj(c);
++        return c.tipo === 'DARF' && (c.codigoReceita === '8109' || c.codigoReceita === '2172') && c.competencia === comp && matchCnpj(c);
+       });
+-      var valorCompensado = r2(darfsMono.reduce(function(s, c) { return s + (c.valorTotal || 0); }, 0));
+-      var compensado = valorCompensado > 0;
+-
+-      // Recuperável = monofásico declarado − já compensado; requer DAS pago
+-      var recuperavel = 0;
+-      if (dasPago) recuperavel = r2(Math.max(0, pcc - valorCompensado));
+-
+-      var status = !dasPago ? 'nao_pago'
+-                 : compensado && valorCompensado >= pcc ? 'compensado'
+-                 : compensado ? 'parcialmente_compensado'
+-                 : 'pago';
++      var valorCompensado = null, compensado = null;
++      // Sem conciliação oficial de utilização anterior, não liberar valor líquido.
++      var recuperavel = null;
++      var status = dasPago ? 'pago' : 'nao_pago';
+ 
+       return {
+-        competencia: comp,
++        cnpj: cnpj, competencia: comp,
++        revisaoUtilizacaoAnterior: true, darfsParaConferencia: darfsMono.length,
+         pisMono: pi, cofinsMono: co, pisCofinsMono: pcc,
+         status: status,
+         dasPago: dasPago,
+         dataPagamento: das ? das.dataPagamento : null,
+-        pagamentoNoPrazo: !!(das && noPrazo(das.dataPagamento)),
++        pagamentoNoPrazo: !!(das && noPrazo(das.dataPagamento, dataReferencia)),
+         compensado: compensado,
+         valorCompensado: valorCompensado,
+         recuperavel: recuperavel
+--- a/motor-pgdas.js
++++ b/motor-pgdas.js
+@@ -127,10 +127,11 @@
+       if (!l || l.erros.length) return;
+       var k = (l.cnpj||'') + '|' + (l.competencia||'');
+       var prev = por[k];
+-      if (!prev || l.retificadora) por[k] = l;
+-      else if (!l.retificadora && !prev.retificadora) {
+-        // dois originais? fica com o maior número de declaração
+-        if ((l.numero||'') > (prev.numero||'')) por[k] = l;
++      if (!prev || (l.retificadora && !prev.retificadora)) por[k] = l;
++      else if (!!l.retificadora === !!prev.retificadora) {
++        // Compare a transmissão quando disponível em ambas; número só desempata.
++        var a = l.transmissao || '', b = prev.transmissao || '';
++        if ((a && b && a > b) || ((!a || !b || a === b) && (l.numero || '') > (prev.numero || ''))) por[k] = l;
+       }
+     });
+     return Object.keys(por).sort().map(function(k){ return por[k]; });
+--- a/shell.js
++++ b/shell.js
+@@ -122,7 +122,7 @@
+     var pag = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+     var comExemplo = { '/': 1, '/lei-do-bem': 1, '/teses': 1 };
+     if (comExemplo[pag] && !/(^|[?&])demo=1(&|$)/.test(location.search.slice(1))) { RV.eu = new Promise(function () {}); location.replace(pag + (pag === '/' ? '' : '.html') + '?demo=1'); return; }
+-    if ({ '/crm': 1, '/clientes': 1, '/dashboard': 1 }[pag]) { RV.eu = new Promise(function () {}); location.replace('/demonstracao.html'); return; }
++    if ({ '/crm': 1, '/clientes': 1, '/dashboard': 1, '/simples': 1 }[pag]) { RV.eu = new Promise(function () {}); location.replace('/demonstracao.html'); return; }
+   }
+   // menu lateral (ícones no estilo Lucide, MIT)
+   var ICO = {
+@@ -171,7 +171,7 @@
+     ? GOV_MENU
+     : DEMO_AMB
+     ? [['/demonstracao', 'Início', 'inicio'], ['/', 'Diagnosticar', 'diag', '/?demo=1'], ['/lei-do-bem', 'Lei do Bem', 'lei', '/lei-do-bem.html?demo=1'], ['/teses', 'Teses', 'teses', '/teses.html?demo=1'], ['/metodologia', 'Metodologia', 'met'], ['/execucao', 'Retificação', 'exe'], ['/pgfn', 'Transação PGFN', 'pgfn']]
+-    : [['/dashboard', 'Dashboard', 'dash'], ['/', 'Diagnosticar', 'diag'], ['/crm', 'CRM', 'crm'], ['/clientes', 'Clientes', 'cli'], ['/metodologia', 'Metodologia', 'met']];
++    : [['/dashboard', 'Dashboard', 'dash'], ['/', 'Diagnosticar', 'diag'], ['/crm', 'CRM', 'crm'], ['/clientes', 'Clientes', 'cli'], ['/simples', 'Central do Simples', 'doc'], ['/metodologia', 'Metodologia', 'met']];
+   var plataforma = (DEMO_AMB || NO_GOV) ? [] : [['/lei-do-bem', 'Lei do Bem', 'lei', null, 'data-plat'], ['/teses', 'Teses', 'teses', null, 'data-plat'], ['/execucao', 'Execução', 'exe', null, 'data-plat'], ['/pgfn', 'Transação PGFN', 'pgfn', null, 'data-plat'], ['/usuarios', 'Usuários', 'users', null, 'data-admin'], ['/master', 'Master', 'master', null, 'data-master']];
+   var href = function (p) { return p === '/' ? '/' : p + '.html'; };
+   var item = function (l) {
+--- /dev/null
++++ b/simples.html
+@@ -0,0 +1,9 @@
++<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Central do Simples · Reversa Tax</title><link rel="stylesheet" href="/shell.css"><style>
++.sn-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:20px;align-items:start}.sn-actions{display:flex;gap:12px;flex-wrap:wrap}.sn-layout aside{position:sticky;top:76px}.sn-list button{font:inherit;color:var(--teal-ink);background:none;border:0;text-align:left;padding:0;cursor:pointer;text-decoration:underline}.sn-layout .card{min-width:0}.sn-kpi{cursor:pointer;color:inherit;text-align:left;font:inherit}.sn-kpi:focus-visible,.sn-list button:focus-visible{outline:2px solid var(--teal);outline-offset:4px}@media(max-width:960px){.sn-layout{grid-template-columns:1fr}.sn-layout aside{position:static}}
++</style></head><body class="rv"><main>
++<div class="cab"><div><a href="/dashboard.html">← Dashboard</a><h1>Central do <em>Simples Nacional</em></h1><p class="sub">Carteira operacional · Governar o processo e sustentar o resultado.</p></div><button id="refresh" type="button">Atualizar</button></div>
++<div class="grid-kpi" id="sn-kpis" aria-live="polite"></div>
++<div class="sn-layout"><section class="card"><h2>Carteira</h2><div class="sn-actions"><label>Empresa ou CNPJ <input type="search" id="sn-q"></label><label>Filtro <select id="sn-filter"><option value="all">Todas do Simples</option><option value="case">Com caso cadastrado</option><option value="missing">Sem caso</option><option value="unknown">Regime não informado</option></select></label></div><p class="muted" id="sn-status" role="status">Carregando…</p><div class="tabela"><table class="sn-list"><thead><tr><th>Empresa</th><th>Fase comercial</th><th>Casos</th></tr></thead><tbody id="sn-rows"></tbody></table></div></section>
++<aside class="card" aria-live="polite"><h2>Detalhes do contribuinte</h2><div id="sn-detail">Selecione uma empresa.</div></aside></div>
++<section class="card"><h2>Coleta e execução</h2><p class="muted">A carteira utiliza registros reais da organização. Procuração fiscal, disponibilidade dos serviços e recuperação efetiva não são inferidas a partir do cadastro. A integração oficial de coleta ainda depende de homologação.</p></section>
++</main><script src="/shell.js"></script><script src="/simples.js"></script></body></html>
+--- /dev/null
++++ b/simples.js
+@@ -0,0 +1,13 @@
++(function(){'use strict';
++var $=function(id){return document.getElementById(id);}, all=[], seq=0, loadSeq=0;
++function simples(t){return /^(simples(?: nacional)?)$/i.test(String(t.taxRegime||'').trim());}
++function fmt(t){return RV.esc(t.legalName||'—');}
++function render(){var sn=all.filter(simples), mode=$('sn-filter').value, q=$('sn-q').value.trim().toLowerCase(), digits=q.replace(/\D/g,'');
++var subset=all.filter(function(t){return mode==='unknown'?!String(t.taxRegime||'').trim():simples(t)&&(mode==='all'||(mode==='case'?!!t.currentCase:!t.currentCase));}).filter(function(t){return !q||String(t.legalName||'').toLowerCase().includes(q)||(digits&&String(t.cnpj||'').includes(digits));});
++$('sn-kpis').innerHTML=[['all','Empresas do Simples',sn.length],['case','Com caso',sn.filter(function(t){return t.currentCase;}).length],['missing','Sem caso',sn.filter(function(t){return !t.currentCase;}).length],['unknown','Regime não informado',all.filter(function(t){return !String(t.taxRegime||'').trim();}).length]].map(function(k){return '<button type="button" class="kpi sn-kpi" data-filter="'+k[0]+'"><div class="r">'+k[1]+'</div><div class="v">'+k[2]+'</div></button>';}).join('');
++$('sn-rows').innerHTML=subset.map(function(t){return '<tr><td><button type="button" data-id="'+RV.esc(t.id)+'">'+fmt(t)+'</button><br><small>'+RV.esc(RV.cnpj(t.cnpj))+'</small></td><td>'+RV.esc(t.currentCase?RV.nomeFase(t.currentCase.stage):'—')+'</td><td>'+RV.esc(t.cases)+'</td></tr>';}).join('');$('sn-status').textContent=subset.length+' empresa(s)';}
++function load(){var n=++loadSeq;$('sn-status').textContent='Carregando…';return RV.api('GET','/api/v1/taxpayers').then(function(r){if(n!==loadSeq)return;all=r.taxpayers||[];render();}).catch(function(e){if(n===loadSeq)$('sn-status').textContent=e.message;});}
++function detail(id){var n=++seq, target=$('sn-detail');target.textContent='Consultando…';var base='/api/v1/taxpayers/'+encodeURIComponent(id);
++Promise.allSettled([RV.api('GET',base),RV.api('GET',base+'/documents'),RV.api('GET',base+'/diagnostics')]).then(function(r){if(n!==seq)return;if(r[0].status!=='fulfilled'){target.textContent='Não foi possível consultar a empresa.';return;}var t=r[0].value.taxpayer, cases=r[0].value.cases||[], docs=r[1].status==='fulfilled'?(r[1].value.documents||[]).length:'Indisponível', ds=r[2].status==='fulfilled'?(r[2].value.diagnostics||[]).length:'Indisponível';target.innerHTML='<h3>'+fmt(t)+'</h3><p>'+RV.esc(RV.cnpj(t.cnpj))+' · '+RV.esc(t.taxRegime||'Regime não informado')+'</p><p>Documentos armazenados: '+docs+'<br>Diagnósticos salvos: '+ds+'<br>Casos: '+cases.length+'</p><p class="muted">Procuração fiscal: não verificada nesta Central.</p><p><a href="/clientes.html?id='+encodeURIComponent(t.id)+'&amp;origem=simples&amp;f='+encodeURIComponent($('sn-filter').value)+'&amp;q='+encodeURIComponent($('sn-q').value)+'">Abrir pasta completa →</a></p>'+((cases.length&&RV.usuario&&RV.usuario.organization&&RV.usuario.organization.kind==='plataforma')?'<p><a href="/execucao.html?caso='+encodeURIComponent(cases[0].id)+'">Consultar execução →</a></p>':'');});}
++var params=new URLSearchParams(location.search);$('sn-q').value=params.get('q')||'';if(['all','case','missing','unknown'].includes(params.get('f')))$('sn-filter').value=params.get('f');function filterChanged(){var p=new URLSearchParams(location.search);p.set('q',$('sn-q').value);p.set('f',$('sn-filter').value);history.replaceState(null,'',location.pathname+'?'+p.toString());render();} $('sn-q').addEventListener('input',filterChanged);$('sn-filter').addEventListener('change',filterChanged);$('refresh').onclick=load;$('sn-kpis').onclick=function(e){var b=e.target.closest('[data-filter]');if(b){$('sn-filter').value=b.dataset.filter;filterChanged();}};$('sn-rows').onclick=function(e){var b=e.target.closest('[data-id]');if(b)detail(b.dataset.id);};RV.eu.then(function(u){if(u)load();else $('sn-status').textContent='Sessão indisponível.';});
++})();
+--- /dev/null
++++ b/tests/bloco1-incremental.test.js
+@@ -0,0 +1,9 @@
++const test=require('node:test'), assert=require('node:assert/strict');
++const pg=require('../motor-pgdas'), mc=require('../motor-comprovantes'), dti=require('../dti-oportunidades');
++const worker=require('../coleta/worker'), evidence=require('../lib/domain/transmission-evidence');
++test('PGDAS retificadora mais recente independe da ordem de entrada',()=>{const a={cnpj:'12345678000199',competencia:'2024-01',retificadora:true,transmissao:'2024-03-01T10:00:00',numero:'2',erros:[]},b={...a,transmissao:'2024-04-01T10:00:00',numero:'3'};assert.deepEqual(pg.consolidar([b,a]),[b]);assert.deepEqual(pg.consolidar([a,b]),[b]);});
++test('DARF não comprova compensação; líquido fica indeterminado',()=>{const cnpj='12345678000199',competencia='2024-01';const r=mc.confrontar([{cnpj,competencia,pisCofinsMono:100}],[{cnpj,competencia,tipo:'DAS',dataPagamento:'2024-02-20'},{cnpj,competencia,tipo:'DARF',codigoReceita:'8109',valorTotal:100}])[0];assert.equal(r.dasPago,true);assert.equal(r.valorCompensado,null);assert.equal(r.recuperavel,null);assert.equal(r.darfsParaConferencia,1);});
++test('confronto não transfere comprovante entre contribuintes',()=>{const p={cnpj:'12345678000199',competencia:'2024-01',pisCofinsMono:100};const l=dti.linhasSimples([p],[{cnpj:'12345678000270',competencia:p.competencia,dataPagamento:'2024-02-20',pagamentoNoPrazo:true}]);assert.equal(l[0].dataPagamento,null);});
++test('worker sem adaptador não reivindica tarefa nem acessa fonte',async()=>{let calls=0;const sql=async()=>{calls++;return [{id:'1',tipo:'darf',servicos:['Darf']}]};assert.equal((await worker.runOnce({sql,adapters:{}})).status,'blocked');assert.equal(calls,1);});
++test('worker não lê sem verificação externa',async()=>{let calls=0;const sql=async()=>{calls++;return calls===1?[{id:'1',tipo:'darf',servicos:['Darf']}]:calls===2?[{id:'1'}]:[];};const result=await worker.runOnce({sql,adapters:{darf:{service:'Darf',verify:async()=>false,read:async()=>{throw new Error('não deveria chamar')}}}});assert.equal(result.status,'aguardando_humano');});
++test('manifesto vincula hash e bloqueia transmissão automática',()=>{const a={cnpj:'12345678000199',competencia:'2024-01',tipo:'EFD',shaRetificada:'a'.repeat(64)};assert.notEqual(evidence.manifestHash([a]),evidence.manifestHash([{...a,shaRetificada:'b'.repeat(64)}]));assert.throws(()=>evidence.requireOfficialAdapter(),/NAO_HOMOLOGADA/);});
+--- a/tests/motor-comprovantes-pgdas-recibo.test.js
++++ b/tests/motor-comprovantes-pgdas-recibo.test.js
+@@ -34,9 +34,10 @@
+ test('confronto PGDAS preserva a data do DAS pago e separa pagamento recente de antigo', () => {
+   const pg = [{ cnpj: '12345678000199', competencia: '2021-11', pisCofinsMono: 100, pisMono: 30, cofinsMono: 70 }];
+   const recibo = (dataPagamento) => ({ tipo: 'DAS', cnpj: '12345678000199', competencia: '2021-11', dataPagamento, erros: [] });
+-  const recente = M.confrontar(pg, [recibo('2021-12-04')])[0];
+-  const antigo = M.confrontar(pg, [recibo('2021-12-03')])[0];
+-  const semCnpj = M.confrontar(pg, [{ ...recibo('2021-12-04'), cnpj: null }])[0];
++  const referencia = new Date('2026-12-04T12:00:00-03:00');
++  const recente = M.confrontar(pg, [recibo('2021-12-04')], referencia)[0];
++  const antigo = M.confrontar(pg, [recibo('2021-12-03')], referencia)[0];
++  const semCnpj = M.confrontar(pg, [{ ...recibo('2021-12-04'), cnpj: null }], referencia)[0];
+   assert.equal(recente.dataPagamento, '2021-12-04');
+   assert.equal(recente.pagamentoNoPrazo, true);
+   assert.equal(antigo.pagamentoNoPrazo, false);

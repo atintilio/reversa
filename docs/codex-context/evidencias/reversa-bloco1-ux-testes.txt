@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: PGDAS retificadora mais recente independe da ordem de entrada
+ok 1 - PGDAS retificadora mais recente independe da ordem de entrada
+  ---
+  duration_ms: 1.636388
+  type: 'test'
+  ...
+# Subtest: DARF não comprova compensação; líquido fica indeterminado
+ok 2 - DARF não comprova compensação; líquido fica indeterminado
+  ---
+  duration_ms: 0.897869
+  type: 'test'
+  ...
+# Subtest: confronto não transfere comprovante entre contribuintes
+ok 3 - confronto não transfere comprovante entre contribuintes
+  ---
+  duration_ms: 0.740878
+  type: 'test'
+  ...
+# Subtest: worker sem adaptador não reivindica tarefa nem acessa fonte
+ok 4 - worker sem adaptador não reivindica tarefa nem acessa fonte
+  ---
+  duration_ms: 0.616096
+  type: 'test'
+  ...
+# Subtest: worker não lê sem verificação externa
+ok 5 - worker não lê sem verificação externa
+  ---
+  duration_ms: 0.520842
+  type: 'test'
+  ...
+# Subtest: manifesto vincula hash e bloqueia transmissão automática
+ok 6 - manifesto vincula hash e bloqueia transmissão automática
+  ---
+  duration_ms: 1.525462
+  type: 'test'
+  ...
+# Subtest: DOCI inclui a tabela de lacunas e oferece planilha como anexo separado
+ok 7 - DOCI inclui a tabela de lacunas e oferece planilha como anexo separado
+  ---
+  duration_ms: 4.550947
+  type: 'test'
+  ...
+# Subtest: lista pendências documentais no período observado sem declarar ausência fora do conjunto
+ok 8 - lista pendências documentais no período observado sem declarar ausência fora do conjunto
+  ---
+  duration_ms: 8.192837
+  type: 'test'
+  ...
+# Subtest: aponta lacunas mensais apenas dentro do intervalo de períodos recebido
+ok 9 - aponta lacunas mensais apenas dentro do intervalo de períodos recebido
+  ---
+  duration_ms: 0.557918
+  type: 'test'
+  ...
+# Subtest: compara valores entre declaração original e retificadora e não inventa justificativa
+ok 10 - compara valores entre declaração original e retificadora e não inventa justificativa
+  ---
+  duration_ms: 0.795545
+  type: 'test'
+  ...
+# Subtest: recibo PGDAS-D é reconhecido e fica disponível para cruzamento
+ok 11 - recibo PGDAS-D é reconhecido e fica disponível para cruzamento
+  ---
+  duration_ms: 1.941296
+  type: 'test'
+  ...
+# Subtest: prazo de restituição do DAS conta da data de pagamento e exige comprovante dentro dos cinco anos
+ok 12 - prazo de restituição do DAS conta da data de pagamento e exige comprovante dentro dos cinco anos
+  ---
+  duration_ms: 0.524689
+  type: 'test'
+  ...
+# Subtest: confronto PGDAS preserva a data do DAS pago e separa pagamento recente de antigo
+ok 13 - confronto PGDAS preserva a data do DAS pago e separa pagamento recente de antigo
+  ---
+  duration_ms: 0.458759
+  type: 'test'
+  ...
+# Subtest: PGDAS-D original: campos básicos
+ok 14 - PGDAS-D original: campos básicos
+  ---
+  duration_ms: 3.529662
+  type: 'test'
+  ...
+# Subtest: PGDAS-D: receitas e tributos por atividade
+ok 15 - PGDAS-D: receitas e tributos por atividade
+  ---
+  duration_ms: 0.476656
+  type: 'test'
+  ...
+# Subtest: PGDAS-D: segregação monofásica calculada
+ok 16 - PGDAS-D: segregação monofásica calculada
+  ---
+  duration_ms: 0.456195
+  type: 'test'
+  ...
+# Subtest: PGDAS-D: totalDas
+ok 17 - PGDAS-D: totalDas
+  ---
+  duration_ms: 1.339492
+  type: 'test'
+  ...
+# Subtest: consolidar: retificadora prevalece sobre original
+ok 18 - consolidar: retificadora prevalece sobre original
+  ---
+  duration_ms: 0.628003
+  type: 'test'
+  ...
+# Subtest: documento que não é PGDAS-D vira erro
+ok 19 - documento que não é PGDAS-D vira erro
+  ---
+  duration_ms: 0.164277
+  type: 'test'
+  ...
+# Subtest: ESR-001: lista as rubricas patronais e associa à tese
+ok 20 - ESR-001: lista as rubricas patronais e associa à tese
+  ---
+  duration_ms: 8.730484
+  type: 'test'
+  ...
+# Subtest: ESR-002: gera S-1010 (encerra e inclui), reabertura, retificadores e fechamento; valida a estrutura
+ok 21 - ESR-002: gera S-1010 (encerra e inclui), reabertura, retificadores e fechamento; valida a estrutura
+  ---
+  duration_ms: 5.842726
+  type: 'test'
+  ...
+# Subtest: ESR-003: sem o fechamento original ou sem recibo, não gera pacote
+ok 22 - ESR-003: sem o fechamento original ou sem recibo, não gera pacote
+  ---
+  duration_ms: 5.353221
+  type: 'test'
+  ...
+# Subtest: GUA-001: retificadora sem erro, com itens alterados e diferente do original é liberada
+ok 23 - GUA-001: retificadora sem erro, com itens alterados e diferente do original é liberada
+  ---
+  duration_ms: 0.906251
+  type: 'test'
+  ...
+# Subtest: GUA-002: erro de pré-validação bloqueia a liberação
+ok 24 - GUA-002: erro de pré-validação bloqueia a liberação
+  ---
+  duration_ms: 0.37296
+  type: 'test'
+  ...
+# Subtest: GUA-003: retificadora sem alteração efetiva não é liberada
+ok 25 - GUA-003: retificadora sem alteração efetiva não é liberada
+  ---
+  duration_ms: 0.250116
+  type: 'test'
+  ...
+# Subtest: GUA-004: arquivo idêntico ao original não é liberado
+ok 26 - GUA-004: arquivo idêntico ao original não é liberado
+  ---
+  duration_ms: 0.176936
+  type: 'test'
+  ...
+# Subtest: GUA-005: ordem das regras — erro tem precedência sobre a falta de alteração
+ok 27 - GUA-005: ordem das regras — erro tem precedência sobre a falta de alteração
+  ---
+  duration_ms: 0.233721
+  type: 'test'
+  ...
+# Subtest: GUA-006: liberado/bloqueado separam a lista que segue para o pacote
+ok 28 - GUA-006: liberado/bloqueado separam a lista que segue para o pacote
+  ---
+  duration_ms: 0.282033
+  type: 'test'
+  ...
+# Subtest: GUA-007: entrada vazia ou indefinida não libera nada
+ok 29 - GUA-007: entrada vazia ou indefinida não libera nada
+  ---
+  duration_ms: 2.472464
+  type: 'test'
+  ...
+# Subtest: RET-001: original sintético passa no pré-validador; arquivo corrompido não passa
+ok 30 - RET-001: original sintético passa no pré-validador; arquivo corrompido não passa
+  ---
+  duration_ms: 4.26735
+  type: 'test'
+  ...
+# Subtest: RET-002: retificadora do Tema 69 reduz itens, documento, bloco M e passa no pré-validador
+ok 31 - RET-002: retificadora do Tema 69 reduz itens, documento, bloco M e passa no pré-validador
+  ---
+  duration_ms: 6.654756
+  type: 'test'
+  ...
+# Subtest: RET-003: créditos descontados maiores que a nova contribuição bloqueiam a geração
+ok 32 - RET-003: créditos descontados maiores que a nova contribuição bloqueiam a geração
+  ---
+  duration_ms: 1.190308
+  type: 'test'
+  ...
+# Subtest: RET-004: a redução vai para o M210 com o COD_CONT e a alíquota do item
+ok 33 - RET-004: a redução vai para o M210 com o COD_CONT e a alíquota do item
+  ---
+  duration_ms: 1.274484
+  type: 'test'
+  ...
+# Subtest: RET-005: duas linhas de M210 com o mesmo COD_CONT e a mesma alíquota bloqueiam a geração
+ok 34 - RET-005: duas linhas de M210 com o mesmo COD_CONT e a mesma alíquota bloqueiam a geração
+  ---
+  duration_ms: 1.2981
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 220.369557

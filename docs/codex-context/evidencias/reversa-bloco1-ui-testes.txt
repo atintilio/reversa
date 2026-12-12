@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "/tmp/reversa_ui_test.py", line 25, in <module>
+    page.route('**/*',route);page.goto('http://127.0.0.1:8765/dashboard.html');page.locator('a.rv-central').click();page.get_by_role('button',name='Empresa Teste').click();page.get_by_text('Documentos armazenados: 1').wait_for();page.locator('#sn-q').fill('inexistente');page.get_by_text('0 empresa(s)').wait_for();page.locator('#sn-q').fill('Empresa');page.get_by_role('button',name='Empresa Teste').wait_for();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2');assert not errors,errors;print(f'PASS {width}px: dashboard, Central, pesquisa, detalhe, responsividade (APIs simuladas)');page.close()
+                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 9050, in goto
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.goto(
+        ^^^^^^^^^^^^^^^^^^^^
+            url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_page.py", line 552, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 153, in goto
+    await self._channel.send(
+        "goto", self._navigation_timeout, locals_to_params(locals())
+    )
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/dashboard.html
+Call log:
+  - navigating to "http://127.0.0.1:8765/dashboard.html", waiting until "load"
+

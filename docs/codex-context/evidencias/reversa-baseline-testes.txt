@@ -1,0 +1,330 @@
+TAP version 13
+# Subtest: recibo PGDAS-D é reconhecido e fica disponível para cruzamento
+ok 1 - recibo PGDAS-D é reconhecido e fica disponível para cruzamento
+  ---
+  duration_ms: 2.91576
+  type: 'test'
+  ...
+# Subtest: prazo de restituição do DAS conta da data de pagamento e exige comprovante dentro dos cinco anos
+ok 2 - prazo de restituição do DAS conta da data de pagamento e exige comprovante dentro dos cinco anos
+  ---
+  duration_ms: 2.418013
+  type: 'test'
+  ...
+# Subtest: confronto PGDAS preserva a data do DAS pago e separa pagamento recente de antigo
+not ok 3 - confronto PGDAS preserva a data do DAS pago e separa pagamento recente de antigo
+  ---
+  duration_ms: 2.160746
+  type: 'test'
+  location: '/mnt/data/reversa_work/reversa-main/tests/motor-comprovantes-pgdas-recibo.test.js:34:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/mnt/data/reversa_work/reversa-main/tests/motor-comprovantes-pgdas-recibo.test.js:41:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: MOTOR-001 regra do Tema 69 item a item (centavos)
+ok 4 - MOTOR-001 regra do Tema 69 item a item (centavos)
+  ---
+  duration_ms: 5.129846
+  type: 'test'
+  ...
+# Subtest: MOTOR-002 arquivo não cumulativo: só saídas válidas e tributadas geram crédito
+ok 5 - MOTOR-002 arquivo não cumulativo: só saídas válidas e tributadas geram crédito
+  ---
+  duration_ms: 10.258981
+  type: 'test'
+  ...
+# Subtest: MOTOR-003 retificadora substitui a original da mesma competência
+ok 6 - MOTOR-003 retificadora substitui a original da mesma competência
+  ---
+  duration_ms: 1.993575
+  type: 'test'
+  ...
+# Subtest: MOTOR-004 competência fora de 5 anos permanece no histórico, não no potencial contabilizado
+ok 7 - MOTOR-004 competência fora de 5 anos permanece no histórico, não no potencial contabilizado
+  ---
+  duration_ms: 4.98624
+  type: 'test'
+  ...
+# Subtest: MOTOR-007 usa vencimento estimado para o corte de cinco anos
+ok 8 - MOTOR-007 usa vencimento estimado para o corte de cinco anos
+  ---
+  duration_ms: 1.85096
+  type: 'test'
+  ...
+# Subtest: MOTOR-005 monofásico tem prioridade e insumos/risco ficam fora do recuperável
+ok 9 - MOTOR-005 monofásico tem prioridade e insumos/risco ficam fora do recuperável
+  ---
+  duration_ms: 3.14842
+  type: 'test'
+  ...
+# Subtest: MOTOR-006 arquivos inválidos são recusados com mensagem clara
+ok 10 - MOTOR-006 arquivos inválidos são recusados com mensagem clara
+  ---
+  duration_ms: 0.358158
+  type: 'test'
+  ...
+# Subtest: XML da DCTFWeb: débitos, origem e transmissão
+ok 11 - XML da DCTFWeb: débitos, origem e transmissão
+  ---
+  duration_ms: 2.979916
+  type: 'test'
+  ...
+# Subtest: PDF da declaração completa e do recibo
+ok 12 - PDF da declaração completa e do recibo
+  ---
+  duration_ms: 3.202441
+  type: 'test'
+  ...
+# Subtest: consolidar: XML vale como fonte e o recibo confere o total
+ok 13 - consolidar: XML vale como fonte e o recibo confere o total
+  ---
+  duration_ms: 0.65224
+  type: 'test'
+  ...
+# Subtest: documento que não é DCTFWeb vira erro, não é aceito
+ok 14 - documento que não é DCTFWeb vira erro, não é aceito
+  ---
+  duration_ms: 1.831001
+  type: 'test'
+  ...
+# Subtest: ESOCIAL-001: reconhece eventos, inclusive em lote; recusa arquivo que não é eSocial
+ok 15 - ESOCIAL-001: reconhece eventos, inclusive em lote; recusa arquivo que não é eSocial
+  ---
+  duration_ms: 2.771553
+  type: 'test'
+  ...
+# Subtest: ESOCIAL-002: apura por tese só rubricas de vencimento com incidência patronal; retificadora substitui
+ok 16 - ESOCIAL-002: apura por tese só rubricas de vencimento com incidência patronal; retificadora substitui
+  ---
+  duration_ms: 14.697163
+  type: 'test'
+  ...
+# Subtest: ESOCIAL-003: sem S-1010 avisa que falta a tabela de rubricas
+ok 17 - ESOCIAL-003: sem S-1010 avisa que falta a tabela de rubricas
+  ---
+  duration_ms: 0.73207
+  type: 'test'
+  ...
+# Subtest: ESOCIAL-004: classificação das rubricas pela descrição
+ok 18 - ESOCIAL-004: classificação das rubricas pela descrição
+  ---
+  duration_ms: 0.205639
+  type: 'test'
+  ...
+# Subtest: ESOCIAL-005: valor por competência (base da Selic) fecha com o total da tese e marca o prazo
+ok 19 - ESOCIAL-005: valor por competência (base da Selic) fecha com o total da tese e marca o prazo
+  ---
+  duration_ms: 3.243993
+  type: 'test'
+  ...
+# Subtest: PGDAS-D original: campos básicos
+ok 20 - PGDAS-D original: campos básicos
+  ---
+  duration_ms: 4.990738
+  type: 'test'
+  ...
+# Subtest: PGDAS-D: receitas e tributos por atividade
+ok 21 - PGDAS-D: receitas e tributos por atividade
+  ---
+  duration_ms: 0.67925
+  type: 'test'
+  ...
+# Subtest: PGDAS-D: segregação monofásica calculada
+ok 22 - PGDAS-D: segregação monofásica calculada
+  ---
+  duration_ms: 0.514913
+  type: 'test'
+  ...
+# Subtest: PGDAS-D: totalDas
+ok 23 - PGDAS-D: totalDas
+  ---
+  duration_ms: 2.062659
+  type: 'test'
+  ...
+# Subtest: consolidar: retificadora prevalece sobre original
+ok 24 - consolidar: retificadora prevalece sobre original
+  ---
+  duration_ms: 0.953422
+  type: 'test'
+  ...
+# Subtest: documento que não é PGDAS-D vira erro
+ok 25 - documento que não é PGDAS-D vira erro
+  ---
+  duration_ms: 0.234022
+  type: 'test'
+  ...
+# Subtest: ESR-001: lista as rubricas patronais e associa à tese
+ok 26 - ESR-001: lista as rubricas patronais e associa à tese
+  ---
+  duration_ms: 6.463139
+  type: 'test'
+  ...
+# Subtest: ESR-002: gera S-1010 (encerra e inclui), reabertura, retificadores e fechamento; valida a estrutura
+ok 27 - ESR-002: gera S-1010 (encerra e inclui), reabertura, retificadores e fechamento; valida a estrutura
+  ---
+  duration_ms: 8.680009
+  type: 'test'
+  ...
+# Subtest: ESR-003: sem o fechamento original ou sem recibo, não gera pacote
+ok 28 - ESR-003: sem o fechamento original ou sem recibo, não gera pacote
+  ---
+  duration_ms: 4.564297
+  type: 'test'
+  ...
+# Subtest: GUA-001: retificadora sem erro, com itens alterados e diferente do original é liberada
+ok 29 - GUA-001: retificadora sem erro, com itens alterados e diferente do original é liberada
+  ---
+  duration_ms: 1.052081
+  type: 'test'
+  ...
+# Subtest: GUA-002: erro de pré-validação bloqueia a liberação
+ok 30 - GUA-002: erro de pré-validação bloqueia a liberação
+  ---
+  duration_ms: 0.501684
+  type: 'test'
+  ...
+# Subtest: GUA-003: retificadora sem alteração efetiva não é liberada
+ok 31 - GUA-003: retificadora sem alteração efetiva não é liberada
+  ---
+  duration_ms: 0.268573
+  type: 'test'
+  ...
+# Subtest: GUA-004: arquivo idêntico ao original não é liberado
+ok 32 - GUA-004: arquivo idêntico ao original não é liberado
+  ---
+  duration_ms: 0.175534
+  type: 'test'
+  ...
+# Subtest: GUA-005: ordem das regras — erro tem precedência sobre a falta de alteração
+ok 33 - GUA-005: ordem das regras — erro tem precedência sobre a falta de alteração
+  ---
+  duration_ms: 0.425459
+  type: 'test'
+  ...
+# Subtest: GUA-006: liberado/bloqueado separam a lista que segue para o pacote
+ok 34 - GUA-006: liberado/bloqueado separam a lista que segue para o pacote
+  ---
+  duration_ms: 0.338398
+  type: 'test'
+  ...
+# Subtest: GUA-007: entrada vazia ou indefinida não libera nada
+ok 35 - GUA-007: entrada vazia ou indefinida não libera nada
+  ---
+  duration_ms: 3.958076
+  type: 'test'
+  ...
+# Subtest: RET-001: original sintético passa no pré-validador; arquivo corrompido não passa
+ok 36 - RET-001: original sintético passa no pré-validador; arquivo corrompido não passa
+  ---
+  duration_ms: 6.747697
+  type: 'test'
+  ...
+# Subtest: RET-002: retificadora do Tema 69 reduz itens, documento, bloco M e passa no pré-validador
+ok 37 - RET-002: retificadora do Tema 69 reduz itens, documento, bloco M e passa no pré-validador
+  ---
+  duration_ms: 8.788322
+  type: 'test'
+  ...
+# Subtest: RET-003: créditos descontados maiores que a nova contribuição bloqueiam a geração
+ok 38 - RET-003: créditos descontados maiores que a nova contribuição bloqueiam a geração
+  ---
+  duration_ms: 1.45142
+  type: 'test'
+  ...
+# Subtest: RET-004: a redução vai para o M210 com o COD_CONT e a alíquota do item
+ok 39 - RET-004: a redução vai para o M210 com o COD_CONT e a alíquota do item
+  ---
+  duration_ms: 2.570382
+  type: 'test'
+  ...
+# Subtest: RET-005: duas linhas de M210 com o mesmo COD_CONT e a mesma alíquota bloqueiam a geração
+ok 40 - RET-005: duas linhas de M210 com o mesmo COD_CONT e a mesma alíquota bloqueiam a geração
+  ---
+  duration_ms: 5.470458
+  type: 'test'
+  ...
+# Subtest: atualizar: meses entre pagamento e cálculo + 1% no mês do cálculo
+ok 41 - atualizar: meses entre pagamento e cálculo + 1% no mês do cálculo
+  ---
+  duration_ms: 2.64279
+  type: 'test'
+  ...
+# Subtest: atualizar: mesmo mês → 0; mês seguinte → só 1%; cálculo antes do pagamento → 0
+ok 42 - atualizar: mesmo mês → 0; mês seguinte → só 1%; cálculo antes do pagamento → 0
+  ---
+  duration_ms: 0.333692
+  type: 'test'
+  ...
+# Subtest: atualizar: mês sem taxa usa a última publicada e avisa
+ok 43 - atualizar: mês sem taxa usa a última publicada e avisa
+  ---
+  duration_ms: 0.429115
+  type: 'test'
+  ...
+# Subtest: atualizar: tabela vazia não inventa taxa (só o 1% do mês do cálculo) e avisa
+ok 44 - atualizar: tabela vazia não inventa taxa (só o 1% do mês do cálculo) e avisa
+  ---
+  duration_ms: 0.302134
+  type: 'test'
+  ...
+# Subtest: atualizar: aceita Date e arredonda em 2 casas
+ok 45 - atualizar: aceita Date e arredonda em 2 casas
+  ---
+  duration_ms: 1.433613
+  type: 'test'
+  ...
+# Subtest: consenso: duas fontes iguais confirmam; tolerância de 0,0001 p.p.
+ok 46 - consenso: duas fontes iguais confirmam; tolerância de 0,0001 p.p.
+  ---
+  duration_ms: 0.486941
+  type: 'test'
+  ...
+# Subtest: consenso: divergência com maioria (3 fontes) usa a maioria e registra a divergência
+ok 47 - consenso: divergência com maioria (3 fontes) usa a maioria e registra a divergência
+  ---
+  duration_ms: 0.414853
+  type: 'test'
+  ...
+# Subtest: consenso: divergência sem maioria NÃO é usada (faltante) e gera aviso
+ok 48 - consenso: divergência sem maioria NÃO é usada (faltante) e gera aviso
+  ---
+  duration_ms: 0.51259
+  type: 'test'
+  ...
+# Subtest: consenso: mês com fonte única é usado com aviso
+ok 49 - consenso: mês com fonte única é usado com aviso
+  ---
+  duration_ms: 0.713632
+  type: 'test'
+  ...
+# Subtest: consenso: fonte com erro é ignorada e listada como não ok; todas com erro → tabela vazia
+ok 50 - consenso: fonte com erro é ignorada e listada como não ok; todas com erro → tabela vazia
+  ---
+  duration_ms: 0.773873
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 49
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 350.128333
