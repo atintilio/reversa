@@ -6,7 +6,7 @@
       return true;
     }).map(function (p) {
       var c = (confronto || []).find(function (x) {
-        return x.competencia === p.competencia && (!x.cnpj || String(x.cnpj).replace(/\D/g, '').slice(0, 8) === String(p.cnpj).replace(/\D/g, '').slice(0, 8));
+        return x.competencia === p.competencia && (x.cnpj && String(x.cnpj).replace(/\D/g, '') === String(p.cnpj).replace(/\D/g, ''));
       });
       return { competencia: p.competencia, arquivo: p.arquivo || '', cnpj: p.cnpj, retificadora: !!p.retificadora,
         pis: Math.round(Number(p.pisMono || 0) * 100), cofins: Math.round(Number(p.cofinsMono || 0) * 100),

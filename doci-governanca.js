@@ -29,7 +29,7 @@ function periodosPendencias({ efd = [], pgdas = [], confronto = [], prevPeriodos
   lacunasMensais(efd, (d) => d.meta && d.meta.competencia, (d) => d.meta && d.meta.cnpj, 'EFD-Contribuições', 'Não localizado no conjunto processado; verificar a entrega no e-CAC');
   lacunasMensais(pgdas, (d) => d.competencia, (d) => d.cnpj, 'PGDAS-D e recibo', 'Não localizado no conjunto processado; verificar se houve declaração no período');
   pgdas.forEach((p) => {
-    const c = confronto.find((x) => x.competencia === p.competencia && (!p.cnpj || !x.cnpj || String(x.cnpj).replace(/\D/g, '').slice(0, 8) === String(p.cnpj).replace(/\D/g, '').slice(0, 8)));
+    const c = confronto.find((x) => x.competencia === p.competencia && (p.cnpj && x.cnpj && String(x.cnpj).replace(/\D/g, '') === String(p.cnpj).replace(/\D/g, '')));
     if (!c || !c.dasPago) add(p.competencia, 'Comprovante de pagamento do DAS', 'Não localizado no conjunto analisado', p.cnpj);
   });
   const prev = new Map();

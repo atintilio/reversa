@@ -15,6 +15,10 @@
   details { margin-top: 14px; font-size: 14px; }
   summary { cursor: pointer; color: var(--muted); font-weight: 600; }
   .carimbo { font-size: 13px; color: var(--muted); }
+  .rv-acessos {display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  .rv-central {display:flex;align-items:center;justify-content:space-between;gap:18px;flex:1 1 300px;border:1px solid var(--teal);padding:14px;border-radius:8px;text-decoration:none;color:var(--fg)}
+  .rv-central small {display:block;color:var(--muted);font-weight:400}
+  .rv-central:hover {background:var(--soft)}
 </style>
 </head>
 <body class="rv">
@@ -31,6 +35,10 @@
     <div class="kpi destaque"><div class="r">Créditos identificados</div><div class="v">…</div></div>
   </div>
 
+  <section class="card rv-acessos" aria-label="Acessos operacionais">
+    <a class="rv-central" href="/simples.html"><span><strong>Central do Simples Nacional</strong><small>Carteira, documentos e diagnósticos</small></span><span aria-hidden="true">→</span></a>
+    <a href="/clientes.html">Carteira de clientes →</a><a href="/crm.html">CRM →</a><a href="/" >Novo diagnóstico →</a>
+  </section>
   <div class="dois">
     <section class="card" aria-labelledby="t-tese">
       <h2 id="t-tese">Créditos por tese</h2>

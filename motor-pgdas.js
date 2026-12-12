@@ -127,10 +127,11 @@
       if (!l || l.erros.length) return;
       var k = (l.cnpj||'') + '|' + (l.competencia||'');
       var prev = por[k];
-      if (!prev || l.retificadora) por[k] = l;
-      else if (!l.retificadora && !prev.retificadora) {
-        // dois originais? fica com o maior número de declaração
-        if ((l.numero||'') > (prev.numero||'')) por[k] = l;
+      if (!prev || (l.retificadora && !prev.retificadora)) por[k] = l;
+      else if (!!l.retificadora === !!prev.retificadora) {
+        // Compare a transmissão quando disponível em ambas; número só desempata.
+        var a = l.transmissao || '', b = prev.transmissao || '';
+        if ((a && b && a > b) || ((!a || !b || a === b) && (l.numero || '') > (prev.numero || ''))) por[k] = l;
       }
     });
     return Object.keys(por).sort().map(function(k){ return por[k]; });
