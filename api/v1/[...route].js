@@ -262,6 +262,7 @@ async function route(req, res) {
       return method(res, ['GET', 'POST']);
 
     case 'operacao':
+      if (id && m === 'GET' && ['contratos','recebiveis','projetos','tarefas','notificacoes'].includes(id)) return json(res, 200, { itens: await block2.list(ctx, id) });
       if (id === 'contratos' && m === 'POST') return json(res, 201, await block2.finance(ctx, body));
       if (id === 'recebiveis' && m === 'POST') return json(res, 201, await block2.receivable(ctx, body));
       if (id === 'projetos' && m === 'POST') return json(res, 201, await block2.project(ctx, body));

@@ -15,6 +15,15 @@
   details { margin-top: 14px; font-size: 14px; }
   summary { cursor: pointer; color: var(--muted); font-weight: 600; }
   .carimbo { font-size: 13px; color: var(--muted); }
+  .rv-acessos {display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  .rv-central {display:flex;align-items:center;justify-content:space-between;gap:18px;flex:1 1 300px;border:1px solid var(--teal);padding:14px;border-radius:8px;text-decoration:none;color:var(--fg)}
+  .rv-central small {display:block;color:var(--muted);font-weight:400}
+  .rv-central:hover {background:var(--soft)}
+  .rv-operacao { margin-top:24px; }
+  .rv-operacao-head { display:flex; justify-content:space-between; gap:16px; align-items:start; }
+  .rv-op-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .rv-operacao h3 { font-size:15px; margin:18px 0 8px; }
+  @media (max-width: 720px) { .rv-op-grid { grid-template-columns:1fr; gap:8px; } .rv-operacao-head { flex-direction:column; } .rv-operacao-head button { width:100%; } }
 </style>
 </head>
 <body class="rv">
@@ -31,6 +40,10 @@
     <div class="kpi destaque"><div class="r">Créditos identificados</div><div class="v">…</div></div>
   </div>
 
+  <section class="card rv-acessos" aria-label="Acessos operacionais">
+    <a class="rv-central" href="/simples.html"><span><strong>Central do Simples Nacional</strong><small>Carteira, documentos e diagnósticos</small></span><span aria-hidden="true">→</span></a>
+    <a href="/clientes.html">Carteira de clientes →</a><a href="/crm.html">CRM →</a><a href="/" >Novo diagnóstico →</a>
+  </section>
   <div class="dois">
     <section class="card" aria-labelledby="t-tese">
       <h2 id="t-tese">Créditos por tese</h2>
@@ -56,6 +69,15 @@
       <thead><tr><th>Cliente</th><th>Fase</th><th class="num">Crédito identificado</th><th class="num">Pendente de aprovação</th><th class="num">Crédito aprovado</th><th class="num">Potencial</th></tr></thead>
       <tbody id="t-cli-tab"><tr><td colspan="6" class="vazio">Carregando…</td></tr></tbody>
     </table></div>
+  </section>
+
+  <section class="card rv-operacao" aria-labelledby="t-operacao">
+    <div class="rv-operacao-head"><div><h2 id="t-operacao">Operação integrada</h2><p class="muted">Financeiro, projetos, tarefas e notificações da carteira.</p></div><button type="button" id="op-reload">Atualizar</button></div>
+    <div class="rv-op-grid">
+      <div><h3>Recebíveis</h3><div id="op-recebiveis" class="tabela"><p class="vazio">Carregando…</p></div></div>
+      <div><h3>Projetos e tarefas</h3><div id="op-projetos" class="tabela"><p class="vazio">Carregando…</p></div></div>
+    </div>
+    <div><h3>Notificações</h3><div id="op-notificacoes" class="tabela"><p class="vazio">Carregando…</p></div></div>
   </section>
 </main>
 <div class="tip" id="tip" hidden></div>
@@ -121,6 +143,9 @@
   $('t-cli-tab').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr && !e.target.closest('a')) location.href = '/clientes.html?id=' + tr.dataset.id; });
 
   RV.api('GET', '/api/v1/dashboard').then(render).catch(function (e) { $('kpis').innerHTML = '<div class="msg bad">' + RV.esc(e.message) + '</div>'; });
+  function opTabela(id, itens, cols) { var el = $(id); if (!itens || !itens.length) { el.innerHTML = '<p class="vazio">Nenhum registro.</p>'; return; } el.innerHTML = '<table><thead><tr>' + cols.map(function (c) { return '<th>' + RV.esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' + itens.slice(0, 10).map(function (x) { return '<tr>' + cols.map(function (c) { return '<td>' + RV.esc(String(c[1](x) == null ? '—' : c[1](x))) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; }
+  function carregarOperacao() { return Promise.all(['recebiveis','projetos','tarefas','notificacoes'].map(function (k) { return RV.api('GET', '/api/v1/operacao/' + k).then(function (r) { return [k, r.itens || []]; }); })).then(function (rs) { var d = Object.fromEntries(rs); opTabela('op-recebiveis', d.recebiveis, [['Status', function (x) { return x.state; }], ['Valor', function (x) { return RV.reais(Number(x.amount_cents || 0) / 100); }], ['Vencimento', function (x) { return x.due_at && new Date(x.due_at).toLocaleDateString('pt-BR'); }]]); opTabela('op-projetos', (d.projetos || []).concat(d.tarefas || []), [['Nome', function (x) { return x.name || x.title; }], ['Estado', function (x) { return x.state; }], ['Prazo', function (x) { return x.due_at && new Date(x.due_at).toLocaleDateString('pt-BR'); }]]); opTabela('op-notificacoes', d.notificacoes, [['Título', function (x) { return x.title; }], ['Prioridade', function (x) { return x.priority; }], ['Data', function (x) { return new Date(x.created_at).toLocaleDateString('pt-BR'); }]]); }); }
+  $('op-reload').addEventListener('click', carregarOperacao); carregarOperacao().catch(function (e) { RV.toast(e.message || 'Falha ao carregar operação.'); });
 })();
 </script>
 </body>
