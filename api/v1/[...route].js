@@ -14,6 +14,7 @@ const pgfn = require('../../lib/domain/pgfn');
 const selicFontes = require('../../lib/selic-fontes');
 const history = require('../../lib/domain/history');
 const dossier = require('../../lib/dossier');
+const recoveryMonitor = require('../../lib/domain/recovery-monitor');
 
 function deny(ctx, permission, action) {
   if (can(ctx, permission)) return;
@@ -247,6 +248,17 @@ async function route(req, res) {
       if (action === 'contador' && m === 'POST') return json(res, 200, await execucao.sendAccountant(ctx, id, body));
       if (action === 'arquivos' && m === 'POST') return json(res, 200, await execucao.registerFiles(ctx, id, body));
       return json(res, 404, { error: { code: 'NOT_FOUND', message: 'Rota não encontrada.' } });
+
+    case 'recuperacoes':
+      if (!id) {
+        if (m === 'GET') return json(res, 200, await recoveryMonitor.list(ctx, query));
+        if (m === 'POST') return json(res, 201, await recoveryMonitor.create(ctx, body));
+        return method(res, ['GET', 'POST']);
+      }
+      if (!action && m === 'GET') return json(res, 200, await recoveryMonitor.get(ctx, id));
+      if (action === 'estado' && m === 'POST') return json(res, 200, await recoveryMonitor.transition(ctx, id, body));
+      if (action === 'lancamentos' && m === 'POST') return json(res, 200, await recoveryMonitor.entry(ctx, id, body));
+      return method(res, ['GET', 'POST']);
 
     case 'pgfn':
       // /pgfn · /pgfn/catalogo · /pgfn/simular (sem gravar) · /pgfn/:id · /pgfn/:id/dividas · /pgfn/:id/calcular · /pgfn/:id/rating · /pgfn/:id/revisao
