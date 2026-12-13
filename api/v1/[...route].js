@@ -15,6 +15,7 @@ const selicFontes = require('../../lib/selic-fontes');
 const history = require('../../lib/domain/history');
 const dossier = require('../../lib/dossier');
 const recoveryMonitor = require('../../lib/domain/recovery-monitor');
+const block2 = require('../../lib/domain/block2');
 
 function deny(ctx, permission, action) {
   if (can(ctx, permission)) return;
@@ -259,6 +260,14 @@ async function route(req, res) {
       if (action === 'estado' && m === 'POST') return json(res, 200, await recoveryMonitor.transition(ctx, id, body));
       if (action === 'lancamentos' && m === 'POST') return json(res, 200, await recoveryMonitor.entry(ctx, id, body));
       return method(res, ['GET', 'POST']);
+
+    case 'operacao':
+      if (id === 'contratos' && m === 'POST') return json(res, 201, await block2.finance(ctx, body));
+      if (id === 'recebiveis' && m === 'POST') return json(res, 201, await block2.receivable(ctx, body));
+      if (id === 'projetos' && m === 'POST') return json(res, 201, await block2.project(ctx, body));
+      if (id === 'tarefas' && m === 'POST') return json(res, 201, await block2.task(ctx, body));
+      if (id === 'notificacoes' && m === 'POST') return json(res, 201, await block2.notification(ctx, body));
+      return method(res, ['POST']);
 
     case 'pgfn':
       // /pgfn · /pgfn/catalogo · /pgfn/simular (sem gravar) · /pgfn/:id · /pgfn/:id/dividas · /pgfn/:id/calcular · /pgfn/:id/rating · /pgfn/:id/revisao
