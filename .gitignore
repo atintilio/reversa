@@ -11,3 +11,6 @@ scratch/
 scratchpad-*/
 __pycache__/
 *.pyc
+
+# Checkouts temporários de subagentes
+.claude/worktrees/
