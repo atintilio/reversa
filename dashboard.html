@@ -58,6 +58,15 @@
     </table></div>
   </section>
 
+  <section class="card" aria-labelledby="t-operacao" style="margin-top:24px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <div><h2 id="t-operacao">Operação</h2><p class="muted" style="margin:-6px 0 0">Financeiro, projetos, tarefas e notificações em um único lugar.</p></div>
+      <a class="btn" href="/crm.html">Abrir CRM operacional</a>
+    </div>
+    <div class="grid-kpi" id="op-kpis" style="margin-top:16px"></div>
+    <div class="tabela" style="margin-top:14px"><table><thead><tr><th>Atividade recente</th><th>Status</th><th class="num">Valor</th></tr></thead><tbody id="op-lista"><tr><td colspan="3" class="vazio">Carregando…</td></tr></tbody></table></div>
+  </section>
+
 </main>
 <div class="tip" id="tip" hidden></div>
 
@@ -119,9 +128,17 @@
     }).join('') : '<tr><td colspan="6" class="vazio">Nenhum caso ainda. Calcule um diagnóstico e salve na pasta do cliente.</td></tr>';
     $('carimbo').textContent = 'Atualizado em ' + RV.data(d.generatedAt, true);
   }
+  function renderOperacao(itens) {
+    var c = itens.contratos || [], r = itens.recebiveis || [], p = itens.projetos || [], t = itens.tarefas || [], n = itens.notificacoes || [];
+    $('op-kpis').innerHTML = [['', 'Contratos', c.length, 'ativos e em revisão'], ['', 'Recebíveis', r.length, RV.reais(r.reduce(function (s, x) { return s + Number(x.amount_cents || 0); }, 0))], ['', 'Projetos', p.length, 'em acompanhamento'], ['', 'Tarefas abertas', t.filter(function (x) { return !['done','cancelled'].includes(x.state); }).length, 'pendências da equipe'], ['', 'Notificações não lidas', n.filter(function (x) { return !x.read_at; }).length, 'a tratar']].map(function (x) { return '<div class="kpi"><div class="r">' + x[1] + '</div><div class="v">' + x[2] + '</div><div class="n">' + x[3] + '</div></div>'; }).join('');
+    var rows = r.slice(0, 8).map(function (x) { return '<tr><td>Recebível financeiro</td><td>' + RV.esc(x.state || '—') + '</td><td class="num">' + RV.reais(Number(x.amount_cents || 0)) + '</td></tr>'; });
+    if (!rows.length) rows = p.slice(0, 8).map(function (x) { return '<tr><td>' + RV.esc(x.name) + '</td><td>' + RV.esc(x.state || '—') + '</td><td class="num">—</td></tr>'; });
+    $('op-lista').innerHTML = rows.join('') || '<tr><td colspan="3" class="vazio">Nenhum registro operacional ainda. Abra o CRM para criar o primeiro.</td></tr>';
+  }
   $('t-cli-tab').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr && !e.target.closest('a')) location.href = '/clientes.html?id=' + tr.dataset.id; });
 
   RV.api('GET', '/api/v1/dashboard').then(render).catch(function (e) { $('kpis').innerHTML = '<div class="msg bad">' + RV.esc(e.message) + '</div>'; });
+  Promise.all(['contratos','recebiveis','projetos','tarefas','notificacoes'].map(function (k) { return RV.api('GET', '/api/v1/operacao/' + k).then(function (j) { return [k, j.itens || []]; }); })).then(function (all) { var d = {}; all.forEach(function (x) { d[x[0]] = x[1]; }); renderOperacao(d); }).catch(function () { $('op-lista').innerHTML = '<tr><td colspan="3" class="vazio">Operação indisponível no momento. Abra o CRM para tentar novamente.</td></tr>'; });
 })();
 </script>
 </body>
