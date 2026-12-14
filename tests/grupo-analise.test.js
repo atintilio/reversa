@@ -63,3 +63,14 @@ test('remover grupo de análise tira a empresa da lista', async () => {
   assert.equal(J(await v1(`taxpayers/${id}/grupo`, { method: 'PUT', cookie, body: { nome: '' } })).grupoAnalise, null);
   assert.equal(J(await v1('grupos', { cookie, query: { nome: 'Grupo X' } })).empresas.length, 3);
 });
+
+test('situação cadastral na Receita aparece no grupo: baixada gera alerta; nunca consultada também', async () => {
+  const matriz = (await sql`select id from taxpayers where cnpj_normalized = '11222333000181'`)[0].id;
+  await sql`update taxpayers set metadata = jsonb_set(metadata, '{cnpj_publico}', '{"situacao":"BAIXADA","consultadoEm":"2026-12-10"}'::jsonb) where id = ${matriz}`;
+  const g = J(await v1('grupos', { cookie, query: { nome: 'Grupo X' } }));
+  const m = g.empresas.find((e) => e.legalName === 'Matriz');
+  assert.equal(m.cadastroNaReceitaOk, false);
+  assert.match(m.receitaAlerta, /BAIXADA/);
+  const d = g.empresas.find((e) => e.legalName === 'Empresa D');
+  assert.match(d.receitaAlerta, /não consultado/);
+});
