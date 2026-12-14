@@ -262,13 +262,25 @@ async function route(req, res) {
       return method(res, ['GET', 'POST']);
 
     case 'operacao':
+      {
+      const [, sub, sid, sact] = segments(req);
       if (id && m === 'GET' && ['contratos','recebiveis','projetos','tarefas','notificacoes'].includes(id)) return json(res, 200, { itens: await block2.list(ctx, id) });
       if (id === 'contratos' && m === 'POST') return json(res, 201, await block2.finance(ctx, body));
       if (id === 'recebiveis' && m === 'POST') return json(res, 201, await block2.receivable(ctx, body));
       if (id === 'projetos' && m === 'POST') return json(res, 201, await block2.project(ctx, body));
       if (id === 'tarefas' && m === 'POST') return json(res, 201, await block2.task(ctx, body));
       if (id === 'notificacoes' && m === 'POST') return json(res, 201, await block2.notification(ctx, body));
+      if (sub === 'contratos' && sid && m === 'GET') return json(res, 200, await block2.getOne(ctx, 'contratos', sid));
+      if (sub === 'contratos' && sid && m === 'PATCH') return json(res, 200, await block2.updateContract(ctx, sid, body));
+      if (sub === 'recebiveis' && sid && sact === 'recebimentos' && m === 'POST') return json(res, 200, await block2.recordReceipt(ctx, sid, body));
+      if (sub === 'recebiveis' && sid && m === 'PATCH') return json(res, 200, await block2.updateReceivable(ctx, sid, body));
+      if (sub === 'projetos' && sid && m === 'GET') return json(res, 200, await block2.getOne(ctx, 'projetos', sid));
+      if (sub === 'projetos' && sid && m === 'PATCH') return json(res, 200, await block2.updateProject(ctx, sid, body));
+      if (sub === 'tarefas' && sid && m === 'PATCH') return json(res, 200, await block2.updateTask(ctx, sid, body));
+      if (sub === 'tarefas' && sid && sact === 'dependencias' && m === 'POST') return json(res, 200, await block2.dependency(ctx, sid, body));
+      if (sub === 'notificacoes' && sid && sact === 'lida' && m === 'POST') return json(res, 200, await block2.markNotificationRead(ctx, sid));
       return method(res, ['POST']);
+      }
 
     case 'pgfn':
       // /pgfn · /pgfn/catalogo · /pgfn/simular (sem gravar) · /pgfn/:id · /pgfn/:id/dividas · /pgfn/:id/calcular · /pgfn/:id/rating · /pgfn/:id/revisao

@@ -160,6 +160,7 @@
   <div class="corpo">
     <section class="comissao" id="f-comissao" hidden></section>
     <section class="agente" id="f-agente"></section>
+    <section class="tese" id="f-operacao" hidden></section>
 
     <section>
       <h3>Registrar</h3>
@@ -372,8 +373,21 @@
     $('f-passo').value = caso.nextStep || ''; $('f-prev').value = caso.expectedCloseDate ? String(caso.expectedCloseDate).slice(0, 10) : '';
     $('f-resp').innerHTML = membros.map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + '</option>'; }).join('');
     var eu = RV.usuario && RV.usuario.user; var meu = membros.filter(function (m) { return eu && m.name === eu.name; })[0]; if (meu) $('f-resp').value = meu.id;
-    renderComissao(); renderAgente(); renderLinha(); renderContatos(); renderPub(); renderEnr(); renderDiag(); renderHist(); acoesCard();
+    renderComissao(); renderAgente(); renderOperacao(); renderLinha(); renderContatos(); renderPub(); renderEnr(); renderDiag(); renderHist(); acoesCard();
     document.querySelectorAll('#ficha [data-write]').forEach(function (el) { if (!RV.pode('write')) { el.hidden = el.tagName === 'FORM'; el.disabled = true; } });
+  }
+  function renderOperacao() {
+    var el = $('f-operacao'), caso = atual.cliente.caso || {};
+    el.hidden = false; el.innerHTML = '<h3>Operação</h3><p class="muted">Contratos, recebíveis, projetos, tarefas e notificações vinculados à organização.</p><div class="grade2" id="f-op-dados"><div>Carregando…</div></div>';
+    Promise.all(['contratos','recebiveis','projetos','tarefas','notificacoes'].map(function (k) { return API('GET', '/api/v1/operacao/' + k).then(function (j) { return [k, j.itens || []]; }); }))
+      .then(function (all) {
+        var d = {}; all.forEach(function (x) { d[x[0]] = x[1]; });
+        var contratos = d.contratos.filter(function (x) { return !caso.id || String(x.tax_case_id || '') === String(caso.id); });
+        var rec = d.recebiveis.filter(function (x) { return !caso.id || String(x.tax_case_id || '') === String(caso.id); });
+        var projetos = d.projetos.filter(function (x) { return !caso.id || String(x.tax_case_id || '') === String(caso.id); });
+        var ids = projetos.map(function (x) { return String(x.id); }); var tarefas = d.tarefas.filter(function (x) { return ids.indexOf(String(x.project_id)) >= 0; });
+        $('f-op-dados').innerHTML = '<div class="card"><b>Contratos</b><div>' + contratos.length + '</div></div><div class="card"><b>Recebíveis</b><div>' + rec.length + ' · ' + RV.reais(rec.reduce(function (s, x) { return s + Number(x.amount_cents || 0); }, 0)) + '</div></div><div class="card"><b>Projetos</b><div>' + projetos.length + '</div></div><div class="card"><b>Tarefas</b><div>' + tarefas.filter(function (x) { return x.state !== 'done' && x.state !== 'cancelled'; }).length + ' abertas</div></div><div class="card"><b>Notificações</b><div>' + d.notificacoes.filter(function (x) { return !x.read_at; }).length + ' não lidas</div></div>';
+      }).catch(function (e) { el.innerHTML = '<h3>Operação</h3><p class="muted">Não foi possível carregar a operação: ' + esc(e.message || 'erro de leitura') + '</p>'; });
   }
 
   function salvarCaso(campos) {
