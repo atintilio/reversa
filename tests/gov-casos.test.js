@@ -19,7 +19,7 @@ async function user(email, name, orgId, role) {
   await sql`insert into organization_members (organization_id, user_id, role, status) values (${orgId}, ${u.id}, ${role}, 'active')`;
   return u.id;
 }
-const login = async (email) => cookieFrom(await call(H.login, { method: 'POST', body: { usuario: email, senha: SENHA } }));
+const login = async (email) => cookieFrom(await call(H.login, { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: email, senha: SENHA } }));
 const v1 = (path, opts = {}) => call(api, { ...opts, url: '/api/v1/' + path, query: opts.query || {} });
 const J = (r) => JSON.parse(r.body);
 const PREV = { baseServidoresAnual: 6000000, aposentados: 500, pensionistas: 100, valorMedioAposentadoria: 4000, valorMedioPensao: 2500, crp: { numero: 'C1', dataValidade: '2020-01-01' } };

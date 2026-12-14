@@ -10,7 +10,7 @@ let sql, api, H, master, socio, parceiroA, parceiroB, analistaA, cliA, cliArgus;
 const SENHA = 'Senha-forte-123';
 const v1 = (path, o = {}) => call(api, { ...o, url: '/api/v1/' + path, query: o.query || {} });
 const J = (r) => JSON.parse(r.body);
-const login = async (email, senha = SENHA) => cookieFrom(await call(H.login, { method: 'POST', body: { usuario: email, senha } }));
+const login = async (email, senha = SENHA) => cookieFrom(await call(H.login, { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: email, senha } }));
 async function user(email, orgId, role) {
   const u = (await sql`insert into users (email,email_normalized,name,password_hash,status) values (${email},${email},${email},${await bcrypt.hash(SENHA, 4)},'active') returning id`)[0];
   await sql`insert into organization_members (organization_id,user_id,role,status) values (${orgId},${u.id},${role},'active')`;

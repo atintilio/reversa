@@ -28,7 +28,7 @@ test.before(async () => {
     const hash = await bcrypt.hash('password-for-test', 4);
     const id = (await sql`insert into users (email,email_normalized,name,password_hash,status) values (${email},${email},'Equipe',${hash},'active') returning id`)[0].id;
     await sql`insert into organization_members (organization_id,user_id,role,status) values (${organization},${id},${role},'active')`;
-    return cookieFrom(await call(freshRequire('api/login'), { method: 'POST', body: { usuario: email, senha: 'password-for-test' } }));
+    return cookieFrom(await call(freshRequire('api/login'), { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: email, senha: 'password-for-test' } }));
   }
   staff = await login('staff@test.com', org, 'admin'); viewer = await login('viewer@test.com', org, 'viewer'); foreign = await login('other@test.com', other, 'admin');
   const r = await v1('taxpayers', { cookie: staff, method: 'POST', body: { cnpj: '11222333000181', legalName: 'Empresa Teste', taxRegime: 'Lucro Real' } });

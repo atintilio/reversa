@@ -18,7 +18,7 @@ test.before(async () => {
   admin = (await sql`insert into users(email,email_normalized,name,password_hash) values ('admin@example.test','admin@example.test','Admin',${hash}) returning id`)[0].id;
   victim = (await sql`insert into users(email,email_normalized,name,password_hash) values ('victim@example.test','victim@example.test','Victim',${hash}) returning id`)[0].id;
   await sql`insert into organization_members(organization_id,user_id,role) values (${orgA},${admin},'admin'),(${orgB},${victim},'owner')`;
-  cookie = cookieFrom(await call(load('api/login'), {method:'POST',body:{email:'admin@example.test',password:'Local-password-123'}}));
+  cookie = cookieFrom(await call(load('api/login'), {method:'POST',cookie:'rv_csrf=tok',body:{_csrf:'tok',email:'admin@example.test',password:'Local-password-123'}}));
 });
 test.after(async () => db.close());
 const route = (url, opts = {}) => call(load('api/v1/[...route].js'), {url,cookie,...opts});
@@ -45,13 +45,13 @@ test('suspender ou remover vínculo em A preserva sessão válida em B', async (
   assert.equal((await sql`select status from organization_members where organization_id=${orgB} and user_id=${victim}`)[0].status,'active');
 });
 test('login limita tentativas, normaliza conta e libera após expiração', async () => {
-  for(let i=0;i<20;i++) assert.equal((await call(load('api/login'),{method:'POST',body:{email:'admin@example.test',password:'wrong'}})).headers.location,'/login.html?erro=1');
-  const limited = await call(load('api/login'),{method:'POST',body:{email:' ADMIN@example.test ',password:'Local-password-123'}});
+  for(let i=0;i<20;i++) assert.equal((await call(load('api/login'),{method:'POST',cookie:'rv_csrf=tok',body:{_csrf:'tok',email:'admin@example.test',password:'wrong'}})).headers.location,'/login.html?erro=1');
+  const limited = await call(load('api/login'),{method:'POST',cookie:'rv_csrf=tok',body:{_csrf:'tok',email:' ADMIN@example.test ',password:'Local-password-123'}});
   assert.equal(limited.headers.location,'/login.html?erro=1');
   assert.equal(limited.headers['set-cookie'],undefined);
   assert.equal(limited.headers['retry-after'],'900');
   await sql`update auth_rate_limits set window_started=now()-interval '16 minutes'`;
-  assert.equal((await call(load('api/login'),{method:'POST',body:{email:'admin@example.test',password:'Local-password-123'}})).headers.location,'/ambiente.html');
+  assert.equal((await call(load('api/login'),{method:'POST',cookie:'rv_csrf=tok',body:{_csrf:'tok',email:'admin@example.test',password:'Local-password-123'}})).headers.location,'/ambiente.html');
 });
 test('erro real do banco ao revogar sessão faz rollback completo do reset', async () => {
   const token = 'local-reset-token-at-least-20-chars';
@@ -71,7 +71,7 @@ test('erro real do banco ao revogar sessão faz rollback completo do reset', asy
 test('login limita rajada concorrente por IP mesmo com contas diferentes', async () => {
   await sql`delete from auth_rate_limits`;
   const results = await Promise.all(Array.from({length:65}, (_,i) => call(load('api/login'), {
-    method:'POST',body:{email:`unknown${i}@example.test`,password:'wrong'},headers:{ip:'10.20.30.40'}
+    method:'POST',cookie:'rv_csrf=tok',body:{_csrf:'tok',email:`unknown${i}@example.test`,password:'wrong'},headers:{ip:'10.20.30.40'}
   })));
   assert.equal(results.filter(r=>r.headers['retry-after']==='900').length,5);
   assert.ok(results.every(r=>!r.headers['set-cookie']));

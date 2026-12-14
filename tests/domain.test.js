@@ -33,7 +33,7 @@ async function user(email, name, orgId, role, status = 'active') {
   return u.id;
 }
 async function login(email, senha = SENHA) {
-  return cookieFrom(await call(H.login, { method: 'POST', body: { usuario: email, senha } }));
+  return cookieFrom(await call(H.login, { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: email, senha } }));
 }
 const v1 = (path, opts = {}) => call(api, { ...opts, url: '/api/v1/' + path, query: opts.query || {} });
 const J = (r) => JSON.parse(r.body);
@@ -149,7 +149,7 @@ test('convite: admin convida, e-mail sai pelo Graph, convidado cria senha e entr
   assert.match(enviados.at(-1).message.body.content, /48 horas/);
   const lista = J(await v1('members', { cookie: admin })).members;
   assert.equal(lista.find((m) => m.email === 'Novo@Argus.com').status, 'invited');
-  assert.equal(cookieFrom(await call(H.login, { method: 'POST', body: { usuario: 'novo@argus.com', senha: 'qualquer' } })), '', 'conta pendente não entra');
+  assert.equal(cookieFrom(await call(H.login, { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'novo@argus.com', senha: 'qualquer' } })), '', 'conta pendente não entra');
   const token = link.searchParams.get('token');
   assert.equal((await call(H.reset, { method: 'POST', body: { token, password: 'Senha-do-novo-1', passwordConfirmation: 'Senha-do-novo-1' } })).statusCode, 204);
   const ck = await login('novo@argus.com', 'Senha-do-novo-1');
@@ -170,7 +170,7 @@ test('membros: sem auto-rebaixamento, sem remover o último admin, remoção rev
 });
 
 test('sessão legada administra a organização padrão, mas não grava análise sem autoria', async () => {
-  const leg = cookieFrom(await call(H.login, { method: 'POST', body: { usuario: 'andre', senha: 'senha-legada-1' } }));
+  const leg = cookieFrom(await call(H.login, { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'andre', senha: 'senha-legada-1' } }));
   const me = J(await v1('me', { cookie: leg }));
   assert.equal(me.role, 'owner'); assert.equal(me.user.legacy, true);
   assert.equal((await v1('analyses', { method: 'POST', cookie: leg, body: { taxpayer: { cnpj: CNPJ }, periodStart: '2024-01', teses } })).statusCode, 403);

@@ -10,6 +10,7 @@ test('comprovante sem avisos aparece na fila sem bloquear o diagnóstico', () =>
   const start = html.indexOf('  function renderFila()');
   const ctx = { fila: [{ nome: 'recibo.pdf', tipo: 'comprovante', lido: { competencia: '2022-01', erros: [] } }],
     ingesting: false, $: (() => { const nodes = {}; return (id) => nodes[id] ||= {}; })(),
+    dctfLegadaValidos: () => [], ehDctfLegada: () => false, erroMsg: e => (e && e.message) || String(e),
     efdValidos: () => [{}].slice(0, 0), esValidos: () => [], tecValidos: () => [], darfValidos: () => [],
     dctfValidos: () => [], pgdasValidos: () => [{}], comprovantesValidos: () => [{}],
     ehEs: () => false, ehTec: () => false, ehDarf: () => false, ehDctf: () => false, ehPgdas: () => false,
@@ -26,7 +27,7 @@ test('fila aguarda PDF, isola parser defeituoso e deduplica conteúdo', async ()
   const source = html.slice(start, html.indexOf('  function proximoMes', start));
   const controls = {}, fila = [], events = [];
   const ctx = {
-    fila, Promise, Uint8Array, TextEncoder, window: {}, MPG: null, ingesting: false,
+    fila, Promise, Uint8Array, TextEncoder, window: {}, MPG: null, ingesting: false, reprocessandoArmazenados: false, erroMsg: e => (e && e.message) || String(e),
     estado: { res: null, prev: null },
     $: id => controls[id] ||= {}, toast: msg => events.push(msg), renderFila() {}, limparResultado() {},
     ehZip: () => false, ehPdf: f => f.name.endsWith('.pdf'),

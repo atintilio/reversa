@@ -261,26 +261,32 @@ async function route(req, res) {
       if (action === 'lancamentos' && m === 'POST') return json(res, 200, await recoveryMonitor.entry(ctx, id, body));
       return method(res, ['GET', 'POST']);
 
-    case 'operacao':
-      {
-      const [, sub, sid, sact] = segments(req);
-      if (id && m === 'GET' && ['contratos','recebiveis','projetos','tarefas','notificacoes'].includes(id)) return json(res, 200, { itens: await block2.list(ctx, id) });
-      if (id === 'contratos' && m === 'POST') return json(res, 201, await block2.finance(ctx, body));
-      if (id === 'recebiveis' && m === 'POST') return json(res, 201, await block2.receivable(ctx, body));
-      if (id === 'projetos' && m === 'POST') return json(res, 201, await block2.project(ctx, body));
-      if (id === 'tarefas' && m === 'POST') return json(res, 201, await block2.task(ctx, body));
-      if (id === 'notificacoes' && m === 'POST') return json(res, 201, await block2.notification(ctx, body));
-      if (sub === 'contratos' && sid && m === 'GET') return json(res, 200, await block2.getOne(ctx, 'contratos', sid));
-      if (sub === 'contratos' && sid && m === 'PATCH') return json(res, 200, await block2.updateContract(ctx, sid, body));
-      if (sub === 'recebiveis' && sid && sact === 'recebimentos' && m === 'POST') return json(res, 200, await block2.recordReceipt(ctx, sid, body));
-      if (sub === 'recebiveis' && sid && m === 'PATCH') return json(res, 200, await block2.updateReceivable(ctx, sid, body));
-      if (sub === 'projetos' && sid && m === 'GET') return json(res, 200, await block2.getOne(ctx, 'projetos', sid));
-      if (sub === 'projetos' && sid && m === 'PATCH') return json(res, 200, await block2.updateProject(ctx, sid, body));
-      if (sub === 'tarefas' && sid && m === 'PATCH') return json(res, 200, await block2.updateTask(ctx, sid, body));
-      if (sub === 'tarefas' && sid && sact === 'dependencias' && m === 'POST') return json(res, 200, await block2.dependency(ctx, sid, body));
-      if (sub === 'notificacoes' && sid && sact === 'lida' && m === 'POST') return json(res, 200, await block2.markNotificationRead(ctx, sid));
-      return method(res, ['POST']);
+    case 'operacao': {
+      // /operacao/:colecao · /operacao/:colecao/:id · /operacao/:colecao/:id/:acao
+      const [, colecao, rid, acao] = segments(req);
+      const COLECOES = ['contratos', 'recebiveis', 'projetos', 'tarefas', 'notificacoes'];
+      if (!COLECOES.includes(colecao)) return json(res, 404, { error: { code: 'NOT_FOUND', message: 'Recurso operacional não encontrado.' } });
+      if (!rid) {
+        if (m === 'GET') return json(res, 200, { itens: await block2.list(ctx, colecao) });
+        if (m === 'POST') {
+          const criar = { contratos: block2.finance, recebiveis: block2.receivable, projetos: block2.project, tarefas: block2.task, notificacoes: block2.notification }[colecao];
+          return json(res, 201, await criar(ctx, body));
+        }
+        return method(res, ['GET', 'POST']);
       }
+      if (!acao) {
+        if (m === 'GET') return json(res, 200, await block2.getOne(ctx, colecao, rid));
+        if (m === 'PATCH' && colecao !== 'notificacoes') {
+          const atualizar = { contratos: block2.updateContract, recebiveis: block2.updateReceivable, projetos: block2.updateProject, tarefas: block2.updateTask }[colecao];
+          return json(res, 200, await atualizar(ctx, rid, body));
+        }
+        return method(res, colecao === 'notificacoes' ? ['GET'] : ['GET', 'PATCH']);
+      }
+      if (colecao === 'recebiveis' && acao === 'recebimentos' && m === 'POST') return json(res, 200, await block2.recordReceipt(ctx, rid, body));
+      if (colecao === 'tarefas' && acao === 'dependencias' && m === 'POST') return json(res, 200, await block2.dependency(ctx, rid, body));
+      if (colecao === 'notificacoes' && acao === 'lida' && m === 'POST') return json(res, 200, await block2.markNotificationRead(ctx, rid));
+      return json(res, 404, { error: { code: 'NOT_FOUND', message: 'Ação operacional não encontrada.' } });
+    }
 
     case 'pgfn':
       // /pgfn · /pgfn/catalogo · /pgfn/simular (sem gravar) · /pgfn/:id · /pgfn/:id/dividas · /pgfn/:id/calcular · /pgfn/:id/rating · /pgfn/:id/revisao

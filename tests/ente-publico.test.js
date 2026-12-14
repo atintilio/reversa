@@ -62,7 +62,7 @@ test('ENTE-003: cadastro de prefeitura guarda o grupo econômico; membros com CN
   const org = (await sql`select id from organizations order by created_at limit 1`)[0].id;
   const u = (await sql`insert into users (email, email_normalized, name, password_hash, status) values ('ana@a.com','ana@a.com','Ana', ${await bcrypt.hash('Senha-forte-123', 4)}, 'active') returning id`)[0];
   await sql`insert into organization_members (organization_id, user_id, role, status) values (${org}, ${u.id}, 'analyst', 'active')`;
-  const cookie = cookieFrom(await call(H.login, { method: 'POST', body: { usuario: 'ana@a.com', senha: 'Senha-forte-123' } }));
+  const cookie = cookieFrom(await call(H.login, { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'ana@a.com', senha: 'Senha-forte-123' } }));
   const v1 = (path, opts = {}) => call(api, { ...opts, url: '/api/v1/' + path, query: opts.query || {} });
   const J = (r) => JSON.parse(r.body);
   const r = await v1('taxpayers', { method: 'POST', cookie, body: { legalName: 'Prefeitura Municipal de Tupaciguara', cnpj: '18.260.489/0001-04', taxRegime: 'Ente público (RGPS)',

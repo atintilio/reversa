@@ -47,7 +47,7 @@ const eventos = async (tipo) => (await sql`select * from audit_events where even
 const linkDoUltimoEmail = () => new URL(enviados.at(-1).message.body.content.match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&'));
 
 test('AUTH-001 login válido cria sessão persistente e audita', async () => {
-  const r = await call(H['api/login'], { method: 'POST', body: { usuario: 'ana@argusprime.com.br', senha: SENHA } });
+  const r = await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'ana@argusprime.com.br', senha: SENHA } });
   assert.equal(r.statusCode, 303); assert.equal(r.headers.location, '/ambiente.html');
   assert.match(cookieFrom(r), /^rv_sessao=s1\./);
   assert.match(String(r.headers['set-cookie']), /HttpOnly; Secure; SameSite=Lax/);
@@ -56,8 +56,8 @@ test('AUTH-001 login válido cria sessão persistente e audita', async () => {
 });
 
 test('AUTH-002/003 senha errada e e-mail inexistente têm a mesma resposta', async () => {
-  const a = await call(H['api/login'], { method: 'POST', body: { email: 'ana@argusprime.com.br', password: 'errada' } });
-  const b = await call(H['api/login'], { method: 'POST', body: { email: 'ninguem@x.com', password: 'errada' } });
+  const a = await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', email: 'ana@argusprime.com.br', password: 'errada' } });
+  const b = await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', email: 'ninguem@x.com', password: 'errada' } });
   assert.equal(a.headers.location, '/login.html?erro=1'); assert.equal(b.headers.location, a.headers.location);
   assert.equal(a.headers['set-cookie'], undefined);
   const ev = await eventos('auth.login.failed');
@@ -66,7 +66,7 @@ test('AUTH-002/003 senha errada e e-mail inexistente têm a mesma resposta', asy
 });
 
 test('logout revoga a sessão e o catálogo deixa de responder', async () => {
-  const login = await call(H['api/login'], { method: 'POST', body: { usuario: 'ana@argusprime.com.br', senha: SENHA } });
+  const login = await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'ana@argusprime.com.br', senha: SENHA } });
   const ck = cookieFrom(login);
   assert.equal((await call(H['api/catalog/opportunities'], { cookie: ck })).statusCode, 200);
   const out = await call(H['api/logout'], { method: 'POST', cookie: ck });
@@ -79,7 +79,7 @@ test('logout revoga a sessão e o catálogo deixa de responder', async () => {
 test('catálogo exige sessão (401) e responde com sessão', async () => {
   const sem = await call(H['api/catalog/opportunities']);
   assert.equal(sem.statusCode, 401); assert.equal(JSON.parse(sem.body).error.code, 'UNAUTHENTICATED');
-  const ck = cookieFrom(await call(H['api/login'], { method: 'POST', body: { usuario: 'ana@argusprime.com.br', senha: SENHA } }));
+  const ck = cookieFrom(await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'ana@argusprime.com.br', senha: SENHA } }));
   const com = JSON.parse((await call(H['api/catalog/opportunities'], { cookie: ck, query: { risk: 'baixo' } })).body);
   assert.equal(com.version, 'database'); assert.equal(com.opportunities[0].id, 'T001');
 });
@@ -92,7 +92,7 @@ test('RESET-002 conta inexistente: 202 neutro e nenhum e-mail', async () => {
 });
 
 test('RESET-001/004/005..012 fluxo completo, token de uso único e revogação de sessões', async () => {
-  const sessao = cookieFrom(await call(H['api/login'], { method: 'POST', body: { usuario: 'ana@argusprime.com.br', senha: SENHA } }));
+  const sessao = cookieFrom(await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'ana@argusprime.com.br', senha: SENHA } }));
   const r = await call(H['api/auth/password/forgot'], { method: 'POST', body: { email: ' ANA@argusprime.com.br ' }, headers: { ip: '10.0.0.3' } });
   assert.equal(r.statusCode, 202);
   const link = linkDoUltimoEmail();
@@ -113,7 +113,7 @@ test('RESET-001/004/005..012 fluxo completo, token de uso único e revogação d
   assert.deepEqual([a.statusCode, b.statusCode].sort(), [204, 410], 'RESET-011: exatamente uma requisição vence');
   assert.equal((await call(H['api/auth/password/reset'], { method: 'POST', body: { token, password: 'Nova-senha-forte-1', passwordConfirmation: 'Nova-senha-forte-1' } })).statusCode, 410, 'RESET-007');
   assert.equal((await call(H['api/catalog/opportunities'], { cookie: sessao })).statusCode, 401, 'RESET-012: sessão anterior revogada');
-  const novo = await call(H['api/login'], { method: 'POST', body: { usuario: 'ana@argusprime.com.br', senha: 'Nova-senha-forte-1' } });
+  const novo = await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'ana@argusprime.com.br', senha: 'Nova-senha-forte-1' } });
   assert.equal(novo.headers.location, '/ambiente.html');
   assert.equal((await eventos('auth.password_reset.completed')).filter((e) => e.outcome === 'success').length, 1);
   assert.equal((await eventos('auth.password_reset.email_accepted')).length, 1);
@@ -150,15 +150,15 @@ test('RESET-014/015 rate limit por e-mail e por IP com resposta neutra', async (
 });
 
 test('legado: aceito dentro da data, recusado com flag "off" ou sem segredo', async () => {
-  const ok = await call(H['api/login'], { method: 'POST', body: { usuario: 'andre', senha: 'senha-legada-1' } });
+  const ok = await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'andre', senha: 'senha-legada-1' } });
   assert.equal(ok.headers.location, '/ambiente.html');
   const ck = cookieFrom(ok);
   assert.equal((await call(H['api/catalog/opportunities'], { cookie: ck })).statusCode, 200);
   process.env.LEGACY_AUTH_UNTIL = 'off';
-  assert.equal((await call(H['api/login'], { method: 'POST', body: { usuario: 'andre', senha: 'senha-legada-1' } })).headers.location, '/login.html?erro=1');
+  assert.equal((await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'andre', senha: 'senha-legada-1' } })).headers.location, '/login.html?erro=1');
   assert.equal((await call(H['api/catalog/opportunities'], { cookie: ck })).statusCode, 401);
   process.env.LEGACY_AUTH_UNTIL = '2020-01-01';
-  assert.equal((await call(H['api/login'], { method: 'POST', body: { usuario: 'andre', senha: 'senha-legada-1' } })).headers.location, '/login.html?erro=1');
+  assert.equal((await call(H['api/login'], { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'andre', senha: 'senha-legada-1' } })).headers.location, '/login.html?erro=1');
   process.env.LEGACY_AUTH_UNTIL = '2099-12-31';
 });
 

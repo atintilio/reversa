@@ -79,7 +79,7 @@ test.before(async () => {
     const hash = await bcrypt.hash('senha-de-teste', 4);
     const uid = (await sql`insert into users (email,email_normalized,name,password_hash,status) values (${email},${email},${email.split('@')[0]},${hash},'active') returning id`)[0].id;
     await sql`insert into organization_members (organization_id,user_id,role,status) values (${org},${uid},${role},'active')`;
-    return cookieFrom(await call(freshRequire('api/login'), { method: 'POST', body: { usuario: email, senha: 'senha-de-teste' } }));
+    return cookieFrom(await call(freshRequire('api/login'), { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: email, senha: 'senha-de-teste' } }));
   }
   master = await login('andre@argus.test', plat, 'owner'); analista = await login('analista@argus.test', plat, 'analyst');
   leitor = await login('leitor@argus.test', plat, 'viewer'); parceiro = await login('parceiro@x.test', parc, 'admin');

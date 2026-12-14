@@ -19,7 +19,7 @@ async function user(email, name, orgId, role) {
   return u.id;
 }
 async function login(email) {
-  return cookieFrom(await call(H.login, { method: 'POST', body: { usuario: email, senha: SENHA } }));
+  return cookieFrom(await call(H.login, { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: email, senha: SENHA } }));
 }
 const v1 = (path, opts = {}) => call(api, { ...opts, url: '/api/v1/' + path, query: opts.query || {} });
 const J = (r) => JSON.parse(r.body);

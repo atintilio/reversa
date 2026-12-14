@@ -41,7 +41,7 @@ test('TESES-003: perfil salvo pela API, filtrado às chaves conhecidas, devolvid
   const u = (await sql`insert into users (email, email_normalized, name, password_hash) values ('a@t.local','a@t.local','A', ${await bcrypt.hash('Senha-forte-123', 4)}) returning id`)[0];
   await sql`insert into organization_members (organization_id, user_id, role) values (${org}, ${u.id}, 'analyst')`;
   const tp = (await sql`insert into taxpayers (organization_id, legal_name, cnpj, cnpj_normalized) values (${org}, 'Cliente X', '11222333000181', '11222333000181') returning id`)[0];
-  const login = await call(require('../api/login'), { method: 'POST', body: { usuario: 'a@t.local', senha: 'Senha-forte-123' } });
+  const login = await call(require('../api/login'), { method: 'POST', cookie: 'rv_csrf=tok', body: { _csrf: 'tok', usuario: 'a@t.local', senha: 'Senha-forte-123' } });
   const cookie = cookieFrom(login);
   const v1 = require('../api/v1/[...route]');
   const r = await call(v1, { method: 'PATCH', url: `/api/v1/taxpayers/${tp.id}`, cookie, body: { taxRegime: 'Lucro Real', perfil: { comercio: true, st: false, invasor: true, folha: 'sim' } } });
