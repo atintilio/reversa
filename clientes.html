@@ -52,7 +52,7 @@
   <a class="voltar" href="/clientes.html">← Todos os clientes</a>
   <div class="cab">
     <div><h1 id="p-nome"></h1><p class="sub" id="p-sub"></p></div>
-    <div class="acoes"><a class="btn" id="p-pdf" href="#" download>Exportar relatório do CRM</a><a class="btn sec" id="p-crm" href="/crm.html">Abrir no CRM</a><a class="btn" id="p-novo-dti" href="/">Gerar novo DTI</a><button class="sec" id="p-editar" type="button" data-write hidden>Editar dados</button></div>
+    <div class="acoes"><a class="btn" id="p-pdf" href="#" download>Exportar relatório do CRM</a><button class="sec" id="p-rotulos" type="button">Ajustar classificação e baixar PDF</button><a class="btn sec" id="p-crm" href="/crm.html">Abrir no CRM</a><a class="btn" id="p-novo-dti" href="/">Gerar novo DTI</a><button class="sec" id="p-editar" type="button" data-write hidden>Editar dados</button></div>
   </div>
   <section class="card" aria-labelledby="t-fase">
     <h2 id="t-fase">Fase comercial</h2>
@@ -334,6 +334,41 @@
       $('link-autorizacao').appendChild(bt);
       RV.toast('Link gerado. Copie e envie ao Aprovador ou responsável pela empresa.'); carregarAutorizacoes();
     }).catch(function (err) { RV.toast(err.message); }).finally(function () { $('autorizacao-gerar').disabled = false; });
+  });
+  // Ajuste de classificação (provável / possível / remoto) antes do PDF do cliente. Cada alteração fica auditada no servidor.
+  var ROTULO_NOME = { provavel: 'Provável', possivel: 'Possível', remoto: 'Remoto' };
+  $('p-rotulos').addEventListener('click', function () {
+    var painel = $('p-rotulos-painel');
+    if (!painel) {
+      painel = document.createElement('section'); painel.id = 'p-rotulos-painel'; painel.setAttribute('aria-label', 'Classificação das teses no PDF do cliente');
+      $('p-rotulos').parentNode.parentNode.insertBefore(painel, $('p-rotulos').parentNode.nextSibling);
+    }
+    painel.hidden = false; painel.innerHTML = '<p class="muted">Carregando teses…</p>';
+    fetch('/api/v1/crm/clients/' + encodeURIComponent(id) + '/report-teses', { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error(j.error && j.error.message || 'Falha ao carregar as teses.'); }); return r.json(); })
+      .then(function (dados) {
+        if (!dados.teses.length) { painel.innerHTML = '<p class="muted">Nenhuma tese aplicável neste diagnóstico.</p>'; return; }
+        var linhas = dados.teses.map(function (t) {
+          var marcas = dados.rotulos.map(function (r) {
+            return '<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-tese="' + RV.esc(t.id) + '" data-rotulo="' + r + '"' + (r === t.rotuloPadrao ? ' checked' : '') + '> ' + ROTULO_NOME[r] + '</label>';
+          }).join('');
+          return '<tr><td>' + RV.esc(t.id) + '</td><td>' + RV.esc(t.nome) + '</td><td>' + (t.valor != null ? RV.reais(t.valor) : '—') + '</td><td>' + marcas + '</td></tr>';
+        }).join('');
+        painel.innerHTML = '<h3>Classificação no PDF do cliente</h3><p class="muted">Marque uma classificação por tese. Todas as teses aplicáveis entram no PDF.</p>' +
+          '<div class="tabela"><table><thead><tr><th>Tese</th><th>Nome</th><th>Valor potencial</th><th>Classificação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+          '<button type="button" class="mini" id="p-rotulos-baixar">Baixar PDF com estas classificações</button> <button type="button" class="mini sec" id="p-rotulos-fechar">Fechar</button>';
+        painel.addEventListener('change', function (e) {
+          var cb = e.target; if (!cb.dataset || !cb.dataset.tese) return;
+          painel.querySelectorAll('input[data-tese="' + cb.dataset.tese + '"]').forEach(function (o) { if (o !== cb) o.checked = false; });
+          if (!cb.checked) cb.checked = true;
+        });
+        $('p-rotulos-fechar').onclick = function () { painel.hidden = true; };
+        $('p-rotulos-baixar').onclick = function () {
+          var rotulos = {};
+          painel.querySelectorAll('input[data-tese]:checked').forEach(function (cb) { rotulos[cb.dataset.tese] = cb.dataset.rotulo; });
+          baixarRelatorio({ rotulos: rotulos }, 'Diagnostico-Cliente-' + (id || 'cliente') + '.pdf');
+        };
+      }).catch(function (err) { painel.innerHTML = ''; RV.toast(err.message); });
   });
   // Download do PDF por POST: o link de aprovação vai no corpo, nunca na URL.
   function baixarRelatorio(corpo, nomeArq, query) {

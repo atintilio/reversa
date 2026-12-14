@@ -164,6 +164,30 @@ test('CRM-008 exportar diagnóstico: PDF executivo completo e por grupo; outra o
   assert.equal((await v1('crm/clients/' + cliente + '/report', { cookie: outro })).statusCode, 404);
 });
 
+test('CRM-008b classificação editável no PDF do cliente: lista completa, valida entrada e audita cada alteração', async () => {
+  const lista = J(await v1('crm/clients/' + cliente + '/report-teses', { cookie: admin }));
+  assert.deepEqual(lista.rotulos, ['provavel', 'possivel', 'remoto']);
+  assert.ok(lista.teses.length > 0, 'diagnóstico sem teses aplicáveis');
+  assert.ok(lista.teses.every((t) => ['provavel', 'possivel', 'remoto'].includes(t.rotuloPadrao)));
+  const t = lista.teses[0];
+  const novoRotulo = t.rotuloPadrao === 'remoto' ? 'provavel' : 'remoto';
+  const antes = (await sql`select count(*)::int n from audit_events where event_type = 'crm.report.labels_changed'`)[0].n;
+  // Sem alteração não gera registro de alteração
+  const semMudanca = await v1('crm/clients/' + cliente + '/report', { cookie: admin, method: 'POST', body: { rotulos: { [t.id]: t.rotuloPadrao } } });
+  assert.equal(semMudanca.statusCode, 200);
+  assert.equal((await sql`select count(*)::int n from audit_events where event_type = 'crm.report.labels_changed'`)[0].n, antes);
+  const r = await v1('crm/clients/' + cliente + '/report', { cookie: admin, method: 'POST', body: { rotulos: { [t.id]: novoRotulo } } });
+  assert.equal(r.statusCode, 200);
+  assert.equal(Buffer.from(r.body, 'latin1').subarray(0, 5).toString(), '%PDF-');
+  const eventos = await sql`select metadata from audit_events where event_type = 'crm.report.labels_changed' order by created_at desc limit 1`;
+  assert.equal(eventos.length, 1);
+  const alt = eventos[0].metadata.alteracoes;
+  assert.deepEqual(alt.map((a) => [a.teseId, a.de, a.para]), [[t.id, t.rotuloPadrao, novoRotulo]]);
+  assert.equal((await v1('crm/clients/' + cliente + '/report', { cookie: admin, method: 'POST', body: { rotulos: { [t.id]: 'certo' } } })).statusCode, 400);
+  assert.equal((await v1('crm/clients/' + cliente + '/report', { cookie: admin, method: 'POST', body: { rotulos: { TXXX: 'remoto' } } })).statusCode, 400);
+  assert.equal((await v1('crm/clients/' + cliente + '/report-teses', { cookie: outro })).statusCode, 404);
+});
+
 test('CRM-009 falha do serviço externo vira 502 com mensagem clara', async () => {
   const orig = global.fetch;
   global.fetch = async () => { throw new TypeError('fetch failed'); };
