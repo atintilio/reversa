@@ -133,3 +133,21 @@ test('NFSE-C012 cada registro A100 casa com no máximo uma NFS-e', () => {
   assert.equal(r.resumo.confere, 1);
   assert.equal(r.resumo.nao_escriturada, 1);
 });
+
+// Adaptador do motor-creditos (A100 + 0150) para o contrato de efd.servicos. Dados sintéticos.
+test('servicosDeMotorEfd converte COD_PART em CNPJ pelo 0150 e preserva retenção ausente como null', () => {
+  const { servicosDeMotorEfd } = require('../lib/domain/cruz-nfse-efd.js');
+  const res = {
+    participantes0150: { 'P001': '11222333000181' },
+    a100: [
+      { linha: 7, chave: '', codPart: 'P001', codSit: '00', ser: '1', numDoc: '123', vlDoc: 1000, vlIss: 50, vlPisRet: 6.5, vlCofinsRet: null },
+      { linha: 9, chave: '', codPart: 'XX99', codSit: '00', ser: '', numDoc: '5', vlDoc: 10, vlIss: 0, vlPisRet: null, vlCofinsRet: null },
+    ],
+  };
+  const out = servicosDeMotorEfd(res);
+  assert.equal(out[0].cnpjPart, '11222333000181');
+  assert.equal(out[0].numero, '123');
+  assert.equal(out[0].vlPisRet, 6.5);
+  assert.equal(out[0].vlCofinsRet, null);
+  assert.equal(out[1].cnpjPart, null, 'participante sem 0150 fica sem CNPJ, não inventado');
+});

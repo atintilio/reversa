@@ -109,6 +109,7 @@
     '0111': { REC_BRU_NCUM_TRIB_MI: 1, REC_BRU_NCUM_NT_MI: 2, REC_BRU_NCUM_EXP: 3, REC_BRU_CUM: 4, REC_BRU_TOTAL: 5 },
     'M105': { NAT_BC_CRED: 1, CST_PIS: 2, VL_BC_PIS_TOT: 3, VL_BC_PIS_CUM: 4, VL_BC_PIS_NC: 5, VL_BC_PIS: 6 },
     '0140': { COD_EST: 1, NOME: 2, CNPJ: 3 },
+    '0150': { COD_PART: 1, NOME: 2, COD_PAIS: 3, CNPJ: 4, CPF: 5 },
     '0200': { COD_ITEM: 1, DESCR_ITEM: 2, UNID_INV: 5, TIPO_ITEM: 6, COD_NCM: 7, EX_IPI: 8 },
     'C010': { CNPJ: 1, IND_ESCRI: 2 },
     'C100': { IND_OPER: 1, IND_EMIT: 2, COD_PART: 3, COD_MOD: 4, COD_SIT: 5, SER: 6, NUM_DOC: 7, CHV_NFE: 8, DT_DOC: 9, DT_E_S: 10, VL_DOC: 11, VL_DESC: 13, VL_MERC: 15, VL_ICMS: 21, VL_PIS: 25, VL_COFINS: 26 },
@@ -335,6 +336,7 @@
     var linhas = texto.split(/\r?\n/);
     // arquivo transmitido (.txt do ReceitaNet) traz a assinatura PKCS#7 depois do |9999|: ela não é SPED
     for (var fim = 0; fim < linhas.length; fim++) if (linhas[fim].indexOf('|9999|') === 0) { linhas.length = fim + 1; break; }
+    var part0150 = {}; // COD_PART -> CNPJ do participante (registro 0150)
     var estab = null, estab0140 = null, doc = null, docTemItem = false, qtd9999 = null, c180 = null;
     var cadastro = {};   // "cnpj|cod" e "*|cod" -> {ncm, descr, exIpi, unid}
     var estabF = null;
@@ -415,6 +417,9 @@
           res.rateio[reg === 'M105' ? 'm105' : 'm505'].push({ natBcCred: f[q5.NAT_BC_CRED] || '', cst: f[q5.CST_PIS] || '', tot: cv(f[q5.VL_BC_PIS_TOT]), cum: cv(f[q5.VL_BC_PIS_CUM]), nc: cv(f[q5.VL_BC_PIS_NC]) });
         } else if (reg === '0140') {
           estab0140 = f[L['0140'].CNPJ] || null;
+        } else if (reg === '0150') {
+          var p0150 = L['0150'];
+          if (f[p0150.COD_PART]) part0150[f[p0150.COD_PART]] = f[p0150.CNPJ] || null;
         } else if (reg === '0200') {
           var z = L['0200'];
           var info = { ncm: soDigitos(f[z.COD_NCM]), descr: f[z.DESCR_ITEM] || '', exIpi: f[z.EX_IPI] || '', unid: f[z.UNID_INV] || '' };
@@ -508,7 +513,7 @@
           // A100 (Documento - NFS-e): campos oficiais VL_ISS, VL_BC_PIS, VL_PIS, VL_BC_COFINS, VL_COFINS.
           // CST e alíquota de PIS/COFINS NÃO existem no A100: estão nos itens A170 filhos (lidos abaixo).
           var aA = L.A100;
-          aNota = { linha: nLinha, estab: estabF, numDoc: f[aA.NUM_DOC] || '', data: (data(f[aA.DT_DOC]) || {}).iso || '',
+          aNota = { linha: nLinha, estab: estabF, chave: f[aA.CHV_NFSE] || '', codPart: f[aA.COD_PART] || '', codSit: f[aA.COD_SIT] || '', ser: f[aA.SER] || '', numDoc: f[aA.NUM_DOC] || '', data: (data(f[aA.DT_DOC]) || {}).iso || '',
             vlDoc: cv(f[aA.VL_DOC]), vlIss: cv(f[aA.VL_ISS]),
             bcPis: cv(f[aA.VL_BC_PIS]), vlPis: cv(f[aA.VL_PIS]),
             bcCofins: cv(f[aA.VL_BC_COFINS]), vlCofins: cv(f[aA.VL_COFINS]),
@@ -586,6 +591,7 @@
 
     res.blocoF = resumirBlocoF(F);
     res.a100 = F.a100;
+    res.participantes0150 = part0150;
     // vale-transporte já lançado como crédito no F100 (descrição): abatido da base da tese valeTransporte para não duplicar crédito já tomado
     res.vtApropriado = { base: 0, pis: 0, cofins: 0, lancamentos: 0 };
     F.f100.forEach(function (x) {
