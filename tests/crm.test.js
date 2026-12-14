@@ -196,3 +196,12 @@ test('CRM-009 falha do serviço externo vira 502 com mensagem clara', async () =
   assert.equal(r.statusCode, 502);
   assert.match(J(r).error.message, /indisponível/);
 });
+
+test('CRM-004 cruzamentos: rota devolve os cruzamentos sem fonte com motivo e isola outra organização', async () => {
+  const r = await v1('crm/clients/' + cliente + '/cruzamentos', { cookie: admin });
+  assert.equal(r.statusCode, 200);
+  const j = J(r);
+  assert.equal(j.cruzamentos.length, 8);
+  assert.ok(j.cruzamentos.every((c) => c.situacao === 'sem_fonte' && c.motivo));
+  assert.equal((await v1('crm/clients/' + cliente + '/cruzamentos', { cookie: outro })).statusCode, 404);
+});

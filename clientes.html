@@ -78,6 +78,11 @@
       <section class="card" aria-labelledby="t-hist"><h2 id="t-hist">Histórico</h2><ul class="hist" id="p-hist"></ul></section>
     </div>
   </div>
+  <section class="card" aria-labelledby="t-cruzamentos">
+    <h2 id="t-cruzamentos">Cruzamentos entre documentos</h2>
+    <p class="muted" style="font-size:13px">Compara números já lidos de documentos oficiais. Quando falta o documento de uma das fontes, o cruzamento aparece como sem fonte, com o motivo, e não gera diferença.</p>
+    <div id="p-cruzamentos" aria-live="polite"></div>
+  </section>
   <section class="card" aria-labelledby="t-compensacao">
     <h2 id="t-compensacao">Potencial de compensação</h2>
     <form id="p-compensacao">
@@ -268,11 +273,32 @@
     podeEscrever();
     carregarAutorizacoes();
   }
+  function carregarCruzamentos() {
+    var box = $('p-cruzamentos');
+    var rotulos = { sem_fonte: 'Sem fonte', confere: 'Confere', com_diferencas: 'Com diferenças', sem_dados: 'Sem itens comparáveis' };
+    return RV.api('GET', '/api/v1/crm/clients/' + encodeURIComponent(id) + '/cruzamentos').then(function (j) {
+      box.innerHTML = j.cruzamentos.map(function (c) {
+        var corpo;
+        if (c.situacao === 'sem_fonte') corpo = '<p class="muted">Motivo: ' + RV.esc(c.motivo) + '</p>';
+        else {
+          corpo = '<p class="muted">' + c.conferidos + ' item(ns) conferido(s); ' + c.diferencas.length + ' com diferença.' + (c.motivo ? ' ' + RV.esc(c.motivo) : '') + '</p>';
+          if (c.diferencas.length) corpo += '<ul>' + c.diferencas.map(function (d) {
+            return '<li><span class="mono">' + RV.esc(d.referencia) + '</span>: ' + RV.esc(d.situacao) +
+              (d.diferenca != null ? ' (diferença ' + RV.reais(Math.round(d.diferenca * 100)) + ')' : '') +
+              (d.avisos && d.avisos.length ? '<br><span class="muted">' + d.avisos.map(RV.esc).join(' ') + '</span>' : '') + '</li>';
+          }).join('') + '</ul>';
+        }
+        var avisos = (c.avisos || []).length ? '<ul class="muted">' + c.avisos.map(function (a) { return '<li>' + RV.esc(a) + '</li>'; }).join('') + '</ul>' : '';
+        return '<article><h3 style="font-size:15px;margin:12px 0 4px">' + RV.esc(c.nome) + ' · <strong>' + (rotulos[c.situacao] || RV.esc(c.situacao)) + '</strong></h3>' + corpo + avisos + '</article>';
+      }).join('');
+    }).catch(function (e) { box.textContent = 'Não foi possível carregar os cruzamentos: ' + e.message; });
+  }
   function carregarPasta() {
     $('v-pasta').hidden = false;
     var url = '/api/v1/taxpayers/' + encodeURIComponent(id);
     return RV.api('GET', url).then(function (j) {
       renderPasta(j);
+      carregarCruzamentos();
       return RV.api('GET', url + '/diagnostics').then(function (r) { renderVersoes(r.diagnostics); })
         .catch(function () { $('p-versoes').textContent = 'Não foi possível consultar as versões.'; });
     })

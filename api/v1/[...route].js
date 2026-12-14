@@ -195,6 +195,7 @@ async function route(req, res) {
       if (sub === 'tasks' && m === 'GET') return json(res, 200, await crm.tasks(ctx, query));
       if (sub === 'members' && m === 'GET') return json(res, 200, await crm.members(ctx));
       if (sub === 'clients' && sid && !sact && m === 'GET') return json(res, 200, await crm.client(ctx, sid));
+      if (sub === 'clients' && sid && sact === 'cruzamentos' && m === 'GET') return json(res, 200, await crm.cruzamentos(ctx, sid));
       if (sub === 'clients' && sid && sact === 'report-teses' && m === 'GET') return json(res, 200, await crm.reportTeses(ctx, sid));
       if (sub === 'clients' && sid && sact === 'report' && (m === 'GET' || m === 'POST')) {
         // POST leva o link de aprovação no corpo (o token nunca vai para a URL).
