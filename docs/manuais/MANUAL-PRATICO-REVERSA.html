@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title> </title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title"> </h1>
+</header>
+<h1 id="manual-prático-de-operação-do-reversa-tax">Manual prático de
+operação do Reversa Tax</h1>
+<p><strong>Para:</strong> equipe que usa o sistema no dia a dia.
+<strong>Versão de interface:</strong> indicada no canto inferior direito
+da tela (texto pequeno, ex.:
+<code>Reversa 2026.12.14-vedacoes</code>).</p>
+<h2 id="antes-de-começar">1. Antes de começar</h2>
+<ol type="1">
+<li>Entre com seu e-mail e senha. Não compartilhe senha, certificado ou
+token.</li>
+<li>Confira a organização e o seu perfil. Somente dono ou administrador
+aprova e envia.</li>
+<li>Confira a versão no canto da tela. Ela deve bater com a versão
+combinada para o trabalho do dia.</li>
+</ol>
+<h2 id="passo-a-passo">2. Passo a passo</h2>
+<h3 id="passo-1-cadastrar-ou-abrir-o-cliente">Passo 1 — Cadastrar ou
+abrir o cliente</h3>
+<ul>
+<li>Menu <strong>Clientes</strong>: pesquise por razão social ou
+CNPJ.</li>
+<li>Confira regime, estabelecimentos e período antes de enviar
+arquivos.</li>
+</ul>
+<h3 id="passo-2-enviar-os-documentos">Passo 2 — Enviar os
+documentos</h3>
+<ul>
+<li>Envie EFD-Contribuições, EFD ICMS/IPI, ECD, ECF, PGDAS-D, DCTFWeb,
+eSocial, EFD-Reinf e comprovantes.</li>
+<li><strong>Não envie duplicatas.</strong> Se houver original e
+retificadora, mantenha a versão correta.</li>
+<li>Aguarde o reconhecimento e leia os avisos: CNPJ, competência e tipo
+do documento.</li>
+<li>Documento que não existe continua como <strong>pendência</strong>.
+Não invente valor no lugar dele.</li>
+</ul>
+<h3 id="passo-3-gerar-o-dti-diagnóstico">Passo 3 — Gerar o DTI
+(diagnóstico)</h3>
+<ol type="1">
+<li>Clique em <strong>Gerar novo DTI</strong>.</li>
+<li>Escolha documentos e competências.</li>
+<li>Confira, por tese: tributo, competência, base, memória de cálculo e
+fonte.</li>
+<li>O IRRF aparece como <strong>estimativa</strong>, com coluna própria.
+Não trate como valor comprovado.</li>
+<li>Exporte em PDF pelo botão <strong>Gerar DTI em PDF</strong>.</li>
+</ol>
+<blockquote>
+<p>O DTI é diagnóstico. Ele não autoriza pedido de restituição,
+retificação ou compensação. No rodapé do PDF, uma nota indica que as
+vedações de compensação e os valores serão comprovados na fase de
+dossiê.</p>
+</blockquote>
+<h3 id="passo-4-revisar-cada-oportunidade">Passo 4 — Revisar cada
+oportunidade</h3>
+<ul>
+<li>Confira fundamento, valor e documento de origem.</li>
+<li>Se o valor não tiver documento, marque como pendente. Não aprove sem
+prova.</li>
+</ul>
+<h3 id="passo-5-comprovar-dossiê">Passo 5 — Comprovar (dossiê)</h3>
+<ul>
+<li>Para aprovar uma oportunidade, anexe os documentos originais no
+dossiê do cliente.</li>
+<li>Informe: arquivos (hash), fundamento, memória de cálculo e
+conciliação.</li>
+<li>O sistema recusa a aprovação sem essas informações ou se o original
+não estiver no dossiê.</li>
+</ul>
+<h3 id="passo-6-autorizar-e-enviar-somente-dono-ou-administrador">Passo
+6 — Autorizar e enviar (somente dono ou administrador)</h3>
+<ol type="1">
+<li>Quem prepara o pedido <strong>não</strong> pode autorizá-lo.</li>
+<li>Ao autorizar, o conteúdo fica travado. Se algo mudar, é preciso
+autorizar de novo.</li>
+<li>O envio exige canal oficial habilitado. Se não houver canal, o
+sistema recusa e nada é enviado.</li>
+<li>Em envio assistido (PER/DCOMP Web), envie pelo portal e registre o
+número do protocolo no sistema.</li>
+</ol>
+<h3 id="passo-7-acompanhar">Passo 7 — Acompanhar</h3>
+<ul>
+<li>Registre protocolo, resposta da Receita e utilização do
+crédito.</li>
+<li>Não some valores de estados diferentes (potencial, aprovado,
+recebido).</li>
+</ul>
+<h2 id="cuidados-importantes">3. Cuidados importantes</h2>
+<ul>
+<li><strong>Estimativas</strong> (ex.: IRRF) precisam de comprovante
+antes de virar crédito.</li>
+<li><strong>Limite mensal</strong> de crédito judicial: ainda sem
+definição. Não aplique percentual por conta própria.</li>
+<li><strong>Crédito judicial</strong>: consulte o responsável antes de
+compensar. O guia da Receita exige trânsito em julgado.</li>
+<li><strong>Débitos vedados</strong> (ex.: estimativa de IRPJ/CSLL,
+Dívida Ativa, débito já compensado sem homologação) não podem ser
+compensados.</li>
+<li><strong>Previdenciário × não previdenciário</strong>: a compensação
+cruzada depende da data de obrigatoriedade da DCTF Web de cada
+empresa.</li>
+</ul>
+<h2 id="o-que-o-reversa-ainda-não-faz">4. O que o Reversa ainda não
+faz</h2>
+<ul>
+<li>Não lê XML de nota fiscal para calcular crédito (só guarda e
+confere).</li>
+<li>Não cruza automaticamente EFD, XML e ECD.</li>
+<li>Não associa sozinho documentos a teses.</li>
+<li>Não envia nada à Receita sem canal oficial habilitado.</li>
+</ul>
+<h2 id="quando-algo-der-errado">5. Quando algo der errado</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mensagem</th>
+<th>O que fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DOSSIER_EVIDENCE_REQUIRED</code></td>
+<td>Complete fundamento, memória, conciliação e documentos.</td>
+</tr>
+<tr class="even">
+<td><code>DOSSIER_DOCUMENT_NOT_FOUND</code></td>
+<td>Envie o original ao dossiê do mesmo cliente.</td>
+</tr>
+<tr class="odd">
+<td><code>CANAL_NAO_HABILITADO</code></td>
+<td>Nada foi enviado. Use o canal assistido ou aguarde habilitação.</td>
+</tr>
+<tr class="even">
+<td><code>RESULTADO_INCERTO</code></td>
+<td>Confira no portal oficial antes de tentar de novo.</td>
+</tr>
+<tr class="odd">
+<td><code>CONTEUDO_ALTERADO</code></td>
+<td>Autorize o pedido novamente.</td>
+</tr>
+<tr class="even">
+<td><code>AUTORIZACAO_EXPIRADA</code></td>
+<td>Autorize de novo.</td>
+</tr>
+<tr class="odd">
+<td>503 <code>DOCUMENT_STORAGE_UNAVAILABLE</code></td>
+<td>Avise o administrador: o armazenamento de documentos não está
+configurado.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checklist-de-encerramento">6. Checklist de encerramento</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Documentos reconhecidos, sem
+duplicidade relevante.</label></li>
+<li><label><input type="checkbox" />Regime e competências
+conferidos.</label></li>
+<li><label><input type="checkbox" />DTI exportado em PDF, com a nota de
+diagnóstico preliminar.</label></li>
+<li><label><input type="checkbox" />Cada oportunidade aprovada tem prova
+no dossiê.</label></li>
+<li><label><input type="checkbox" />Pedidos autorizados por quem não os
+preparou.</label></li>
+<li><label><input type="checkbox" />Protocolos registrados.</label></li>
+<li><label><input type="checkbox" />Próxima ação
+registrada.</label></li>
+</ul>
+</body>
+</html>

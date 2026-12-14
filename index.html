@@ -3013,5 +3013,16 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
   aplicar(lerModo(), false);
 })();
 </script>
+<!-- Controle de versão: atualizar REVERSA_VERSAO a cada publicação -->
+<script>
+(function () {
+  var REVERSA_VERSAO = '2026.12.14-vedacoes';
+  var el = document.createElement('div');
+  el.id = 'reversa-versao';
+  el.textContent = 'Reversa ' + REVERSA_VERSAO;
+  el.setAttribute('style', 'position:fixed;right:6px;bottom:2px;font:9px/1.2 system-ui,sans-serif;color:#8a8a8a;opacity:.7;z-index:9999;pointer-events:none;');
+  document.body.appendChild(el);
+})();
+</script>
 </body>
 </html>

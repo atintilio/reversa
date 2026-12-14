@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title> </title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title"> </h1>
+</header>
+<h1 id="manual-técnico-do-reversa-tax">Manual técnico do Reversa
+Tax</h1>
+<p><strong>Versão do documento:</strong> 2026.12.14 (acompanha a versão
+de interface <code>2026.12.14-vedacoes</code>) <strong>Escopo:</strong>
+arquitetura, módulos, fluxo de dados, regras implementadas e lacunas
+conhecidas.</p>
+<h2 id="o-que-o-sistema-faz">1. O que o sistema faz</h2>
+<p>O Reversa lê os arquivos fiscais e documentos de um cliente, calcula
+oportunidades tributárias por tese, leva cada oportunidade por uma
+revisão humana, exige comprovação documental antes de qualquer execução
+oficial e controla o envio autorizado de pedidos (PER/DCOMP).</p>
+<p>Não há envio automático à Receita. Toda transmissão exige autorização
+de um usuário com papel de dono ou administrador, com segregação (quem
+prepara não autoriza) e canal oficial habilitado.</p>
+<h2 id="arquitetura">2. Arquitetura</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Camada</th>
+<th>Onde está</th>
+<th>Função</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Interface</td>
+<td><code>index.html</code></td>
+<td>Tela de clientes, DTI, DOCI, documentos, execução. Geração do PDF do
+DTI (<code>GeradorMemoria</code>).</td>
+</tr>
+<tr class="even">
+<td>API</td>
+<td><code>api/v1/[...route].js</code></td>
+<td>Rotas REST: <code>taxpayers</code>, <code>analyses</code>,
+<code>dashboard</code>, <code>transmissoes</code> e demais.</td>
+</tr>
+<tr class="odd">
+<td>Domínio</td>
+<td><code>lib/domain/</code></td>
+<td>Regras de negócio: <code>tax.js</code> (análises e revisão),
+<code>transmissao.js</code> (autorização e envio),
+<code>client-authorizations.js</code>, <code>crm.js</code>,
+<code>execucao.js</code>.</td>
+</tr>
+<tr class="even">
+<td>Motores</td>
+<td><code>motor-*.js</code> (raiz)</td>
+<td>Leitura e cálculo por fonte: EFD-Contribuições e ICMS/IPI, ECD, ECF,
+eSocial, PGDAS-D, DCTFWeb, DARF, comprovantes, PER/DCOMP.</td>
+</tr>
+<tr class="odd">
+<td>Leiautes</td>
+<td><code>lib/sped/leiautes/</code></td>
+<td>Catálogos de posição de campos gerados por
+<code>scripts/gera-leiautes-motor.js</code>.</td>
+</tr>
+<tr class="even">
+<td>Documentos</td>
+<td><code>lib/document-store.js</code>,
+<code>lib/document-inventory.js</code></td>
+<td>Armazenamento por organização, cliente e SHA-256; inventário e
+classificação.</td>
+</tr>
+<tr class="odd">
+<td>Dossiê</td>
+<td><code>lib/dossier.js</code></td>
+<td>Vínculo de evidências às linhas de oportunidade.</td>
+</tr>
+<tr class="even">
+<td>Banco</td>
+<td><code>lib/db.js</code>, <code>migrations</code></td>
+<td>PostgreSQL em produção; PGlite nos testes. Migrations aplicadas não
+são alteradas.</td>
+</tr>
+</tbody>
+</table>
+<p>Variável obrigatória para documentos:
+<code>REVERSA_DOCUMENT_ROOT</code> (caminho absoluto, fora do
+repositório). Sem ela o armazenamento responde 503
+<code>DOCUMENT_STORAGE_UNAVAILABLE</code>.</p>
+<h2 id="motores-de-cálculo">3. Motores de cálculo</h2>
+<h3 id="piscofins-motor-creditos.js">3.1 PIS/COFINS —
+<code>motor-creditos.js</code></h3>
+<ul>
+<li>Fonte primária: <strong>EFD-Contribuições</strong>. Registros lidos
+com o leiaute oficial (catálogo JSON) e, para os registros ausentes do
+catálogo, uma tabela de reserva (<code>LEIAUTE_LEGADO</code>) usada
+apenas como fallback.</li>
+<li>Teses com dados atuais: exclusão do ICMS da base (tema 69),
+monofásicos, insumos, tema 118 (exclusão do ISS, calculado por documento
+a partir de A100 e A170), retenções (A100, campos 19 e 20), serviços
+essenciais (A170 com CST 50 a 66), IRRF estimado (ver 3.4).</li>
+<li>Pendente: registros F500, F510, F550 e F560 existem só na tabela de
+reserva e não foram conferidos contra o guia oficial vigente.</li>
+</ul>
+<h3 id="ecd-ecf-icmsipi-esocial-pgdas-d-dctfweb">3.2 ECD, ECF, ICMS/IPI,
+eSocial, PGDAS-D, DCTFWeb</h3>
+<ul>
+<li><strong>ECD</strong> (<code>motor-ecd.js</code>): saldo federal e
+cruzamento de inventário; não cruza ainda com créditos de
+PIS/COFINS.</li>
+<li><strong>ECF</strong> (<code>motor-ecf.js</code>): IRPJ/CSLL; aparece
+no grupo interno, não no DTI do cliente.</li>
+<li><strong>EFD ICMS/IPI</strong> (<code>motor-efd-icms.js</code>): CIAP
+e apuração; fonte para o cruzamento por CFOP.</li>
+<li><strong>eSocial</strong> (<code>motor-esocial.js</code>):
+previdenciário, com leitor XML próprio.</li>
+<li><strong>PGDAS-D</strong>, <strong>DCTFWeb</strong>,
+<strong>DARF</strong>: motores próprios.</li>
+</ul>
+<h3 id="xml-de-nota-fiscal-nf-enfs-e">3.3 XML de nota fiscal
+(NF-e/NFS-e)</h3>
+<ul>
+<li>Os XML são armazenados e inventariados, mas <strong>ainda não são
+lidos para calcular crédito</strong>. Essa é a principal lacuna de
+cruzamento.</li>
+</ul>
+<h3 id="irrf-retido-na-fonte-estimativa">3.4 IRRF retido na fonte —
+estimativa</h3>
+<ul>
+<li><code>retencaoIrAdm</code> em <code>motor-creditos.js</code>: base =
+VL_DOC das notas tomadas (A100, IND_OPER 0), alíquota
+<strong>1,5%</strong>.</li>
+<li><strong>Premissa não verificada</strong> na legislação vigente.
+Marcada como estimativa no próprio cálculo e na interface.</li>
+</ul>
+<h2 id="regras-de-compensação-novas-ainda-não-commitadas">4. Regras de
+compensação (novas, ainda não commitadas)</h2>
+<p>Derivadas do guia oficial da Receita “Créditos e débitos que não
+podem ser informados em declaração de compensação” (v21/07/2025):</p>
+<ul>
+<li><code>lib/domain/vedacoes-compensacao-completas.js</code>: 18
+vedações de crédito (1.1 a 1.18) e 14 de débito (2.1 a 2.14). Cada item
+retorna <code>veda</code>, <code>nao_veda</code> ou
+<code>verificar</code>. Sem dado suficiente, o status é
+<code>verificar</code>; nunca se presume vedação.</li>
+<li><code>lib/domain/compensacao-cruzada.js</code>: tabela de
+compatibilidade previdenciário × não previdenciário (16 combinações,
+seção 3 do guia), com a regra do CPRB.</li>
+<li><code>lib/domain/vedacoes-compensacao.js</code>: versão reduzida,
+mantida para os testes da seção de débitos.</li>
+</ul>
+<p><strong>Uso:</strong> somente no dossiê. O DTI não aplica essas
+regras e exibe uma nota de diagnóstico preliminar.</p>
+<p><strong>Pendente:</strong> o limite mensal (itens 1.17 e 2.14, art.
+74-A da Lei 9.430/1996, Portaria MF 14/2024). O percentual não consta do
+guia lido e não foi presumido. A definição está agendada para revisão em
+10 dias.</p>
+<p><strong>Divergência a resolver:</strong> a premissa de crédito
+judicial compensável antes do trânsito em julgado não é compatível com o
+item 1.9 do guia (art. 170-A do CTN). Não foi implementada.</p>
+<h2 id="fluxo-de-revisão-e-aprovação-libdomaintax.js">5. Fluxo de
+revisão e aprovação — <code>lib/domain/tax.js</code></h2>
+<ol type="1">
+<li>Análise salva com estado: <code>recoverable_pending_approval</code>,
+<code>potential_to_validate</code>, <code>risk_to_regularize</code>,
+<code>not_applicable</code>.</li>
+<li>Aprovação (<code>POST /api/v1/analyses/:id/review</code>):
+<ul>
+<li>somente administrador aprova;</li>
+<li>exige <code>prova</code> com <code>arquivos</code> (SHA-256
+existentes no dossiê do mesmo cliente), <code>fundamento</code>,
+<code>memoria</code> e <code>conciliacao</code>;</li>
+<li>sem prova: <code>400 DOSSIER_EVIDENCE_REQUIRED</code>;</li>
+<li>documento inexistente:
+<code>400 DOSSIER_DOCUMENT_NOT_FOUND</code>.</li>
+</ul></li>
+<li>Cada aprovação grava evento em <code>tax_review_events</code>.</li>
+</ol>
+<p><strong>Lacuna:</strong> o sistema não associa automaticamente
+documentos a teses. Não há mapa tese → documentos obrigatórios.</p>
+<h2 id="transmissão-libdomaintransmissao.js">6. Transmissão —
+<code>lib/domain/transmissao.js</code></h2>
+<p>Sequência obrigatória:</p>
+<ol type="1">
+<li><code>preparar</code> (cria pedido com hash do conteúdo, por
+qualquer usuário autenticado).</li>
+<li><code>autorizar</code> (somente dono ou administrador; quem preparou
+não pode autorizar, com <code>TRANSMISSAO_SEGREGACAO=1</code>; o hash
+autorizado deve ser igual ao atual).</li>
+<li><code>enviar</code> (exige autorização válida, não revogada e não
+expirada; conteúdo inalterado; canal oficial habilitado).</li>
+</ol>
+<p>Estados de falha e proteção: - <code>CANAL_NAO_HABILITADO</code>:
+nada é enviado. - <code>RESULTADO_INCERTO</code>: nova tentativa
+bloqueada até conferência no canal oficial. - <code>JA_ENVIADA</code>:
+impede envio duplicado. - Canal <strong>assistido</strong> (PER/DCOMP
+Web): o sistema não envia; o aprovador envia pelo portal e registra o
+protocolo (<code>PROTOCOLO_DUPLICADO</code> impede reuso).</p>
+<p><strong>Estado atual:</strong> nenhum canal automático está
+habilitado em produção.</p>
+<h2 id="testes">7. Testes</h2>
+<ul>
+<li>Suíte: <code>node --test tests/*.test.js</code> (≈ 555 testes; 7
+ignorados).</li>
+<li>Ponta a ponta com dados sintéticos:
+<code>tests/fluxo-ponta-a-ponta.test.js</code> (EFD sintético → motor →
+análise → aprovação com prova → gates de transmissão). <strong>Não
+cobre</strong> a tela do DTI no navegador nem a retificação.</li>
+<li>Nenhum teste usa dado real de cliente.</li>
+</ul>
+<h2 id="lacunas-conhecidas">8. Lacunas conhecidas</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Situação</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Leitura de XML de NF-e/NFS-e para cálculo</td>
+<td>Não implementada</td>
+</tr>
+<tr class="even">
+<td>Cruzamento EFD × XML × ECD por chave e competência</td>
+<td>Não implementado</td>
+</tr>
+<tr class="odd">
+<td>Mapa tese → documentos obrigatórios</td>
+<td>Não implementado</td>
+</tr>
+<tr class="even">
+<td>Vedações no fluxo de dossiê</td>
+<td>Módulos prontos; ligação em <code>tax.js</code> pendente</td>
+</tr>
+<tr class="odd">
+<td>Limite mensal (1.17, 2.14)</td>
+<td>Percentual não definido</td>
+</tr>
+<tr class="even">
+<td>F500/F510/F550/F560</td>
+<td>Não conferidos com guia oficial vigente</td>
+</tr>
+<tr class="odd">
+<td>XLSX de resumo</td>
+<td>Lista teses só por PIS/COFINS</td>
+</tr>
+<tr class="even">
+<td>Retificação</td>
+<td>Sem teste de integração</td>
+</tr>
+<tr class="odd">
+<td>Publicação na VPS</td>
+<td>Pendente de implantação e confirmação do commit instalado</td>
+</tr>
+</tbody>
+</table>
+<h2 id="procedimento-antes-de-produção">9. Procedimento antes de
+produção</h2>
+<ol type="1">
+<li>Suíte completa verde.</li>
+<li>Migrations aplicadas sem alteração de migrations antigas.</li>
+<li>Commit instalado confirmado no servidor e serviço reiniciado.</li>
+<li><code>/api/health</code> respondendo.</li>
+<li>Reprocessamento dos diagnósticos somente após 1 a 4.</li>
+</ol>
+<p>Referência: <code>deploy/ROTEIRO.md</code>. Publicar no GitHub não
+equivale a implantar na VPS.</p>
+</body>
+</html>
