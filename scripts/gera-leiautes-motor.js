@@ -11,9 +11,9 @@ const path = require('path');
 const DIR = path.join(__dirname, '..', 'lib', 'sped', 'leiautes');
 
 // Registros que cada motor usa (a lista vem do motor; se o motor ler outro registro, acrescentar aqui).
-const CONTRIB = ['0000', '0110', '0111', 'M105', 'M505', '0140', '0200', 'C010', 'C100', 'C170', 'C180', 'C181', 'C185',
+const CONTRIB = ['0000', '0110', '0111', 'M105', 'M505', '0140', '0200', 'C010', 'A010', 'A100', 'A170', 'C100', 'C170', 'C180', 'C181', 'C185',
   'M100', 'M500', 'F010', 'F100', 'F120', 'F130', 'F150', 'M200', 'M210', 'M600', 'M610', '1100', '1500', '9999'];
-const ICMS = ['0000', '0150', '0200', 'C100', 'C170', 'C190', 'C197', 'E100', 'E110', 'E111', 'E116', 'H010'];
+const ICMS = ['0000', '0150', '0200', 'C100', 'C170', 'C190', 'C197', 'E100', 'E110', 'E111', 'E116', 'H010', 'G001', 'G125'];
 
 // Tradução: nome interno usado pelo motor -> nome oficial do catálogo.
 // Só o NOME DA CHAVE muda; a posição (índice) é a do catálogo. O que o motor grava na saída

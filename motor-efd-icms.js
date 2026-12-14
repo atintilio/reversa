@@ -43,7 +43,7 @@
     'E116': ['REG', 'COD_OR', 'VL_OR', 'DT_VCTO', 'COD_REC', 'NUM_PROC', 'IND_PROC', 'PROC', 'TXT_COMPL', 'MES_REF'],
     'H010': ['REG', 'COD_ITEM', 'UNID', 'QTD', 'VL_UNIT', 'VL_ITEM', 'IND_PROP', 'COD_PART', 'TXT_COMPL', 'COD_CTA', 'VL_ITEM_IR'],
     'G001': ['REG', 'IND_MOV'],
-    'G125': ['REG', 'COD_IND_BEM', 'DT_MOV', 'TIPO_MOV', 'VL_IMOB_ICMS', 'VL_IMOB_ICMS_REC', 'COF', 'NUM_PARC', 'VL_PARC_PASS_A_CREDITAR', 'VL_PARC_APROP']
+    'G125': ['REG', 'COD_IND_BEM', 'DT_MOV', 'TIPO_MOV', 'VL_IMOB_ICMS_OP', 'VL_IMOB_ICMS_ST', 'VL_IMOB_ICMS_FRT', 'VL_IMOB_ICMS_DIF', 'NUM_PARC', 'VL_PARC_PASS']
   };
 
   var LEIAUTE_CATALOGO = (typeof module !== 'undefined' && module.exports)

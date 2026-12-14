@@ -60,8 +60,8 @@ test('ECF-CAT-002 lerEcf lê período M030 (DT_INI, DT_FIN, PER_APUR)', () => {
   const r = M.lerEcf(ecfFixture(), 'teste.ecf');
   assert.equal(r.periodos.length, 1, 'deve ter 1 período M030');
   const per = r.periodos[0];
-  assert.equal(per.ini, '20240101', 'DT_INI do M030');
-  assert.equal(per.fin, '20240331', 'DT_FIN do M030');
+  assert.equal(per.ini, '2024-01-01', 'DT_INI do M030');
+  assert.equal(per.fin, '2024-03-31', 'DT_FIN do M030');
   assert.equal(per.cod, 'T01',      'PER_APUR do M030');
   assert.equal(per.bloco, 'M030',   'bloco deve ser M030');
 });

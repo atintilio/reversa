@@ -85,6 +85,7 @@
   var FIM_TRI = ['0331', '0630', '0930', '1231']; // mmdd; combina com e.ano para formar aaaammdd
   // ECF usa aaaammdd; extrai ano e mês, retorna último dia do mês seguinte (vencimento estimado)
   function fimMesSeguinte(dtFin) { // aaaammdd → 'aaaa-mm-dd' do último dia do mês seguinte
+    dtFin = String(dtFin || '').replace(/\D/g, ''); // aceita aaaammdd (bruto) ou aaaa-mm-dd (ISO)
     var ano = +dtFin.slice(0, 4), mes = +dtFin.slice(4, 6);
     // Date.UTC(ano, mes+1, 0): mês mes+1 em índice 0-based = mes seguinte 1-based; dia 0 = último dia anterior
     var d = new Date(Date.UTC(ano, mes + 1, 0));
@@ -164,7 +165,7 @@
         else if (forma.regimes.length > 1) out.avisos.push('ECF informa enquadramento combinado (' + forma.texto + '); a forma por período precisa ser conferida antes de atribuir regime a cada competência.');
       } else if (reg === 'M030' || reg === 'N030') {
         // M030/N030: pos2=DT_INI | pos3=DT_FIN | pos4=PER_APUR
-        out.periodos.push({ cod: f[p(reg, 'PER_APUR', 4)] || '', ini: f[p(reg, 'DT_INI', 2)] || '', fin: f[p(reg, 'DT_FIN', 3)] || '', bloco: reg });
+        out.periodos.push({ cod: f[p(reg, 'PER_APUR', 4)] || '', ini: dataSped(f[p(reg, 'DT_INI', 2)]), fin: dataSped(f[p(reg, 'DT_FIN', 3)]), bloco: reg });
       } else if (reg === 'M300' || reg === 'M350') {
         // M300/M350: pos2=CODIGO | pos3=DESCRICAO | pos4=TIPO_LANCAMENTO | pos5=IND_RELACAO | pos6=VALOR
         var codigo = f[p(reg, 'CODIGO', 2)] || '', desc = (f[p(reg, 'DESCRICAO', 3)] || '').trim(), tipo = (f[p(reg, 'TIPO_LANCAMENTO', 4)] || '').trim().toUpperCase(), valor = num(f[p(reg, 'VALOR', 6)]);

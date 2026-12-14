@@ -122,9 +122,8 @@
     'M500': { COD_CRED: 1, IND_CRED_ORI: 2, VL_CRED: 7, VL_CRED_DISP: 11, IND_DESC_CRED: 12, VL_CRED_DESC: 13, SLD_CRED: 14 },
     // ---- Bloco A: notas fiscais de serviços (NFS-e) — VL_ISS para o Tema 118.
     'A010': { CNPJ: 1 },
-    'A100': { IND_OPER: 1, COD_PART: 2, COD_SIT: 3, NUM_DOC: 4, DT_DOC: 6, VL_DOC: 8,
-              VL_ISS: 13, VL_PIS: 14, VL_COFINS: 15, CST_PIS: 16, VL_BC_PIS: 17, ALIQ_PIS: 18,
-              CST_COFINS: 20, VL_BC_COFINS: 21, ALIQ_COFINS: 22 },
+    'A100': { IND_OPER: 1, IND_EMIT: 2, COD_PART: 3, COD_SIT: 4, SER: 5, SUB: 6, NUM_DOC: 7, CHV_NFSE: 8, DT_DOC: 9, DT_EXE_SERV: 10, VL_DOC: 11,
+              IND_PGTO: 12, VL_DESC: 13, VL_BC_PIS: 14, VL_PIS: 15, VL_BC_COFINS: 16, VL_COFINS: 17, VL_PIS_RET: 18, VL_COFINS_RET: 19, VL_ISS: 20 },
     // ---- Bloco F e apuração M (Guia Prático da EFD-Contribuições; REG = índice 0). Ver nota de fontes abaixo.
     'F010': { CNPJ: 1 },
     'F100': { IND_OPER: 1, COD_PART: 2, COD_ITEM: 3, DT_OPER: 4, VL_OPER: 5, CST_PIS: 6, VL_BC_PIS: 7, ALIQ_PIS: 8, VL_PIS: 9,
@@ -169,7 +168,7 @@
   //   e a Tabela 4.3.7 (NAT_BC_CRED) completa; só 05 e 06 foram rotuladas, a partir das 12 EFD de teste e do enunciado.
   var MIN_CAMPOS = { '0000': 11, '0140': 4, '0200': 9, 'C010': 3, 'C100': 27, 'C170': 36, 'C180': 8, 'C181': 10, 'C185': 10, 'M100': 15, 'M500': 15,
                        // Mínimos permissivos (só até os campos que o motor usa), para não perder registros com cauda truncada.
-                       'A010': 2, 'A100': 23,
+                       'A010': 2, 'A100': 21,
                        'F010': 2, 'F100': 15, 'F120': 15, 'F130': 18, 'F150': 12, 'F500': 16, 'F510': 16, 'F550': 16, 'F560': 16, 'M200': 13, 'M210': 12, 'M600': 13, 'M610': 12 };
   var NAT_BC_CRED_ROTULO = { '05': 'Aluguéis de prédios locados de pessoa jurídica', '06': 'Aluguéis de máquinas e equipamentos locados de pessoa jurídica' };
   var NAT_ALUGUEL = { '05': 1, '06': 1 };
@@ -178,6 +177,8 @@
   var REGIME = { '1': 'Não cumulativo', '2': 'Cumulativo', '3': 'Misto (não cumulativo e cumulativo)' };
   var SIT_VALIDAS = { '00': 1, '01': 1, '06': 1, '07': 1, '08': 1 };
   var CST_TRIBUTADOS = { '01': 1, '02': 1 };
+  // CST de crédito de PIS/COFINS (Tabela 4.3.3/4.3.4): 50 a 66
+  function CST_CREDITO(c) { var n = parseInt(c, 10); return n >= 50 && n <= 66; }
   var CST_ENTRADA_COM_CREDITO = { '50': 1, '51': 1, '52': 1, '53': 1, '54': 1, '55': 1, '56': 1 };
   var CST_ENTRADA_SEM_CREDITO = { '70': 1, '71': 1, '72': 1, '73': 1, '74': 1, '75': 1, '98': 1, '99': 1 };
 
@@ -337,7 +338,7 @@
     var estab = null, estab0140 = null, doc = null, docTemItem = false, qtd9999 = null, c180 = null;
     var cadastro = {};   // "cnpj|cod" e "*|cod" -> {ncm, descr, exIpi, unid}
     var estabF = null;
-    var F = { f100: [], f120: [], f130: [], f150: [], f500: [], f510: [], f550: [], f560: [], a100: [] };
+    var F = { f100: [], f120: [], f130: [], f150: [], f500: [], f510: [], f550: [], f560: [], a100: [] }, aNota = null;
     var M = { m200: [], m210: [], m600: [], m610: [] };
     var descartes = {};            // 'sit:02' / 'oper:2' -> {tipo, valor, notas, itens}
     var pontos = {}, ambiguos = {}; // registro -> {n, ex}
@@ -502,13 +503,22 @@
           };
           (doc.saida ? res.itens : res.entradas).push(it);
         } else if (reg === 'A010') {
-          estabF = f[L.A010.CNPJ] || null;
+          estabF = f[L.A010.CNPJ] || null; aNota = null;
         } else if (reg === 'A100') {
+          // A100 (Documento - NFS-e): campos oficiais VL_ISS, VL_BC_PIS, VL_PIS, VL_BC_COFINS, VL_COFINS.
+          // CST e alíquota de PIS/COFINS NÃO existem no A100: estão nos itens A170 filhos (lidos abaixo).
           var aA = L.A100;
-          F.a100.push({ linha: nLinha, estab: estabF, numDoc: f[aA.NUM_DOC] || '', data: (data(f[aA.DT_DOC]) || {}).iso || '',
+          aNota = { linha: nLinha, estab: estabF, numDoc: f[aA.NUM_DOC] || '', data: (data(f[aA.DT_DOC]) || {}).iso || '',
             vlDoc: cv(f[aA.VL_DOC]), vlIss: cv(f[aA.VL_ISS]),
-            cstPis: f[aA.CST_PIS] || '', bcPis: cv(f[aA.VL_BC_PIS]), aliqPis: aliquota(f[aA.ALIQ_PIS]), vlPis: cv(f[aA.VL_PIS]),
-            cstCofins: f[aA.CST_COFINS] || '', bcCofins: cv(f[aA.VL_BC_COFINS]), aliqCofins: aliquota(f[aA.ALIQ_COFINS]), vlCofins: cv(f[aA.VL_COFINS]) });
+            bcPis: cv(f[aA.VL_BC_PIS]), vlPis: cv(f[aA.VL_PIS]),
+            bcCofins: cv(f[aA.VL_BC_COFINS]), vlCofins: cv(f[aA.VL_COFINS]),
+            vlPisRet: cv(f[aA.VL_PIS_RET]), vlCofinsRet: cv(f[aA.VL_COFINS_RET]), indOper: String(f[aA.IND_OPER] || ''), itens: [] };
+          F.a100.push(aNota);
+        } else if (reg === 'A170') {
+          // A170 (itens do documento) pertence ao último A100 lido.
+          var aI = L.A170;
+          if (aNota) aNota.itens.push({ linha: nLinha, cstPis: f[aI.CST_PIS] || '', bcPis: cv(f[aI.VL_BC_PIS]), aliqPis: aliquota(f[aI.ALIQ_PIS]), vlPis: cv(f[aI.VL_PIS]),
+            cstCofins: f[aI.CST_COFINS] || '', bcCofins: cv(f[aI.VL_BC_COFINS]), aliqCofins: aliquota(f[aI.ALIQ_COFINS]), vlCofins: cv(f[aI.VL_COFINS]) });
         } else if (reg === 'F010') {
           estabF = f[L.F010.CNPJ] || null;
         } else if (reg === 'F100') {
@@ -787,8 +797,8 @@
       classificacao: 'Revisão operacional — análise integrada', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true,
       fundamento: 'TIPI/NCM; RIPI; Lei 10.147/2000 e 10.485/2002 (monofásicos); Decreto 11.158/2022. Revisão da classificação de NCM com análise do impacto simultâneo em IPI, PIS/COFINS, ICMS e monofásicos. Requer catálogo de produtos e laudos técnicos. Não é quantificável automaticamente pelo EFD.' },
     { id: 'retencaoIrAdm', nome: 'Retenção de IR — ADM', curto: 'IR retido (pessoa jurídica — ADM)',
-      classificacao: 'Restituível — conferir cabimento e prazo', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true, risco: 'moderado',
-      fundamento: 'Lei 9.430/1996, art. 64; IN RFB 1.234/2012. IRRF retido por órgãos públicos em pagamentos a pessoas jurídicas prestadoras de serviços. Valor registrado na DIRF/e-Financeira do pagador. A quantificação exige a DIRF/e-Financeira ou planilha de retenções; não está disponível no EFD-Contribuições.' },
+      classificacao: 'Restituível — estimativa; conferir cabimento e comprovante', natureza: 'potencial', regimes: 'Lucro Real e Presumido', calculada: true, risco: 'moderado',
+      fundamento: 'Lei 9.430/1996, art. 64; IN RFB 1.234/2012. IRRF retido por órgãos públicos e tomadores em pagamentos a pessoas jurídicas prestadoras de serviços. A EFD-Contribuições não traz o IR retido: o valor do DTI é estimativa (VL_DOC das notas tomadas x 1,5%, premissa a validar) até a conferência com o comprovante de retenção e a DIRF/e-Financeira do pagador.' },
     // ---- motores calculada:false (EFD não suficiente para cálculo exato) ----
     { id: 'monofasicoSimples', tese: 'T003', nome: 'PIS/COFINS monofásico não segregado no Simples Nacional', curto: 'Monofásicos (Simples Nacional)',
       classificacao: 'Pacificada (correção de erro)', natureza: 'credito', regimes: 'Simples Nacional', calculada: true,
@@ -1410,17 +1420,25 @@
         });
       }
 
-      // tema118 — exclusão do ISS da base do PIS/COFINS (Bloco A, registros A100)
+      // tema118 — exclusão do ISS da base do PIS/COFINS (STF RE 592.616). Campos oficiais:
+      // A100 campo 21 (VL_ISS); itens A170 campos 9-11 (CST_PIS, VL_BC_PIS, ALIQ_PIS) e 13-15 (COFINS).
+      // Exclusão = min(VL_ISS, base do documento) x alíquota efetiva ponderada pela base dos itens tributados.
+      // Sem itens A170 tributados, não há PIS/COFINS a excluir e nada é lançado (não é "zero" por erro de leitura).
       (l.a100 || []).forEach(function (a) {
         if (!a.vlIss) return;
-        var exP = 0, exC = 0;
-        if (CST_TRIBUTADOS[a.cstPis] && a.aliqPis > 0 && a.bcPis > 0)
-          exP = Math.round(Math.min(a.vlIss, a.bcPis) * a.aliqPis / 100);
-        if (CST_TRIBUTADOS[a.cstCofins] && a.aliqCofins > 0 && a.bcCofins > 0)
-          exC = Math.round(Math.min(a.vlIss, a.bcCofins) * a.aliqCofins / 100);
+        var itens = a.itens || [];
+        var pisI = itens.filter(function (i) { return CST_TRIBUTADOS[i.cstPis] && i.bcPis > 0 && i.aliqPis > 0; });
+        var cofI = itens.filter(function (i) { return CST_TRIBUTADOS[i.cstCofins] && i.bcCofins > 0 && i.aliqCofins > 0; });
+        var bcP = pisI.reduce(function (s, i) { return s + i.bcPis; }, 0), bcC = cofI.reduce(function (s, i) { return s + i.bcCofins; }, 0);
+        var aqP = bcP ? pisI.reduce(function (s, i) { return s + i.bcPis * i.aliqPis; }, 0) / bcP : 0;
+        var aqC = bcC ? cofI.reduce(function (s, i) { return s + i.bcCofins * i.aliqCofins; }, 0) / bcC : 0;
+        var exP = bcP ? Math.round(Math.min(a.vlIss, bcP) * aqP / 100) : 0;
+        var exC = bcC ? Math.round(Math.min(a.vlIss, bcC) * aqC / 100) : 0;
         if (exP || exC)
           lancar('tema118', l, comp, prescrito,
-            { numDoc: a.numDoc, data: a.data, vlIss: a.vlIss, bcPis: a.bcPis,
+            { numDoc: a.numDoc, data: a.data, vlIss: a.vlIss, bcPis: bcP, aliqPis: Math.round(aqP * 10000) / 10000,
+              bcCofins: bcC, aliqCofins: Math.round(aqC * 10000) / 10000,
+              fonte: 'EFD-Contribuições linha ' + a.linha + ' (A100 campo 21 VL_ISS; A170 campos 9-11 e 13-15)',
               status: 'Crédito potencial — aguardar julgamento STF (RE 592.616, Tema 118)' }, exP, exC);
       });
     // reintegra — Lei 12.546/2011 arts. 52-54: 2% sobre receita de exportação de manufaturados (CFOP 7.xxx)
@@ -1438,12 +1456,13 @@
             status: 'REINTEGRA — conferir habilitação e elegibilidade do NCM' }, pisRei, cofinsRei);
     });
 
-    // retencoesFederais — PIS/COFINS retidos na fonte (A100 do EFD-Contribuições)
+    // retencoesFederais — PIS/COFINS retidos na fonte: campos oficiais VL_PIS_RET (19) e VL_COFINS_RET (20) do A100.
+    // VL_PIS e VL_COFINS do A100 são o total do documento, não o retido.
     (l.a100 || []).forEach(function (a) {
-      if (!a.vlPis && !a.vlCofins) return;
+      if (!a.vlPisRet && !a.vlCofinsRet) return;
       lancar('retencoesFederais', l, comp, prescrito,
-        { numDoc: a.numDoc, data: a.data, vlDoc: a.vlDoc, vlIss: a.vlIss,
-          status: 'PIS/COFINS retidos na fonte — conferir cabimento e restituição (PER/DCOMP)' }, a.vlPis, a.vlCofins);
+        { numDoc: a.numDoc, data: a.data, vlDoc: a.vlDoc, vlIss: a.vlIss, fonte: 'EFD-Contribuições linha ' + a.linha + ' (A100 campos 19 e 20)',
+          status: 'PIS/COFINS retidos na fonte — conferir cabimento e restituição (PER/DCOMP)' }, a.vlPisRet, a.vlCofinsRet);
     });
 
     // fretePisCofins, energiaPisCofins, manutencaoAtivos — Bloco F por NAT_BC_CRED
@@ -1504,13 +1523,20 @@
           { status: 'Créditos extemporâneos declarados nos registros 1100/1500 — conferir prazo de 5 anos (CTN art. 168) e reconstituição da escrituração' }, extPis, extCofins);
     }
 
-    // servicosEssenciais — Block A: NFs de serviços com PIS/COFINS declarado
+    // servicosEssenciais — Block A: crédito dos itens A170 com CST de crédito (50 a 66), por documento.
     if (naoCumulativo) {
       var sPis = 0, sCofins = 0, sN = 0;
-      (l.a100 || []).forEach(function (a) { if (a.vlPis || a.vlCofins) { sPis += a.vlPis || 0; sCofins += a.vlCofins || 0; sN++; } });
+      (l.a100 || []).forEach(function (a) {
+        var pI = 0, cI = 0;
+        (a.itens || []).forEach(function (i) {
+          if (CST_CREDITO(i.cstPis)) pI += i.vlPis || 0;
+          if (CST_CREDITO(i.cstCofins)) cI += i.vlCofins || 0;
+        });
+        if (pI || cI) { sPis += pI; sCofins += cI; sN++; }
+      });
       if (sPis || sCofins)
         lancar('servicosEssenciais', l, comp, prescrito,
-          { lancamentos: sN, status: 'Serviços Block A com PIS/COFINS declarado (' + sN + ' NF(s)) — conferir essencialidade à atividade (Temas 779/780 STJ); pode haver sobreposição com retencoesFederais' }, sPis, sCofins);
+          { lancamentos: sN, status: 'Crédito sobre itens A170 com CST de crédito (' + sN + ' NF(s)) — conferir essencialidade à atividade (Temas 779/780 STJ); pode haver sobreposição com retencoesFederais' }, sPis, sCofins);
     }
 
     // embalagens — Block C, CFOP 1.052/2.052 ou descrição
@@ -1576,16 +1602,16 @@
       lancar('pisCofinsImportacao', l, comp, prescrito,
         { lancamentos: impN, status: 'Block C: ' + impN + ' item(ns) com CFOP 3.xxx — conferir se aproveitou crédito PIS/COFINS-Importação (Lei 10.865/2004, art. 15)' }, impPis, impCofins);
 
-    // retencaoIrAdm — Block A: IR retido estimado sobre serviços tomados (risco moderado)
-    var irRetPis = 0, irRetN = 0;
+    // IRRF — estimativa separada (não é PIS/COFINS, não entra nos totais de crédito).
+    // Base: VL_DOC dos documentos em que a empresa é tomadora (A100 IND_OPER = 0), com alíquota presumida de 1,5%.
+    // A EFD-Contribuições não traz o IR retido: o valor é estimativa até o comprovante de retenção.
+    var irrf = { base: 0, valor: 0, notas: 0, linhas: [], premissa: 'alíquota presumida 1,5%; validar com a legislação do tipo de serviço (Lei 9.430/1996, art. 64) e com o comprovante de retenção' };
     (l.a100 || []).forEach(function (a) {
-      // vlIr direto se disponível, senão estima 1,5% sobre valor bruto do serviço (Lei 9.430/1996, art. 64)
-      var vlIr = a.vlIr || Math.round((a.vlRec || a.vlTotal || 0) * 150);
-      if (vlIr) { irRetPis += vlIr; irRetN++; }
+      if (a.indOper !== '0' || !a.vlDoc) return;
+      var v = Math.round(a.vlDoc * 0.015);
+      irrf.base += a.vlDoc; irrf.valor += v; irrf.notas++; irrf.linhas.push(a.linha);
     });
-    if (irRetN)
-      lancar('retencaoIrAdm', l, comp, prescrito,
-        { lancamentos: irRetN, status: irRetN + ' NFS no Block A — IR estimado à alíquota 1,5% (IN RFB 1.234/2012); confirmar com DIRF/e-Financeira e DARF de retenção; risco moderado' }, irRetPis, 0);
+    l.irrfEstimativa = irrf;
 
     });
 
@@ -1843,6 +1869,21 @@
 
     var leitura = explicarLeitura(usados, T, corte5anos);
     var resumoF = resumirPorCompetencia(usados);
+    // IRRF retido na fonte (estimativa): valor próprio em total.irrf, nunca somado a PIS/COFINS.
+    var irrfTot = { base: 0, valor: 0, notas: 0, linhas: [], premissa: '' };
+    usados.forEach(function (l) {
+      var q = l.irrfEstimativa; if (!q || !q.valor) return;
+      irrfTot.base += q.base; irrfTot.valor += q.valor; irrfTot.notas += q.notas;
+      irrfTot.linhas = irrfTot.linhas.concat(q.linhas.map(function (n) { return l.meta.cnpj + ' · EFD linha ' + n; }));
+      irrfTot.premissa = q.premissa;
+    });
+    if (T.retencaoIrAdm) {
+      var tIr = T.retencaoIrAdm;
+      tIr.irrf = irrfTot; tIr.estimativa = true;
+      tIr.total.irrf = irrfTot.valor; tIr.totalNoPrazo.irrf = irrfTot.valor;
+      tIr.aplicavel = irrfTot.valor > 0;
+      tIr.avisos.push('ESTIMATIVA: IRRF retido calculado sobre o VL_DOC das notas tomadas (A100 IND_OPER 0) com alíquota presumida de 1,5%. Não é retenção comprovada: a EFD-Contribuições não traz o IR retido. Confirmar com o comprovante de retenção e a DIRF/e-Financeira do pagador.');
+    }
     var teses = CATALOGO.filter(function (c) { return c.calculada; }).map(function (c) {
       var t = T[c.id];
       t.competencias = Object.keys(t.competencias).sort().map(function (k) { return t.competencias[k]; });
@@ -1862,7 +1903,7 @@
       if (t.natureza === 'credito') {
         recuperavel.pis += t.totalNoPrazo.pis; recuperavel.cofins += t.totalNoPrazo.cofins;
         recuperavelNoPrazo.pis += t.totalNoPrazo.pis; recuperavelNoPrazo.cofins += t.totalNoPrazo.cofins;
-      } else if (t.natureza === 'potencial') { potencial.pis += t.totalNoPrazo.pis; potencial.cofins += t.totalNoPrazo.cofins; }
+      } else if (t.natureza === 'potencial') { potencial.pis += t.totalNoPrazo.pis; potencial.cofins += t.totalNoPrazo.cofins; potencial.irrf = (potencial.irrf || 0) + (t.totalNoPrazo.irrf || 0); }
       else if (t.natureza === 'risco') { risco.pis += t.total.pis; risco.cofins += t.total.cofins; }
     });
 

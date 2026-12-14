@@ -40,7 +40,7 @@ test('meses sem oportunidade contam na média e valor ocultado não aparece no P
   const window = { jspdf: { jsPDF: PDF }, DiagnosticoAmostra: M, DtiOportunidades: require('../dti-oportunidades'), MotorCreditos: { formatarReais: x => `VALOR:${x}` } };
   vm.runInNewContext(script, { window });
   const comps = amostra().map(x => ({ ...x, nome: 'Cliente' }));
-  const res = { competencias: comps, teses: [{ natureza: 'credito', aplicavel: true, curto: 'T', total: { pis: 150000, cofins: 0 }, totalNoPrazo: { pis: 150000, cofins: 0 }, detalhes: [], competencias: comps.filter(x => x.competencia.endsWith('-01')).map(x => ({ ...x, pis: 30000, cofins: 0 })) }] };
+  const res = { competencias: comps, teses: [{ id: 'devolucoesPisCofins', natureza: 'credito', aplicavel: true, curto: 'T', total: { pis: 150000, cofins: 0 }, totalNoPrazo: { pis: 150000, cofins: 0 }, detalhes: [], competencias: comps.filter(x => x.competencia.endsWith('-01')).map(x => ({ ...x, pis: 30000, cofins: 0 })) }] };
   window.GeradorMemoria.apresentar(res, 2021, { projetado: true });
   const str = JSON.stringify(textos);
   assert.ok(str.includes('VALOR:600000')); assert.ok(!str.includes('VALOR:150000'));

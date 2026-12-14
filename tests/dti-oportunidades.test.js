@@ -30,9 +30,10 @@ test('DTI mostra somente oportunidades calculadas e integra PGDAS-D sem teses pe
   assert.match(html, /dadosCliente\(res, prev, sel, cli, opts\.pgdas/);
   assert.match(html, /PIS\/Cofins monofásicos — Simples Nacional/);
   assert.match(html, /Total bruto dos valores calculados/);
-  assert.match(html, /var potencialTeses = res\.teses\.filter\(function \(t\) \{ return t\.aplicavel; \}\)/);
+  assert.match(html, /var totalOutrosAt = res\.teses\.filter\(function \(t\) \{ return t\.aplicavel && motorFederal\(t\.id\)/);
+  assert.match(html, /var potencialTeses = \(ecdFederal \? ecdFederal\.centavos : 0\) \+ \(motoresNetos \? motoresNetos\.atualizado : 0\) \+ totalOutrosAt \+ potencialSimples;/);
   const cliente = html.slice(html.indexOf('function dadosCliente'), html.indexOf('function gerar('));
-  assert.match(cliente, /return x\.aplicavel;/);
+  assert.match(cliente, /x\.aplicavel && x\.id !== 'ipiInsumos'/);
   assert.doesNotMatch(cliente, /!c\.possivelmentePrescrito/);
   assert.doesNotMatch(html, /res\.catalogo\.filter\(function \(c\) \{ return !c\.calculada; \}\)/);
 });

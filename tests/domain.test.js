@@ -119,7 +119,22 @@ test('revisão: só admin aprova; aprovação registra evento e muda o dashboard
   assert.equal((await v1(`analyses/${credito}/review`, { method: 'POST', cookie: admin, body: { decision: 'reject' } })).statusCode, 400, 'rejeição exige motivo');
   let d = J(await v1('dashboard', { cookie: admin }));
   assert.equal(d.total.pendingApproval, 5000); assert.equal(d.total.approved, 0); assert.equal(d.total.potential, 1700); assert.equal(d.total.risk, 280);
-  const r = await v1(`analyses/${credito}/review`, { method: 'POST', cookie: admin, body: { decision: 'approve', note: 'Conferido' } });
+  // Aprovação exige o original no dossiê do mesmo contribuinte (armazenamento temporário, nunca o da VPS)
+  const { mkdtemp, rm } = require('node:fs/promises'); const os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
+  const root = await mkdtemp(path.join(os.tmpdir(), 'reversa-dossie-'));
+  const anteriorRoot = process.env.REVERSA_DOCUMENT_ROOT; process.env.REVERSA_DOCUMENT_ROOT = root;
+  let r;
+  try {
+    const [{ organization_id: orgId, taxpayer_id: taxpayerId }] = await sql`select c.organization_id, a.taxpayer_id from tax_analyses a join tax_cases c on c.id = a.tax_case_id where a.id = ${credito}`;
+    const store = require('../lib/document-store').createStore(root);
+    const conteudo = Buffer.from('ICMS destacado - NF 1001 - Tema 69');
+    const sha = crypto.createHash('sha256').update(conteudo).digest('hex');
+    await store.upload(orgId, taxpayerId, { name: 'nf-1001.xml', size: conteudo.length, offset: 0, sha256: sha, data: conteudo.toString('base64') });
+    r = await v1(`analyses/${credito}/review`, { method: 'POST', cookie: admin, body: { decision: 'approve', note: 'Conferido', prova: { arquivos: [sha], fundamento: 'Tema 69 — ICMS destacado na nota', memoria: 'Memória de cálculo anexa', conciliacao: 'Sem uso anterior ou sobreposição conferido' } } });
+  } finally {
+    if (anteriorRoot === undefined) delete process.env.REVERSA_DOCUMENT_ROOT; else process.env.REVERSA_DOCUMENT_ROOT = anteriorRoot;
+    await rm(root, { recursive: true, force: true });
+  }
   assert.equal(J(r).status, 'recoverable_approved');
   d = J(await v1('dashboard', { cookie: admin }));
   assert.equal(d.total.approved, 5000); assert.equal(d.total.pendingApproval, 0);
