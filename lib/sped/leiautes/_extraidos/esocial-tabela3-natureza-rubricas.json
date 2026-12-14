@@ -1,0 +1,1989 @@
+{
+  "tabela": "Tabela 03 - Tabela de Natureza das Rubricas da Folha de Pagamento - eSocial",
+  "fonte": "https://www.gov.br/esocial/pt-br/tabelas-do-esocial/consulta-tabelas-do-esocial (Consulta Pública - Tabelas do eSocial, filtro Tabela 3)",
+  "leiaute": "eSocial S-1.3, NT 07/2026, rev. 20/10/2026 (conforme indicado na página de leiautes)",
+  "coletado_em": "2026-12-14",
+  "observacao": "Coleta feita pela consulta pública do gov.br em navegador. 219 linhas (212 códigos distintos: alguns códigos têm mais de uma vigência). Campo incidenciaExclusivaEmpregado = S indica verba com incidência exclusiva do empregado (leitura a confirmar com o leiaute).",
+  "colunas": [
+    "linha",
+    "codigo",
+    "nome",
+    "dtInicio",
+    "dtFim",
+    "descricao",
+    "incidenciaExclusivaEmpregado"
+  ],
+  "registros": [
+    {
+      "linha": "1",
+      "codigo": "1000",
+      "nome": "Salário, vencimento, soldo",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Corresponde ao salário básico contratual do empregado contratado de acordo com a CLT e o vencimento mensal do servidor público e do militar",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "1001",
+      "nome": "Subsídio",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Corresponde à remuneração paga na forma de subsídio",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "1002",
+      "nome": "Descanso semanal remunerado - DSR",
+      "dtInicio": "01012014",
+      "dtFim": "30042024",
+      "descricao": "Valor correspondente a um dia de trabalho incidente sobre as verbas de natureza variável, tais como: horas extras, adicional noturno, produção, comissão, etc.",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "1003",
+      "nome": "Horas extraordinárias",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente à hora extraordinária de trabalho, acrescido de percentual de no mínimo 50%",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "1004",
+      "nome": "Horas extraordinárias - Banco de horas",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a pagamento das horas extraordinárias, inicialmente destinadas para o banco de horas e que não foram compensadas",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "1005",
+      "nome": "Direito de arena",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valores relativos a direito de arena decorrente do espetáculo, devidos ao atleta",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "1006",
+      "nome": "Intervalos intra e inter jornadas não concedidos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valores relativos a intervalos não concedidos de intrajornada ou interjornada",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "1007",
+      "nome": "Luvas e premiações",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valores correspondentes a prêmios e luvas, devidos ao atleta",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "1009",
+      "nome": "Salário-família - Complemento",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor excedente ao do fixado pela previdência social para o salário-família",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "1010",
+      "nome": "Salário in natura - Pagos em bens ou serviços",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Salário in natura, também conhecido por salário utilidade, correspondente a remunerações pagas em bens ou serviços",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "1011",
+      "nome": "Sobreaviso e prontidão",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a um percentual da hora normal de trabalho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "1012",
+      "nome": "Descanso semanal remunerado - DSR e feriado",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valores correspondentes a DSR e feriado: a) devidos a trabalhadores cuja remuneração não inclua o pagamento do descanso semanal remunerado (horistas, diaristas, semanalistas etc.); b) incidentes sobre parcelas salariais de natureza variável, tais como tarefa, horas extras, adicional noturno, produção, comissão etc.; c) devidos a trabalhadores que prestaram serviços nos dias de repouso semanal e feriado",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "1015",
+      "nome": "Adiantamento de férias",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao pagamento do adiantamento da remuneração de férias, inclusive do terço constitucional",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "1016",
+      "nome": "Férias",
+      "dtInicio": "01012014",
+      "dtFim": "31122025",
+      "descricao": "Valor correspondente à remuneração devida na época da concessão das férias, inclusive o adiantamento de férias. Nessa natureza deve ser classificado também o valor pago mensalmente ao trabalhador avulso e ao empregado com contrato de trabalho intermitente, a título de férias",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "1016",
+      "nome": "Férias",
+      "dtInicio": "01012026",
+      "dtFim": "",
+      "descricao": "Valor correspondente à remuneração devida na época da concessão das férias. Nessa natureza deve ser classificado também o valor pago mensalmente ao trabalhador avulso e ao empregado com contrato de trabalho intermitente, a título de férias",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "1017",
+      "nome": "Terço constitucional de férias",
+      "dtInicio": "01012014",
+      "dtFim": "31122025",
+      "descricao": "Valor correspondente ao terço constitucional de férias relativo à remuneração devida na época da concessão das férias, inclusive o adiantamento de férias. Nessa natureza deve ser classificado também o valor pago mensalmente ao trabalhador avulso e ao empregado com contrato de trabalho intermitente, a título de terço constitucional de férias",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "17",
+      "codigo": "1017",
+      "nome": "Terço constitucional de férias",
+      "dtInicio": "01012026",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao terço constitucional de férias relativo à remuneração devida na época da concessão das férias. Nessa natureza deve ser classificado também o valor pago mensalmente ao trabalhador avulso e ao empregado com contrato de trabalho intermitente, a título de terço constitucional de férias",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "18",
+      "codigo": "1018",
+      "nome": "Férias - Abono ou gratificação de férias superior a 20 dias",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração a título de abono de férias, desde que excedente a 20 (vinte) dias do salário e concedido em virtude de cláusula contratual, do regulamento da empresa, de convenção ou acordo coletivo, como por exemplo, o art. 144 da CLT",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "19",
+      "codigo": "1019",
+      "nome": "Terço constitucional de férias - Abono ou gratificação de férias superior a 20 dias",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Terço constitucional de férias incidente sobre remuneração a título de abono de férias, desde que excedente a 20 (vinte) dias do salário e concedido em virtude de cláusula contratual, do regulamento da empresa, de convenção ou acordo coletivo, como por exemplo, o art. 144 da CLT",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "1",
+      "codigo": "1020",
+      "nome": "Férias",
+      "dtInicio": "01012014",
+      "dtFim": "30042023",
+      "descricao": "Valor correspondente à remuneração a que faz jus na época da concessão das férias e o adicional constitucional a que o trabalhador adquiriu direito, inclusive o adiantamento de férias, quando pagas antecipadamente – nessa opção deve ser classificado também o valor pago mensalmente ao trabalhador avulso e ao empregado com contrato de trabalho intermitente, a título de férias",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "1021",
+      "nome": "Férias - Abono ou gratificação de férias superior a 20 dias",
+      "dtInicio": "01012014",
+      "dtFim": "30042023",
+      "descricao": "Remuneração a título de abono de férias, desde que excedente a 20 (vinte) dias do salário e concedido em virtude de cláusula contratual, do regulamento da empresa, de convenção ou acordo coletivo, como por exemplo, o art. 144 da CLT",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "3",
+      "codigo": "1022",
+      "nome": "Férias - Abono ou gratificação de férias não excedente a 20 dias",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração a título de abono de férias, incluído o terço constitucional de férias, desde que não excedente a 20 (vinte) dias do salário e concedido em virtude de cláusula contratual, do regulamento da empresa, de convenção ou acordo coletivo, como por exemplo o art. 144 da CLT",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "4",
+      "codigo": "1023",
+      "nome": "Férias - Abono pecuniário",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a conversão em dinheiro de parte dos dias de férias a que o trabalhador adquiriu direito, inclusive o adicional constitucional",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "1024",
+      "nome": "Férias - Dobro na vigência do contrato",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a remuneração a que faz jus na época da concessão das férias, concedidas após o prazo de concessão, inclusive o adicional constitucional",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "1040",
+      "nome": "Licença-prêmio",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a licença-prêmio, em decorrência de afastamento do trabalho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "1041",
+      "nome": "Licença-prêmio indenizada",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente à conversão em dinheiro da licença-prêmio",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "1050",
+      "nome": "Remuneração de dias de afastamento",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração de dias nos quais o trabalhador esteja afastado do trabalho sem prejuízo de sua remuneração",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "1080",
+      "nome": "Stock option",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração pelo exercício de opção de compra de ações da empresa",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "1099",
+      "nome": "Outras verbas salariais",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Outras verbas salariais/remuneratórias não previstas nos demais itens",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "1201",
+      "nome": "Adicional de função / cargo confiança",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional ou gratificação concedida em virtude de cargo ou função de confiança",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "1202",
+      "nome": "Adicional de insalubridade",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional por serviços em condições de insalubridade",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "1203",
+      "nome": "Adicional de periculosidade",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional por serviços em condições perigosas",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "1204",
+      "nome": "Adicional de transferência",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional em razão de transferência de trabalhador, enquanto durar a transferência",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "1205",
+      "nome": "Adicional noturno",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional por trabalho em horário noturno",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "1206",
+      "nome": "Adicional por tempo de serviço",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional em virtude do tempo de serviço (anuênio, quinquênio, etc.)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "1207",
+      "nome": "Comissões, porcentagens, produção",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a contraprestação de serviço, normalmente baseada em um percentual sobre as vendas totais desse trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "1208",
+      "nome": "Gueltas ou gorjetas - Repassadas por fornecedores ou clientes",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valores pagos diretamente por fornecedores a trabalhador a título de incentivos de vendas (gueltas) ou por clientes a título de recompensa por bons serviços prestados (gorjetas)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "1209",
+      "nome": "Gueltas ou gorjetas - Repassadas pelo empregador",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valores pagos relativos a gueltas ou gorjetas, por meio de repasse ao empregador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "20",
+      "codigo": "1210",
+      "nome": "Gratificação por acordo ou convenção coletiva",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Verba estabelecida em acordo ou convenção coletiva de trabalho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "1",
+      "codigo": "1211",
+      "nome": "Gratificações",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Verba não estabelecida em acordo ou convenção coletiva, mas paga para o empregado em decorrência de ajuste entre as partes ou por liberalidade do empregador, como por exemplo produtividade, assiduidade, etc.",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "1212",
+      "nome": "Gratificações ou outras verbas de natureza permanente",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Órgão público - Parcelas remuneratórias reconhecidamente inerentes às funções do cargo efetivo, cujo valor integra a remuneração do cargo efetivo",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "1213",
+      "nome": "Gratificações ou outras verbas de natureza transitória",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Órgão público - Parcelas remuneratórias vinculadas à atividade cujo recebimento dependa de avaliação de desempenho ou determinadas condições",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "1214",
+      "nome": "Adicional de penosidade",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional pela realização de atividade árdua que exija do trabalhador esforço, atenção ou vigilância acima do comum",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "1215",
+      "nome": "Adicional de unidocência",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional de unidocência para professores de 1ª a 4ª série",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "1216",
+      "nome": "Adicional de localidade",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional pela realização de atividade em localidade transfronteiriça",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "1217",
+      "nome": "Gratificação de curso/concurso",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Verba de natureza remuneratória por atividade exercida em curso/concurso",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "1225",
+      "nome": "Quebra de caixa",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor destinado a cobrir os riscos assumidos por quem trabalha com manuseio de valores, para compensar eventuais descontos ou diferenças de numerários",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "1230",
+      "nome": "Remuneração do dirigente sindical",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração paga ao trabalhador afastado, durante o exercício da atividade sindical",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "1299",
+      "nome": "Outros adicionais",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valores relativos a outros adicionais não previstos nos demais itens",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "1300",
+      "nome": "PLR - Participação em Lucros ou Resultados",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a participação em lucros ou resultados da empresa, de acordo com lei específica",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "1350",
+      "nome": "Bolsa de estudo - Estagiário",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor devido ao estagiário em atividades práticas de complementação do currículo escolar, inclusive os valores pagos a título de recesso remunerado - Lei 11.788/2008",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "1351",
+      "nome": "Bolsa de estudo - Médico residente",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Bolsa de estudo ao médico residente",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "1352",
+      "nome": "Bolsa de estudo ou pesquisa",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração a professores, pesquisadores e demais profissionais com a finalidade de estudos ou pesquisa, exceto pagamentos a estagiário e médico-residente",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "1401",
+      "nome": "Abono",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Qualquer abono concedido de forma espontânea ou em virtude de acordo ou convenção coletiva, norma, etc.",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "1402",
+      "nome": "Abono PIS/PASEP",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Abono e/ou rendimento do PIS/PASEP repassado pelo empregador ou órgão público",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "1403",
+      "nome": "Abono legal",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "As importâncias recebidas a título de ganhos eventuais e os abonos expressamente desvinculados do salário, por força da lei",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "1404",
+      "nome": "Auxílio babá",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a reembolso de despesas com babá, limitado ao menor salário de contribuição mensal e condicionado à comprovação do registro na carteira de trabalho e previdência social da empregada, do pagamento da remuneração e do recolhimento da contribuição previdenciária, pago em conformidade com a legislação trabalhista, observado o limite máximo de 6 (seis) anos de idade da criança (caso haja previsão em acordo coletivo da categoria, este limite de idade poderá ser maior)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "1405",
+      "nome": "Assistência médica",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor pago diretamente ao trabalhador a título de assistência médica ou odontológica, inclusive o reembolso de despesas com medicamentos, óculos, aparelhos ortopédicos, despesas médico-hospitalares e outras similares",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "20",
+      "codigo": "1406",
+      "nome": "Auxílio-creche",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "O reembolso creche pago em conformidade com a legislação trabalhista, observado o limite máximo de 6 (seis) anos de idade da criança, quando devidamente comprovadas as despesas realizadas. Caso haja previsão em acordo coletivo da categoria, este limite de idade poderá ser maior",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "1",
+      "codigo": "1407",
+      "nome": "Auxílio-educação",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a plano educacional, ou bolsa de estudo, que vise à educação básica de trabalhadores e seus dependentes e, desde que vinculada às atividades desenvolvidas pela empresa, à educação profissional e tecnológica de trabalhadores, nos termos da Lei 9.394/1996, e: 1) não seja utilizado em substituição de parcela salarial; 2) o valor mensal do plano educacional ou bolsa de estudo, considerado individualmente, não ultrapasse 5% (cinco por cento) da remuneração do segurado a que se destina ou o valor correspondente a uma vez e meia o valor do limite mínimo mensal do salário de contribuição, o que for maior",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "1409",
+      "nome": "Salário-família",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor do salário-família, conforme definição legal aplicável",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "1410",
+      "nome": "Auxílio - Locais de difícil acesso",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a transporte, habitação e alimentação fornecido ao trabalhador contratado para prestar serviço em localidade distante da sua residência, em canteiro de obras ou local que, por força da atividade, exija deslocamento e estada",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "1411",
+      "nome": "Auxílio-natalidade",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo ao nascimento do filho de servidor público, previsto em lei",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "5",
+      "codigo": "1412",
+      "nome": "Abono permanência",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo ao abono de permanência, de acordo com a CF/1988",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "1601",
+      "nome": "Ajuda de custo - Aeronauta",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Adicional mensal recebidos pelo aeronauta, nos termos da Lei 5.929/1973",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "1602",
+      "nome": "Ajuda de custo de transferência",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Ajuda de custo em parcela única, em razão de transferência de local de trabalho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "1603",
+      "nome": "Ajuda de custo - até 50% da remuneração mensal",
+      "dtInicio": "01052018",
+      "dtFim": "31032019",
+      "descricao": "Ajuda de custo paga ao trabalhador, desde que não exceda a 50% da sua remuneração mensal",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "1603",
+      "nome": "Ajuda de custo",
+      "dtInicio": "01042019",
+      "dtFim": "",
+      "descricao": "Ajuda de custo paga ao trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "1604",
+      "nome": "Ajuda de custo - Acima de 50% da remuneração mensal",
+      "dtInicio": "01052018",
+      "dtFim": "31032019",
+      "descricao": "Ajuda de custo paga ao trabalhador, superior a 50% da sua remuneração mensal",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "1619",
+      "nome": "Ajuda compensatória - Programa Emergencial de Manutenção do Emprego e da Renda",
+      "dtInicio": "01042020",
+      "dtFim": "",
+      "descricao": "Ajuda compensatória paga pelo empregador ao empregado durante período de suspensão do contrato de trabalho ou redução proporcional de salário e jornada",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "1620",
+      "nome": "Ressarcimento de despesas pelo uso de veículo próprio",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Ressarcimento de despesas ao trabalhador, pela utilização de veículo de sua propriedade",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "1621",
+      "nome": "Ressarcimento de despesas de viagem, exceto despesas com veículos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Ressarcimento de despesas pagas com recursos do trabalhador em viagens a trabalho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "1623",
+      "nome": "Ressarcimento de provisão",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Ressarcimento de desconto efetuado em recibos de férias relativo a provisão de contribuição previdenciária",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "1629",
+      "nome": "Ressarcimento de outras despesas",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Ressarcimento de outras despesas pagas pelo trabalhador, não previstas nos demais itens",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "1650",
+      "nome": "Diárias de viagem",
+      "dtInicio": "01052018",
+      "dtFim": "",
+      "descricao": "Diárias de viagem ao trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "1651",
+      "nome": "Diárias de viagem - Até 50% do salário",
+      "dtInicio": "01012014",
+      "dtFim": "30042018",
+      "descricao": "Diárias de viagem ao trabalhador, desde que não exceda a 50% do seu salário-base mensal",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "1652",
+      "nome": "Diárias de viagem - Acima de 50% do salário",
+      "dtInicio": "01012014",
+      "dtFim": "30042018",
+      "descricao": "Diárias de viagem superior a 50% do salário-base mensal",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "1799",
+      "nome": "Alimentação concedida em pecúnia com caráter indenizatório",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Auxílio-alimentação ou alimentação concedida sob a forma de pecúnia com natureza indenizatória por força de lei",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "20",
+      "codigo": "1800",
+      "nome": "Alimentação concedida em pecúnia",
+      "dtInicio": "01012014",
+      "dtFim": "31122025",
+      "descricao": "Alimentação concedida sob a forma de pecúnia",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "1",
+      "codigo": "1800",
+      "nome": "Alimentação concedida em pecúnia com caráter salarial",
+      "dtInicio": "01012026",
+      "dtFim": "",
+      "descricao": "Alimentação concedida sob a forma de pecúnia com natureza salarial",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "2",
+      "codigo": "1801",
+      "nome": "Alimentação",
+      "dtInicio": "01012014",
+      "dtFim": "30062021",
+      "descricao": "Auxílio-alimentação",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "3",
+      "codigo": "1802",
+      "nome": "Etapas (marítimos)",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Auxílio-alimentação ao trabalhador marítimo",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "4",
+      "codigo": "1805",
+      "nome": "Moradia",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Auxílio-moradia",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "5",
+      "codigo": "1806",
+      "nome": "Alimentação em ticket ou cartão, vinculada ao PAT",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Alimentação concedida sob a forma de ticket ou cartão, por empresa vinculada ao Programa de Alimentação do Trabalhador - PAT",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "6",
+      "codigo": "1807",
+      "nome": "Alimentação em ticket ou cartão, não vinculada ao PAT",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Alimentação concedida sob a forma de ticket ou cartão, por empresa não vinculada ao PAT",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "7",
+      "codigo": "1808",
+      "nome": "Cesta básica ou refeição, vinculada ao PAT",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Alimentação concedida sob a forma de cesta básica ou refeição, por empresa vinculada ao PAT",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "8",
+      "codigo": "1809",
+      "nome": "Cesta básica ou refeição, não vinculada ao PAT",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Alimentação concedida sob a forma de cesta básica ou refeição, por empresa não vinculada ao PAT",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "9",
+      "codigo": "1810",
+      "nome": "Transporte",
+      "dtInicio": "01012014",
+      "dtFim": "31122025",
+      "descricao": "Auxílio-transporte ou vale-transporte",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "10",
+      "codigo": "1810",
+      "nome": "Vale-transporte ou auxílio-transporte com caráter indenizatório",
+      "dtInicio": "01012026",
+      "dtFim": "",
+      "descricao": "Vale-transporte ou auxílio-transporte com natureza indenizatória por força de lei",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "11",
+      "codigo": "1811",
+      "nome": "Auxílio-transporte ou auxílio-combustível com caráter salarial",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Auxílio-transporte, pago em pecúnia ou de outra forma, com natureza salarial",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "12",
+      "codigo": "1899",
+      "nome": "Outros auxílios",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valores relativos a outros auxílios não previstos nos demais itens",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "1901",
+      "nome": "Juros e/ou atualização monetária",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Juros e/ou atualização monetária devidos pelo atraso no pagamento de valores por exercício de emprego, cargo ou função",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "2501",
+      "nome": "Prêmios",
+      "dtInicio": "01012014",
+      "dtFim": "30042018",
+      "descricao": "Prêmios diversos",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "2501",
+      "nome": "Prêmios",
+      "dtInicio": "01052018",
+      "dtFim": "31032019",
+      "descricao": "Liberalidades concedidas pelo empregador em forma de bens, serviços ou valor em dinheiro a empregado ou a grupo de empregados, em razão de desempenho superior ao ordinariamente esperado no exercício de suas atividades, em até duas parcelas anuais",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "2501",
+      "nome": "Prêmios",
+      "dtInicio": "01042019",
+      "dtFim": "",
+      "descricao": "Liberalidades concedidas pelo empregador em forma de bens, serviços ou valor em dinheiro a empregado ou a grupo de empregados, em razão de desempenho superior ao ordinariamente esperado no exercício de suas atividades",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "2502",
+      "nome": "Liberalidades concedidas em mais de duas parcelas anuais",
+      "dtInicio": "01052018",
+      "dtFim": "31032019",
+      "descricao": "Liberalidades concedidas pelo empregador em forma de bens, serviços ou valor em dinheiro a empregado ou a grupo de empregados, em razão de desempenho superior ao ordinariamente esperado no exercício de suas atividades, em mais de duas parcelas anuais",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "2510",
+      "nome": "Direitos autorais e intelectuais",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a participação em produção científica, intelectual ou artística",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "2801",
+      "nome": "Quarentena remunerada",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor equivalente a remuneração se em exercício estivesse, devida ao trabalhador desligado, em período de quarentena",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "20",
+      "codigo": "2901",
+      "nome": "Empréstimos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Empréstimos ao trabalhador para posterior desconto",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "1",
+      "codigo": "2902",
+      "nome": "Vestuário e equipamentos",
+      "dtInicio": "01012014",
+      "dtFim": "31072021",
+      "descricao": "Valor correspondente a vestuários, equipamentos e outros acessórios fornecidos ao trabalhador e utilizados no local de trabalho para prestação dos respectivos serviços",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "2903",
+      "nome": "Vestuário e equipamentos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a vestuários, equipamentos e outros acessórios quando esses se constituírem em salário utilidade",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "2920",
+      "nome": "Reembolsos diversos",
+      "dtInicio": "01012014",
+      "dtFim": "31072021",
+      "descricao": "Valor relativo a reembolsos diversos referentes a descontos indevidos efetuados em competências anteriores",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "2930",
+      "nome": "Insuficiência de saldo",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor lançado em folha de pagamento para cobertura de excesso de descontos em relação a vencimentos, tanto o valor do vencimento no mês em que houver a insuficiência de saldo, como o respectivo desconto no(s) mês(es) posteriores",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "2999",
+      "nome": "Arredondamentos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor lançado em folha de pagamento, não superior a 99 centavos, relativo a arrendamentos",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "3501",
+      "nome": "Remuneração por prestação de serviços",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração (inclusive adiantamentos) a contribuintes individuais, inclusive honorários, em trabalhos de natureza eventual e sem vínculo trabalhista",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "3505",
+      "nome": "Retiradas (pró-labore) de diretores empregados",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Pró-labore ou retirada (remuneração) a diretores empregados (CLT)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "3506",
+      "nome": "Retiradas (pró-labore) de diretores não empregados",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Pró-labore ou retirada (remuneração) a diretores não empregados",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "3508",
+      "nome": "Retiradas (pró-labore) de proprietários ou sócios",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Pró-labore ou retirada (remuneração) a proprietários ou sócios da empresa",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "3509",
+      "nome": "Honorários a conselheiros",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a honorários pagos a membros de conselho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "3510",
+      "nome": "Gratificação (jeton)",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a gratificação (jeton) por comparecimento a sessões ou reuniões",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "3511",
+      "nome": "Gratificação eleitoral",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao exercício da atividade pelo juiz eleitoral",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "3520",
+      "nome": "Remuneração de cooperado",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração a cooperado vinculado a cooperativa de trabalho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "3525",
+      "nome": "Côngruas, prebendas e afins",
+      "dtInicio": "01052018",
+      "dtFim": "",
+      "descricao": "Valores pagos a ministros de confissão religiosa e que independem de natureza e da quantidade do trabalho executado",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "4010",
+      "nome": "Complementação salarial de auxílio-doença",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Complementação salarial de auxílio-doença ao trabalhador afastado por acidente de trabalho ou por doença",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "4011",
+      "nome": "Complemento de salário-mínimo - RPPS",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente à diferença entre o salário-mínimo e o valor do vencimento do cargo efetivo pago a servidor público vinculado a Regime Próprio de Previdência Social - RPPS",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "4050",
+      "nome": "Salário-maternidade",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração mensal da trabalhadora empregada durante a licença maternidade, quando paga pelo contratante ou órgão público",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "18",
+      "codigo": "4051",
+      "nome": "Salário-maternidade - 13° salário",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao 13° salário pago pelo contratante ou órgão público, no período de licença maternidade",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "19",
+      "codigo": "4052",
+      "nome": "Salário-paternidade",
+      "dtInicio": "01122026",
+      "dtFim": "",
+      "descricao": "Remuneração mensal do trabalhador empregado durante a licença paternidade, quando paga pelo contratante ou órgão público",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "20",
+      "codigo": "4053",
+      "nome": "Salário-paternidade - 13° salário",
+      "dtInicio": "01122026",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao 13° salário pago pelo contratante ou órgão público, no período de licença paternidade",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "1",
+      "codigo": "5001",
+      "nome": "13º salário",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo ao 13° salário de trabalhador, inclusive as médias de 13° salário (horas extras, adicional noturno, etc.), exceto se relativo à primeira parcela ou se pago em rescisão contratual – nessa opção deve ser classificado também o valor pago mensalmente ao trabalhador avulso e ao empregado com contrato de trabalho intermitente, a título de 13° salário",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "5005",
+      "nome": "13° salário complementar",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor do 13° salário complementar relativo a diferenças apuradas não consideradas na folha de fechamento do 13° salário",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "5501",
+      "nome": "Adiantamento de salário",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a adiantamento, antecipação ou pagamento parcial de folha de salários",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "5504",
+      "nome": "13º salário - Adiantamento",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a adiantamento do 13° salário",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "5510",
+      "nome": "Adiantamento de benefícios previdenciários",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a adiantamento de benefícios a serem pagos pela Previdência Social Oficial",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "6000",
+      "nome": "Saldo de salários na rescisão contratual",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente aos dias trabalhados no mês da rescisão contratual",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "6001",
+      "nome": "13º salário relativo ao aviso prévio indenizado",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao 13° salário incidente sobre o aviso prévio indenizado",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "6002",
+      "nome": "13° salário proporcional na rescisão",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao 13° salário proporcional pago na rescisão do contrato de trabalho, exceto o pago sobre o aviso prévio indenizado",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "6003",
+      "nome": "Indenização compensatória do aviso prévio",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor da maior remuneração do trabalhador, correspondente ao número de dias relativo ao aviso prévio, calculado de acordo com o tempo de serviço do empregado",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "6004",
+      "nome": "Férias - Dobro na rescisão",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a remuneração a que faz jus a época da rescisão contratual, correspondente a férias não concedidas no prazo legal, inclusive o adicional constitucional",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "6006",
+      "nome": "Férias proporcionais",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a 1/12 avos da remuneração a que faz jus a época da rescisão contratual, fração superior a 14 dias por mês de trabalho e a projeção do aviso prévio indenizado, inclusive o adicional constitucional",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "6007",
+      "nome": "Férias vencidas na rescisão",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a remuneração a que faz jus a época da rescisão contratual, correspondente a férias vencidas, mas dentro do prazo concessivo, inclusive o adicional constitucional",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "6101",
+      "nome": "Indenização compensatória - Multa rescisória 20 ou 40% (CF/88)",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente à indenização por demissão sem justa causa, por culpa recíproca ou força maior (ambas reconhecidas pela Justiça do Trabalho) ou por acordo entre empregado e empregador, quando da rescisão do contrato de trabalho; ou correspondente à antecipação da multa rescisória do FGTS paga ao empregado com contrato Verde e Amarelo",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "6102",
+      "nome": "Indenização do art. 9º da Lei 7.238/1984",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a indenização quando a dispensa ocorrer sem justa causa dentro dos trinta dias que antecedem a data base",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "6103",
+      "nome": "Indenização do art. 14 da Lei 5.889/1973",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a indenização do tempo de serviço ao safrista, importância correspondente a 1/12 (um doze avos) do salário mensal, por mês de serviço ou fração superior a 14 (quatorze) dias",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "6104",
+      "nome": "Indenização do art. 479 da CLT",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a metade da remuneração devida ate o termino do contrato a prazo determinado em caso de rescisão antecipada",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "6105",
+      "nome": "Indenização recebida a título de incentivo a demissão",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a incentivo a demissão em Programas de Demissão Voluntária - PDV",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "6106",
+      "nome": "Multa do art. 477 da CLT",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor devido ao trabalhador por atraso no pagamento de rescisão do contrato de trabalho (art. 477 da CLT, § 8º)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "6107",
+      "nome": "Indenização por quebra de estabilidade",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a indenização por desligamento durante período de estabilidade legal, ou estabilidade derivada de acordo ou convenção coletiva de trabalho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "20",
+      "codigo": "6108",
+      "nome": "Tempo de espera do motorista profissional",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao tempo de espera do motorista profissional",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "1",
+      "codigo": "6119",
+      "nome": "Indenização rescisória - Programa Emergencial de Manutenção do Emprego e da Renda",
+      "dtInicio": "01042020",
+      "dtFim": "",
+      "descricao": "Indenização pela dispensa sem justa causa que ocorrer durante o período de garantia provisória no emprego de que trata o Programa Emergencial de Manutenção do Emprego e da Renda",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "6129",
+      "nome": "Outras verbas não remuneratórias (indenizatórias ou multas)",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a parcelas indenizatórias ou outras multas previstas em leis ou em Instrumentos Coletivos de Trabalho, exceto as previstas nos demais itens",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "6901",
+      "nome": "Desconto do aviso prévio",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor descontado do trabalhador que tenha pedido demissão e não cumpriu aviso prévio, total ou parcialmente",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "6904",
+      "nome": "Multa prevista no art. 480 da CLT",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor descontado do empregado pela rescisão antecipada, por iniciativa do empregado, do contrato de trabalho a termo",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "7001",
+      "nome": "Proventos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor dos proventos de Aposentadoria a servidor público",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "7002",
+      "nome": "Proventos - Pensão por morte Civil",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor dos proventos por morte a beneficiário de servidor público",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "7003",
+      "nome": "Proventos - Reserva",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor dos proventos a militar da reserva remunerada",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "7004",
+      "nome": "Proventos - Reforma",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor dos proventos a militar reformado",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "7005",
+      "nome": "Pensão Militar",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor da pensão a beneficiário de militar",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "7006",
+      "nome": "Auxílio-reclusão",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor de auxílio-reclusão para o servidor público de baixa renda",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "7007",
+      "nome": "Pensões especiais",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor das pensões de caráter especial diferentes de pensão por morte",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "7008",
+      "nome": "Complementação de aposentadoria/ pensão",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo à complementação de aposentadoria/pensão vinculada ao Regime Geral de Previdência Social - RGPS",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "9200",
+      "nome": "Desconto de adiantamentos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a descontos a título de adiantamentos em geral, como de salários e outros, exceto a 1ª parcela do 13° salário",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "9201",
+      "nome": "Contribuição previdenciária",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto a título de contribuição previdenciária",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "9202",
+      "nome": "Contribuição militar",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto relativo à seguridade do militar e seus dependentes",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "9203",
+      "nome": "Imposto de Renda Retido na Fonte",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto a título de Imposto de Renda Retido na Fonte - IRRF",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "9205",
+      "nome": "Provisão de contribuição previdenciária",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto efetuado em recibos de férias relativo a provisão de contribuição previdenciária",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "9207",
+      "nome": "Faltas",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto decorrente de ausência de trabalho durante todo o dia em razão de, por exemplo, falta injustificada, suspensão disciplinar, greve",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "9208",
+      "nome": "Atrasos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto decorrente de ausência de trabalho em razão de, por exemplo, atrasos no início da jornada de trabalho ou de saída antecipada do trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "20",
+      "codigo": "9209",
+      "nome": "Faltas ou atrasos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto correspondente a faltas, atrasos no início da jornada de trabalho ou à saída antecipada do trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "1",
+      "codigo": "9210",
+      "nome": "DSR s/faltas e atrasos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto correspondente ao Descanso Semanal Remunerado - DSR, calculado sobre faltas e atrasos do trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "9211",
+      "nome": "DSR sobre faltas",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto correspondente ao Descanso Semanal Remunerado - DSR, calculado sobre faltas do trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "9212",
+      "nome": "DSR sobre atrasos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto correspondente ao Descanso Semanal Remunerado - DSR, calculado sobre atrasos do trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "9213",
+      "nome": "Pensão alimentícia",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto correspondente a pensão alimentícia sobre o salário mensal, 13° salário, PLR e férias",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "9214",
+      "nome": "13° salário - Desconto de adiantamento",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto de antecipação do 13° salário",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "9216",
+      "nome": "Desconto de vale-transporte",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto do vale-transporte referente a participação do trabalhador no custo ou em virtude de concessão do benefício em valor maior",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "9217",
+      "nome": "Contribuição a Outras Entidades e Fundos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto relativo a contribuições destinadas a outras entidades e fundos (Terceiros), como por exemplo, Sest, Senat, etc., devidas por algumas categorias de contribuintes individuais",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "9218",
+      "nome": "Retenções judiciais",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto relativo a retenções de verbas devidas a trabalhadores por ordem judicial, exceto pensão alimentícia",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "9219",
+      "nome": "Desconto de assistência médica ou odontológica - Plano coletivo empresarial",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente a participação do trabalhador no custo de assistência médica ou odontológica, ou em virtude de concessão do benefício em valor maior, nos casos de plano coletivo empresarial",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "9220",
+      "nome": "Alimentação - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "30062021",
+      "descricao": "Desconto referente a participação do trabalhador no custo ou em virtude de concessão do benefício em valor maior",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "9221",
+      "nome": "Desconto de férias",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente a remuneração (dias) de férias do mês corrente pago no mês anterior ou adiantamento de férias",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "9222",
+      "nome": "Desconto de outros impostos e contribuições",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto de outros impostos, taxas e contribuições, exceto Imposto de Renda Retido na Fonte, contribuição previdenciária e contribuições destinadas a outras entidades e fundos (Terceiros)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "9223",
+      "nome": "Previdência complementar - Parte do empregado",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente a participação do trabalhador no custo ou em virtude de concessão do benefício em valor maior",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "9224",
+      "nome": "FAPI - Parte do empregado",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente a participação do trabalhador no custo de Fundo de Aposentadoria Programada Individual - FAPI, ou em virtude de concessão do benefício em valor maior",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "9225",
+      "nome": "Previdência complementar - Parte do servidor",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente a participação do trabalhador no custeio de Plano de Previdência Complementar do Servidor Público",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "9226",
+      "nome": "Desconto de férias - Abono",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto correspondente ao abono de férias pago no mês anterior ou adiantamento de férias",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "9230",
+      "nome": "Contribuição sindical laboral",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao desconto da contribuição laboral correspondente a um dia de trabalho a título de contribuição sindical",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "9231",
+      "nome": "Mensalidade sindical ou associativa",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao desconto referente a mensalidade sindical ou associativa do trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "9232",
+      "nome": "Contribuição sindical - Assistencial",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao desconto da contribuição destinada ao custeio das atividades assistenciais do sindicato",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "20",
+      "codigo": "9233",
+      "nome": "Contribuição sindical - Confederativa",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao desconto da contribuição destinada ao custeio do sistema confederativo",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "1",
+      "codigo": "9240",
+      "nome": "Alimentação concedida em pecúnia - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente à alimentação concedida sob a forma de pecúnia",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "9241",
+      "nome": "Alimentação em ticket ou cartão, vinculada ao PAT - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente à participação do trabalhador no custo de alimentação concedida sob a forma de ticket ou cartão, por empresa vinculada ao Programa de Alimentação do Trabalhador - PAT",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "9242",
+      "nome": "Alimentação em ticket ou cartão, não vinculada ao PAT - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente à participação do trabalhador no custo de alimentação concedida sob a forma de ticket ou cartão, por empresa não vinculada ao PAT",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "9243",
+      "nome": "Cesta básica ou refeição, vinculada ao PAT - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente à participação do trabalhador no custo de alimentação concedida sob a forma de cesta básica ou refeição, por empresa vinculada ao PAT",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "9244",
+      "nome": "Cesta básica ou refeição, não vinculada ao PAT - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente à participação do trabalhador no custo de alimentação concedida sob a forma de cesta básica ou refeição, por empresa não vinculada ao PAT",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "9250",
+      "nome": "Seguro de vida - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente a participação do trabalhador no custo ou em virtude de concessão do benefício em valor maior",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "9253",
+      "nome": "Empréstimos eConsignado - Desconto",
+      "dtInicio": "01072024",
+      "dtFim": "",
+      "descricao": "Desconto de trabalhadores a título de empréstimos na modalidade eConsignado para repasse à instituição financeira consignatária recolhido em guia do FGTS conforme legislação específica",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "9254",
+      "nome": "Empréstimos consignados - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto de trabalhadores a título de empréstimos consignados, para repasse a instituição financeira consignatária",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "9255",
+      "nome": "Empréstimos do empregador - Desconto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto de trabalhadores a título de empréstimos efetuados pelo empregador ao trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "9258",
+      "nome": "Convênios",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto relativos a convênios diversos com empresas para fornecimento de produtos ou serviços ao empregado, sem pagamento imediato, mas com posterior desconto em folha de pagamento como farmácias, supermercados, etc.",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "11",
+      "codigo": "9260",
+      "nome": "FIES - Desconto",
+      "dtInicio": "01052018",
+      "dtFim": "",
+      "descricao": "Desconto referente à amortização de financiamento do Fundo de Financiamento Estudantil (FIES), para repasse à instituição consignatária",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "12",
+      "codigo": "9270",
+      "nome": "Danos e prejuízos causados pelo trabalhador",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto do trabalhador para reparar danos e prejuízos por ele causados",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "13",
+      "codigo": "9290",
+      "nome": "Desconto de pagamento indevido em meses anteriores",
+      "dtInicio": "01012014",
+      "dtFim": "31072021",
+      "descricao": "Valor correspondente a desconto de verbas pagas indevidamente ao trabalhador em meses anteriores e que estão sendo descontadas no mês de referência, exceto valores relativos a assistência médica, alimentação, previdência complementar e seguro de vida",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "14",
+      "codigo": "9291",
+      "nome": "Abate-teto",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor deduzido da remuneração total do segurado que supere o teto remuneratório constitucional",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "9292",
+      "nome": "Ressarcimento ao erário",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor deduzido da remuneração para pagamento de ressarcimento ou de penalidade",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "9293",
+      "nome": "Honorários advocatícios",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor descontado do trabalhador por determinação judicial a ser pago ao advogado/escritório de advocacia",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "9294",
+      "nome": "Redutor EC 41/03",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor descontado da remuneração do instituidor da pensão (Emenda Constitucional 41/2003)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "9299",
+      "nome": "Outros descontos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Outros descontos não previstos nos demais itens",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "9901",
+      "nome": "Base de cálculo da contribuição previdenciária",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor total da base de cálculo da contribuição previdenciária",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "20",
+      "codigo": "9902",
+      "nome": "Total da base de cálculo do FGTS",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor total da base de cálculo do FGTS",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "1",
+      "codigo": "9903",
+      "nome": "Total da base de cálculo do IRRF",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor total da base de cálculo do Imposto de Renda Retido na Fonte",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "2",
+      "codigo": "9904",
+      "nome": "Total da base de cálculo do FGTS rescisório",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor total da base de cálculo do FGTS rescisório",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "3",
+      "codigo": "9905",
+      "nome": "Serviço militar",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor não relativo a vencimento ou desconto, relativo à remuneração a que teria direito, se em atividade, o trabalhador afastado do trabalho para prestação do serviço militar obrigatório",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "4",
+      "codigo": "9906",
+      "nome": "Remuneração no exterior",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Remuneração recebida no exterior por trabalhador expatriado sobre a qual incida contribuição previdenciária e/ou IRRF e/ou FGTS",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "5",
+      "codigo": "9907",
+      "nome": "Total da contribuição da previdenciária patronal - RPPS",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor total da contribuição previdenciária patronal para o RPPS (normal, suplementar e aportes)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "6",
+      "codigo": "9908",
+      "nome": "FGTS - Depósito",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor do depósito do FGTS",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "7",
+      "codigo": "9910",
+      "nome": "Seguros",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a prêmio de seguro de vida em grupo pago a empresa de seguros como benefício do trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "8",
+      "codigo": "9911",
+      "nome": "Assistência Médica",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor não relativo a vencimento ou desconto, relativo à assistência prestada por serviço médico ou odontológico, próprio da empresa ou por ela conveniado, como benefício ao trabalhador",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "9",
+      "codigo": "9912",
+      "nome": "Desconto de assistência médica ou odontológica - Plano diferente de coletivo empresarial",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Desconto referente aos custos de assistência médica ou odontológica, quando não se tratar de plano de saúde coletivo empresarial (código [9219])",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "10",
+      "codigo": "9928",
+      "nome": "Salário-paternidade pago pela Previdência Social",
+      "dtInicio": "01122026",
+      "dtFim": "",
+      "descricao": "Valor correspondente à remuneração mensal do(a) trabalhador(a) durante a licença paternidade, quando paga pela Previdência Social (RGPS ou pela Unidade Gestora do RPPS)",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "11",
+      "codigo": "9929",
+      "nome": "Salário-paternidade pago pela Previdência Social - 13° salário",
+      "dtInicio": "01122026",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao 13° salário do(a) trabalhador(a) durante a licença paternidade, quando pago pela Previdência Social (RGPS ou pela Unidade Gestora do RPPS)",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "12",
+      "codigo": "9930",
+      "nome": "Salário-maternidade pago pela Previdência Social",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente à remuneração mensal do(a) trabalhador(a) durante a licença maternidade, quando paga pela Previdência Social (RGPS ou pela Unidade Gestora do RPPS)",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "13",
+      "codigo": "9931",
+      "nome": "Salário-maternidade pago pela Previdência Social - 13° salário",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor correspondente ao 13° salário do(a) trabalhador(a) durante a licença maternidade, quando pago pela Previdência Social (RGPS ou pela Unidade Gestora do RPPS)",
+      "incidenciaExclusivaEmpregado": "S"
+    },
+    {
+      "linha": "14",
+      "codigo": "9932",
+      "nome": "Auxílio-doença acidentário",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor relativo a base de cálculo do FGTS referente a afastamento decorrente de acidente de trabalho",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "15",
+      "codigo": "9933",
+      "nome": "Auxílio-doença",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor de benefício previdenciário pago por Regime Próprio de Previdência Social ou valor de auxílio-doença dedutível conforme Lei 13.982/2020 (Covid-19)",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "16",
+      "codigo": "9938",
+      "nome": "Isenção IRRF - 65 anos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor da parcela isenta dos rendimentos de aposentadoria e pensão, transferência para a reserva remunerada ou reforma, pagos por órgão público de previdência oficial ou por entidade de previdência complementar, no caso de contribuinte com idade igual ou superior a 65 anos",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "17",
+      "codigo": "9939",
+      "nome": "Outros valores tributáveis",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Valor não relativo a vencimento ou desconto mas considerado como base de cálculo do FGTS, e/ou da contribuição previdenciária e/ou do Imposto de Renda Retido na Fonte inclusive suas deduções e isenções",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "18",
+      "codigo": "9950",
+      "nome": "Horas extraordinárias - Banco de horas",
+      "dtInicio": "01012014",
+      "dtFim": "31102019",
+      "descricao": "Quantidade (em número decimal com dois dígitos) de horas extraordinárias incorporadas ao banco de horas",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "19",
+      "codigo": "9951",
+      "nome": "Horas compensadas - Banco de horas",
+      "dtInicio": "01012014",
+      "dtFim": "31102019",
+      "descricao": "Quantidade (em número decimal com dois dígitos) de horas compensadas no banco de horas",
+      "incidenciaExclusivaEmpregado": ""
+    },
+    {
+      "linha": "20",
+      "codigo": "9989",
+      "nome": "Outros valores informativos",
+      "dtInicio": "01012014",
+      "dtFim": "",
+      "descricao": "Outros valores informativos, que não sejam vencimentos nem descontos",
+      "incidenciaExclusivaEmpregado": ""
+    }
+  ]
+}
