@@ -222,7 +222,7 @@
   // comprovantes: saída de consolidar()
   // Retorna: [{competencia, pisMono, cofinsMono, pisCofinsMono, status, dasPago, compensado, valorCompensado, recuperavel}]
   // status: 'pago' | 'nao_pago' | 'compensado' | 'parcialmente_compensado'
-  function confrontar(pgdasDados, comprovantes) {
+  function confrontar(pgdasDados, comprovantes, dataReferencia) {
     var comps = comprovantes || [];
     return (pgdasDados || []).map(function(pg) {
       var cnpj = pg.cnpj || '';
@@ -230,7 +230,7 @@
       var pcc  = Number(pg.pisCofinsMono) || 0;
       var pi   = Number(pg.pisMono)  || 0;
       var co   = Number(pg.cofinsMono) || 0;
-      function matchCnpj(c) { return !cnpj || c.cnpj === cnpj; }
+      function matchCnpj(c) { return /^\d{14}$/.test(cnpj) && c.cnpj === cnpj; }
 
       // DAS pago para esta competência
       var das = comps.find(function(c) {
@@ -239,31 +239,23 @@
       });
       var dasPago = !!das;
 
-      // DARF 8109 (PIS mono) ou 2172 (COFINS mono) → indício de compensação anterior via PERDCOMP
+      // DARF não é prova de utilização de crédito. Não inferir compensação.
       var darfsMono = comps.filter(function(c) {
-        return c.tipo === 'DARF' &&
-               (c.codigoReceita === '8109' || c.codigoReceita === '2172') &&
-               c.competencia === comp && matchCnpj(c);
+        return c.tipo === 'DARF' && (c.codigoReceita === '8109' || c.codigoReceita === '2172') && c.competencia === comp && matchCnpj(c);
       });
-      var valorCompensado = r2(darfsMono.reduce(function(s, c) { return s + (c.valorTotal || 0); }, 0));
-      var compensado = valorCompensado > 0;
-
-      // Recuperável = monofásico declarado − já compensado; requer DAS pago
-      var recuperavel = 0;
-      if (dasPago) recuperavel = r2(Math.max(0, pcc - valorCompensado));
-
-      var status = !dasPago ? 'nao_pago'
-                 : compensado && valorCompensado >= pcc ? 'compensado'
-                 : compensado ? 'parcialmente_compensado'
-                 : 'pago';
+      var valorCompensado = null, compensado = null;
+      // Sem conciliação oficial de utilização anterior, não liberar valor líquido.
+      var recuperavel = null;
+      var status = dasPago ? 'pago' : 'nao_pago';
 
       return {
-        competencia: comp,
+        cnpj: cnpj, competencia: comp,
+        revisaoUtilizacaoAnterior: true, darfsParaConferencia: darfsMono.length,
         pisMono: pi, cofinsMono: co, pisCofinsMono: pcc,
         status: status,
         dasPago: dasPago,
         dataPagamento: das ? das.dataPagamento : null,
-        pagamentoNoPrazo: !!(das && noPrazo(das.dataPagamento)),
+        pagamentoNoPrazo: !!(das && noPrazo(das.dataPagamento, dataReferencia)),
         compensado: compensado,
         valorCompensado: valorCompensado,
         recuperavel: recuperavel

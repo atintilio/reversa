@@ -1,0 +1,58 @@
+--- a/login.html
++++ b/login.html
+@@ -100,7 +100,7 @@
+   <canvas id="fundo" aria-hidden="true"></canvas>
+   <img class="logo-canto" src="/assets/logo-wordmark.png" alt="Reversa Tax">
+   <div>
+-    <h2>Diagnóstico preciso.<br><span>Recuperação inteligente.</span></h2>
++    <h2>Governar o processo<br><span>e sustentar o resultado.</span></h2>
+   </div>
+   <small><img src="/assets/argus-prime-monograma.png" alt="Argus Prime" style="height:18px;width:auto;vertical-align:-4px;margin-right:6px">Reversa é uma solução <b>Argus Prime</b> · Engenharia Financeira e Tributária</small>
+ </aside>
+--- a/lib/mailer.js
++++ b/lib/mailer.js
+@@ -75,7 +75,7 @@
+ async function sendInvite({ to, token, name, inviterName, organizationName }) {
+   const baseUrl = (process.env.APP_BASE_URL || 'https://reversa.argusprime.com.br').replace(/\/$/, '');
+   const link = `${baseUrl}/reset-password.html?convite=1&token=${encodeURIComponent(token)}`;
+-  const html = `<p>Olá${name ? `, ${escapeHtml(name)}` : ''}.</p><p>${escapeHtml(inviterName || 'A Argus Prime')} convidou você para acessar a Reversa Tax${organizationName ? ` (${escapeHtml(organizationName)})` : ''}.</p><p><a href="${escapeHtml(link)}">Criar minha senha</a></p><p>O link expira em 48 horas e pode ser usado uma única vez. A senha deve ter pelo menos 12 caracteres.</p><p>Se você não esperava este convite, ignore esta mensagem.</p><p>Reversa Tax — Diagnóstico preciso. Recuperação inteligente.</p>`;
++  const html = `<p>Olá${name ? `, ${escapeHtml(name)}` : ''}.</p><p>${escapeHtml(inviterName || 'A Argus Prime')} convidou você para acessar a Reversa Tax${organizationName ? ` (${escapeHtml(organizationName)})` : ''}.</p><p><a href="${escapeHtml(link)}">Criar minha senha</a></p><p>O link expira em 48 horas e pode ser usado uma única vez. A senha deve ter pelo menos 12 caracteres.</p><p>Se você não esperava este convite, ignore esta mensagem.</p><p>Reversa Tax — Governar o processo e sustentar o resultado.</p>`;
+   return sendGraphMail({ to, subject: 'Convite de acesso — Reversa Tax', html });
+ }
+ 
+--- a/motor-comprovantes.js
++++ b/motor-comprovantes.js
+@@ -222,7 +222,7 @@
+   // comprovantes: saída de consolidar()
+   // Retorna: [{competencia, pisMono, cofinsMono, pisCofinsMono, status, dasPago, compensado, valorCompensado, recuperavel}]
+   // status: 'pago' | 'nao_pago' | 'compensado' | 'parcialmente_compensado'
+-  function confrontar(pgdasDados, comprovantes) {
++  function confrontar(pgdasDados, comprovantes, dataReferencia) {
+     var comps = comprovantes || [];
+     return (pgdasDados || []).map(function(pg) {
+       var cnpj = pg.cnpj || '';
+@@ -263,7 +263,7 @@
+         status: status,
+         dasPago: dasPago,
+         dataPagamento: das ? das.dataPagamento : null,
+-        pagamentoNoPrazo: !!(das && noPrazo(das.dataPagamento)),
++        pagamentoNoPrazo: !!(das && noPrazo(das.dataPagamento, dataReferencia)),
+         compensado: compensado,
+         valorCompensado: valorCompensado,
+         recuperavel: recuperavel
+--- a/tests/motor-comprovantes-pgdas-recibo.test.js
++++ b/tests/motor-comprovantes-pgdas-recibo.test.js
+@@ -34,9 +34,10 @@
+ test('confronto PGDAS preserva a data do DAS pago e separa pagamento recente de antigo', () => {
+   const pg = [{ cnpj: '12345678000199', competencia: '2021-11', pisCofinsMono: 100, pisMono: 30, cofinsMono: 70 }];
+   const recibo = (dataPagamento) => ({ tipo: 'DAS', cnpj: '12345678000199', competencia: '2021-11', dataPagamento, erros: [] });
+-  const recente = M.confrontar(pg, [recibo('2021-12-04')])[0];
+-  const antigo = M.confrontar(pg, [recibo('2021-12-03')])[0];
+-  const semCnpj = M.confrontar(pg, [{ ...recibo('2021-12-04'), cnpj: null }])[0];
++  const referencia = new Date('2026-12-04T12:00:00-03:00');
++  const recente = M.confrontar(pg, [recibo('2021-12-04')], referencia)[0];
++  const antigo = M.confrontar(pg, [recibo('2021-12-03')], referencia)[0];
++  const semCnpj = M.confrontar(pg, [{ ...recibo('2021-12-04'), cnpj: null }], referencia)[0];
+   assert.equal(recente.dataPagamento, '2021-12-04');
+   assert.equal(recente.pagamentoNoPrazo, true);
+   assert.equal(antigo.pagamentoNoPrazo, false);

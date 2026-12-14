@@ -1497,7 +1497,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       titulo(++sec, 'PGDAS-D · PIS/Cofins sobre receitas monofásicas');
       paragrafo('A origem é a declaração da competência. O valor é a soma do PIS e da Cofins declarados sobre as receitas identificadas pelo leitor. Trata-se de potencial documental, ainda sujeito à conferência da segregação, do DAS efetivamente pago e da via própria do Simples Nacional.');
       tabela({ head: [['Competência', 'Declaração de origem', 'PIS', 'Cofins', 'Total declarado', 'Pagamento DAS']], body: pgdas.map(function (p) {
-        var cf = (opts.confronto || []).find(function (c) { return c.competencia === p.competencia; });
+        var cf = (opts.confronto || []).find(function (c) { return c.competencia === p.competencia && c.cnpj === p.cnpj; });
         return [compFmt(p.competencia), t(p.arquivo), RP(p.pisMono), RP(p.cofinsMono), RP(p.pisCofinsMono), cf && cf.dataPagamento ? dataIso(cf.dataPagamento) + (cf.pagamentoNoPrazo ? ' · dentro do prazo' : ' · fora do prazo') : 'Falta documentação de comprovação'];
       }) });
     }
@@ -2167,7 +2167,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     (estado.pgdas || []).forEach(function (p) {
       if (!p || !p.cnpj || !p.competencia || Number(p.pisCofinsMono || 0) <= 0) return;
       var k = p.cnpj + '|' + p.competencia;
-      if (!por[k] || p.retificadora) por[k] = p;
+      if (!por[k]) por[k] = p; else por[k] = window.MotorPgdas.consolidar([por[k], p])[0];
     });
     var meses = Object.keys(por).map(function (k) { return por[k]; });
     var total = meses.reduce(function (s, p) { return s + Number(p.pisCofinsMono || 0); }, 0);
@@ -2197,7 +2197,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
       '</tr></thead><tbody>' + rows + '</tbody>' +
       '<tfoot><tr><td colspan="5"><strong>Potencial de oportunidade</strong></td><td class="num"><strong>' + RP(totalRec) + '</strong></td></tr></tfoot>' +
       '</table>' +
-      '<p class="aviso-warn">Total considera as declarações PGDAS-D carregadas. Competências sem documento ficam como lacuna; este quadro não projeta valores ausentes.</p>' +
+      '<p class="aviso-warn">Total considera as declarações PGDAS-D carregadas. Competências sem documento ficam como lacuna; este quadro não projeta valores ausentes. DARF não comprova compensação anterior. O valor líquido recuperável depende da conciliação oficial de utilizações anteriores.</p>' +
       '<div class="card-info" style="margin-top:1rem">' +
         '<h3>Recomendações legais</h3>' +
         '<ul>' +
@@ -2901,7 +2901,7 @@ body[data-modo="prev"] section[aria-labelledby="t-pdf"], body[data-modo="prev"] 
     var saldoEcd = saldoSimplesEcd(), motoresNetos = saldoEcd ? motoresAtualizadosSemDuplicidade(res) : null;
     var emCentavos = function (v) { return Math.round((Number(v) || 0) * 100); };
     var pgItens = pg.filter(function (p) { return Number(p.pisCofinsMono || 0) > 0; }).map(function (p) {
-      var cf = (estado.confronto || []).find(function (c) { return c.competencia === p.competencia; });
+      var cf = (estado.confronto || []).find(function (c) { return c.competencia === p.competencia && c.cnpj === p.cnpj; });
       return { competencia: p.competencia, origem: p.arquivo, pis: emCentavos(p.pisMono), cofins: emCentavos(p.cofinsMono), total: emCentavos(p.pisCofinsMono), dataPagamento: cf && cf.dataPagamento || null, pagamentoNoPrazo: !!(cf && cf.pagamentoNoPrazo), statusPagamento: cf && cf.status || 'nao_pago' };
     });
     var pgTotal = pgItens.reduce(function (s, p) { return { pis: s.pis + p.pis, cofins: s.cofins + p.cofins, total: s.total + p.total }; }, { pis: 0, cofins: 0, total: 0 });
