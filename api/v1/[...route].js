@@ -177,6 +177,7 @@ async function route(req, res) {
       if (!rid) { if (m === 'POST') return json(res, 201, await transmissao.preparar(ctx, body)); return method(res, ['POST']); }
       if (acao === 'autorizar' && !aid) { if (m === 'POST') return json(res, 201, await transmissao.autorizar(ctx, rid, body)); return method(res, ['POST']); }
       if (acao === 'autorizacoes' && aid && acao2 === 'revogar') { if (m === 'POST') return json(res, 200, await transmissao.revogar(ctx, aid)); return method(res, ['POST']); }
+      if (acao === 'autorizacoes' && aid && acao2 === 'protocolo') { if (m === 'POST') return json(res, 200, await transmissao.registrarProtocolo(ctx, aid, body)); return method(res, ['POST']); }
       if (acao === 'autorizacoes' && aid && acao2 === 'enviar') { if (m === 'POST') return json(res, 200, await transmissao.enviar(ctx, aid)); return method(res, ['POST']); }
       return json(res, 404, { error: { code: 'NOT_FOUND', message: 'Ação de transmissão não encontrada.' } });
     }

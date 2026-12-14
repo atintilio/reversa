@@ -40,3 +40,6 @@ create table if not exists transmission_attempts (
 -- Uma autorização só gera um envio bem-sucedido e não aceita novo envio enquanto houver resultado incerto.
 create unique index if not exists transmission_attempts_one_sent_uq on transmission_attempts (authorization_id) where status = 'enviado';
 create unique index if not exists transmission_attempts_one_uncertain_uq on transmission_attempts (authorization_id) where status = 'incerto';
+
+-- Um protocolo de recibo só pode ser registrado uma vez por organização.
+create unique index if not exists transmission_attempts_protocolo_uq on transmission_attempts (organization_id, protocolo) where status = 'enviado';

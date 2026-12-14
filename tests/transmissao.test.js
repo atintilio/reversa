@@ -55,6 +55,7 @@ test('viewer não autoriza; hash divergente não autoriza', async () => {
 });
 
 test('autorização registra quem autorizou, papel, validade e hash; envio sem canal é recusado e registrado', async () => {
+  T.setCanaisForTests({});
   const p = J(await preparar({ tipo: 'PER', payload: payload(300) }));
   const a = J(await autorizar(p.id, { payloadHash: p.payloadHash }));
   assert.equal(a.authorizedBy, uB); assert.equal(a.authorizedRole, 'owner'); assert.equal(a.payloadHash, p.payloadHash);
@@ -104,4 +105,33 @@ test('resposta não recebida vira resultado incerto e bloqueia novo envio até c
   const de_novo = await enviar(p.id, a.id);
   assert.equal(J(de_novo).error.code, 'RESULTADO_INCERTO');
   T.setCanaisForTests({});
+});
+
+test('canal assistido: o sistema não envia; registra o protocolo do recibo, vinculado à autorização', async () => {
+  T.setCanaisForTests({ PER: { assistido: true }, DCOMP: { assistido: true } });
+  const p = J(await preparar({ tipo: 'PER', payload: payload(800) }));
+  const a = J(await autorizar(p.id, { payloadHash: p.payloadHash }));
+  const r = await enviar(p.id, a.id);
+  assert.equal(J(r).error.code, 'ENVIO_ASSISTIDO');
+  assert.equal((await sql`select count(*)::int n from transmission_attempts where authorization_id = ${a.id}`)[0].n, 0);
+  const ruim = await v1(`transmissoes/${p.id}/autorizacoes/${a.id}/protocolo`, { method: 'POST', cookie: cB, body: { protocolo: '!' } });
+  assert.equal(J(ruim).error.code, 'PROTOCOLO_INVALIDO');
+  const ok = await v1(`transmissoes/${p.id}/autorizacoes/${a.id}/protocolo`, { method: 'POST', cookie: cB, body: { protocolo: 'REC-2026-000123' } });
+  assert.equal(ok.statusCode, 200, ok.body);
+  assert.equal(J(ok).protocolo, 'REC-2026-000123');
+  const de_novo = await v1(`transmissoes/${p.id}/autorizacoes/${a.id}/protocolo`, { method: 'POST', cookie: cB, body: { protocolo: 'REC-2026-000124' } });
+  assert.equal(J(de_novo).error.code, 'JA_ENVIADA');
+});
+
+test('protocolo repetido em outro envio é recusado; revogada não recebe protocolo', async () => {
+  T.setCanaisForTests({ PER: { assistido: true } });
+  const p1 = J(await preparar({ tipo: 'PER', payload: payload(810) }));
+  const a1 = J(await autorizar(p1.id, { payloadHash: p1.payloadHash }));
+  const p2 = J(await preparar({ tipo: 'PER', payload: payload(820) }));
+  const a2 = J(await autorizar(p2.id, { payloadHash: p2.payloadHash }));
+  const dup = await v1(`transmissoes/${p2.id}/autorizacoes/${a2.id}/protocolo`, { method: 'POST', cookie: cB, body: { protocolo: 'REC-2026-000123' } });
+  assert.equal(J(dup).error.code, 'PROTOCOLO_DUPLICADO');
+  await revogar(p1.id, a1.id);
+  const rev = await v1(`transmissoes/${p1.id}/autorizacoes/${a1.id}/protocolo`, { method: 'POST', cookie: cB, body: { protocolo: 'REC-2026-000999' } });
+  assert.equal(J(rev).error.code, 'AUTORIZACAO_REVOGADA');
 });
