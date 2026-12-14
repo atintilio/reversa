@@ -29,14 +29,14 @@ function periodosPendencias({ efd = [], pgdas = [], confronto = [], prevPeriodos
   lacunasMensais(efd, (d) => d.meta && d.meta.competencia, (d) => d.meta && d.meta.cnpj, 'EFD-Contribuições', 'Não localizado no conjunto processado; verificar a entrega no e-CAC');
   lacunasMensais(pgdas, (d) => d.competencia, (d) => d.cnpj, 'PGDAS-D e recibo', 'Não localizado no conjunto processado; verificar se houve declaração no período');
   pgdas.forEach((p) => {
-    const c = confronto.find((x) => x.competencia === p.competencia && (!p.cnpj || !x.cnpj || String(x.cnpj).replace(/\D/g, '').slice(0, 8) === String(p.cnpj).replace(/\D/g, '').slice(0, 8)));
+    const c = confronto.find((x) => x.competencia === p.competencia && (p.cnpj && x.cnpj && String(x.cnpj).replace(/\D/g, '') === String(p.cnpj).replace(/\D/g, '')));
     if (!c || !c.dasPago) add(p.competencia, 'Comprovante de pagamento do DAS', 'Não localizado no conjunto analisado', p.cnpj);
   });
   const prev = new Map();
   prevPeriodos.forEach((x) => { const periodo = month(typeof x === 'string' ? x : x.competencia || x.periodo); if (periodo) prev.set(`${periodo}|${typeof x === 'string' ? '' : x.cnpj || ''}`, periodo); });
   prev.forEach((periodo, key) => {
-    const cnpj = key.split('|')[1], raiz = String(cnpj).replace(/\D/g, '').slice(0, 8);
-    const same = (d) => !raiz || String(d.cnpj || '').replace(/\D/g, '').slice(0, 8) === raiz;
+    const cnpj = key.split('|')[1], digitos = String(cnpj).replace(/\D/g, '');
+    const same = (d) => !!digitos && String(d.cnpj || '').replace(/\D/g, '') === digitos;
     if (!dctfweb.some((d) => month(d.competencia) === periodo && same(d) && !d.erros?.length)) add(periodo, 'DCTFWeb e recibo', 'Não localizado para a competência', cnpj);
     if (!comprovantes.some((d) => /^(DARF|GPS)$/i.test(d.tipo || '') && month(d.competencia || d.periodo) === periodo && same(d) && !d.erros?.length && d.dataPagamento)) add(periodo, 'DARF/GPS pago ou comprovante de retenção', 'Não localizado para a competência', cnpj);
   });

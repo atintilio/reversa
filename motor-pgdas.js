@@ -121,19 +121,28 @@
   }
 
   // Consolida por CNPJ+competência; retificadora mais recente prevalece sobre a original.
+  // A versão válida é a transmitida por último, independente da ordem de leitura.
+  // Sem data de transmissão em declarações concorrentes, não há escolha por palpite: a competência fica para conferência.
   function consolidar(lidos) {
-    var por = {};
+    var grupos = {};
     (lidos || []).forEach(function(l) {
       if (!l || l.erros.length) return;
       var k = (l.cnpj||'') + '|' + (l.competencia||'');
-      var prev = por[k];
-      if (!prev || l.retificadora) por[k] = l;
-      else if (!l.retificadora && !prev.retificadora) {
-        // dois originais? fica com o maior número de declaração
-        if ((l.numero||'') > (prev.numero||'')) por[k] = l;
-      }
+      (grupos[k] = grupos[k] || []).push(l);
     });
-    return Object.keys(por).sort().map(function(k){ return por[k]; });
+    return Object.keys(grupos).sort().map(function(k) {
+      var g = grupos[k];
+      var rets = g.filter(function(x) { return x.retificadora; });
+      var base = rets.length ? rets : g;   // retificadora prevalece sobre a original
+      if (base.length > 1 && base.some(function(x) { return !x.transmissao; })) {
+        return Object.assign({}, base[0], { erros: ['Declarações concorrentes sem data de transmissão: conferir a versão válida antes de usar'] });
+      }
+      return base.slice().sort(function(a, b) {
+        var ta = a.transmissao || '', tb = b.transmissao || '';
+        if (ta !== tb) return ta < tb ? 1 : -1;
+        return String(b.numero || '').localeCompare(String(a.numero || ''));
+      })[0];
+    });
   }
 
   // Lê CSV exportado do Excel (Arquivo → Salvar como → CSV).
