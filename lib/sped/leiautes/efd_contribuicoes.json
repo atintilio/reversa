@@ -2943,6 +2943,7 @@
    "posicoes_faltantes": [],
    "completo": true
   },
+  "0150": {"titulo":"Tabela de Cadastro do Participante","campos":[{"pos":1,"nome":"REG","tipo":"C","tam":4,"tam_fixo":true,"dec":null,"obrig_bruto":"S"},{"pos":2,"nome":"COD_PART","tipo":"C","tam":60,"tam_fixo":false,"dec":null,"obrig_bruto":"S"},{"pos":3,"nome":"NOME","tipo":"C","tam":100,"tam_fixo":false,"dec":null,"obrig_bruto":"S"},{"pos":5,"nome":"CNPJ","tipo":"N","tam":14,"tam_fixo":true,"dec":null,"obrig_bruto":"N"},{"pos":6,"nome":"CPF","tipo":"N","tam":11,"tam_fixo":true,"dec":null,"obrig_bruto":"N"},{"pos":7,"nome":"IE","tipo":"C","tam":14,"tam_fixo":false,"dec":null,"obrig_bruto":"N"},{"pos":8,"nome":"COD_MUN","tipo":"N","tam":7,"tam_fixo":true,"dec":null,"obrig_bruto":"N"},{"pos":9,"nome":"SUFRAMA","tipo":"C","tam":9,"tam_fixo":true,"dec":null,"obrig_bruto":"N"},{"pos":10,"nome":"END","tipo":"C","tam":60,"tam_fixo":false,"dec":null,"obrig_bruto":"N"},{"pos":11,"nome":"NUM","tipo":"C","tam":null,"tam_fixo":false,"dec":null,"obrig_bruto":"N"},{"pos":12,"nome":"COMPL","tipo":"C","tam":60,"tam_fixo":false,"dec":null,"obrig_bruto":"N"},{"pos":13,"nome":"BAIRRO","tipo":"C","tam":60,"tam_fixo":false,"dec":null,"obrig_bruto":"N"}],"posicoes_faltantes":[4],"completo":false},
   "0140": {
    "titulo": "Tabela de Cadastro de Estabelecimentos",
    "campos": [
