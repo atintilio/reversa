@@ -119,3 +119,43 @@ test('listas vazias ou ausentes retornam resultado vazio', () => {
   assert.deepEqual(cruzarReinfComDctf({}), { resultados: [], ignorados: [] });
   assert.deepEqual(cruzarReinfComDctf({ reinf: [], dctfs: [] }).resultados, []);
 });
+
+// NT EFD-Reinf 05/2026: a partir de 09/2026 a DCTFWeb recebe só o saldo devido (dados sintéticos).
+test('NT 05/2026: a partir de 09/2026, compara o saldo (retido − não retido), não o valor cheio', () => {
+  const { resultados, ignorados } = cruzarReinfComDctf({
+    reinf: [{ cnpj: CNPJ_A, competencia: '2026-09', retencoes: [{ codigo: '1162-01', valor: 1100, naoRetido: 1000 }] }],
+    dctfs: [{ cnpj: CNPJ_A, competencia: '2026-09', debitos: [{ codigo: '1162-01', valor: 100 }] }],
+    opcoes: { codigosRetencaoDctf: ['1162-01'] },
+  });
+  assert.equal(ignorados.length, 0);
+  assert.equal(resultados[0].classificacao, CLASSIFICACAO.CONFERE);
+  assert.equal(resultados[0].valorReinf, 100);
+});
+
+test('NT 05/2026: retenção totalmente não retida por decisão judicial não gera débito esperado', () => {
+  const { resultados } = cruzarReinfComDctf({
+    reinf: [{ cnpj: CNPJ_A, competencia: '2026-10', retencoes: [{ codigo: '1162-01', valor: 1100, naoRetido: 1100 }] }],
+    dctfs: [],
+  });
+  assert.equal(resultados[0].classificacao, CLASSIFICACAO.SEM_DCTF);
+  assert.equal(resultados[0].valorReinf, 0);
+});
+
+test('NT 05/2026: antes de 09/2026 o valor cheio continua sendo comparado (sem mudança)', () => {
+  const { resultados } = cruzarReinfComDctf({
+    reinf: [{ cnpj: CNPJ_A, competencia: '2026-08', retencoes: [{ codigo: '1162-01', valor: 1100, naoRetido: 1000 }] }],
+    dctfs: [{ cnpj: CNPJ_A, competencia: '2026-08', debitos: [{ codigo: '1162-01', valor: 1100 }] }],
+    opcoes: { codigosRetencaoDctf: ['1162-01'] },
+  });
+  assert.equal(resultados[0].classificacao, CLASSIFICACAO.CONFERE);
+  assert.equal(resultados[0].valorReinf, 1100);
+});
+
+test('NT 05/2026: valor não retido maior que a retenção é sinalizado e não gera saldo negativo', () => {
+  const { resultados, ignorados } = cruzarReinfComDctf({
+    reinf: [{ cnpj: CNPJ_A, competencia: '2026-09', retencoes: [{ codigo: '1162-01', valor: 100, naoRetido: 150 }] }],
+    dctfs: [],
+  });
+  assert.equal(resultados[0].valorReinf, 0);
+  assert.ok(ignorados.some((i) => /maior que a retenção/.test(i.motivo)));
+});
