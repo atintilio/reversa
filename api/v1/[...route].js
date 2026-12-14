@@ -6,6 +6,7 @@ const { audit } = require('../../lib/audit');
 const members = require('../../lib/domain/members');
 const tax = require('../../lib/domain/tax');
 const crm = require('../../lib/domain/crm');
+const transmissao = require('../../lib/domain/transmissao');
 const leidobem = require('../../lib/domain/leidobem');
 const master = require('../../lib/domain/master');
 const clientAuthorizations = require('../../lib/domain/client-authorizations');
@@ -169,6 +170,16 @@ async function route(req, res) {
       // POST /pgdas — registra diagnóstico T003 a partir de dados PGDAS-D já parseados no navegador
       if (!id && m === 'POST') { deny(ctx, 'write', 'analysis.create'); return json(res, 201, await tax.analisarPgdas(ctx, body)); }
       return method(res, ['POST']);
+
+    case 'transmissoes': {
+      // POST /transmissoes · POST /transmissoes/:id/autorizar · POST /transmissoes/:id/autorizacoes/:aid/revogar · POST /transmissoes/:id/autorizacoes/:aid/enviar
+      const [, rid, acao, aid, acao2] = segments(req);
+      if (!rid) { if (m === 'POST') return json(res, 201, await transmissao.preparar(ctx, body)); return method(res, ['POST']); }
+      if (acao === 'autorizar' && !aid) { if (m === 'POST') return json(res, 201, await transmissao.autorizar(ctx, rid, body)); return method(res, ['POST']); }
+      if (acao === 'autorizacoes' && aid && acao2 === 'revogar') { if (m === 'POST') return json(res, 200, await transmissao.revogar(ctx, aid)); return method(res, ['POST']); }
+      if (acao === 'autorizacoes' && aid && acao2 === 'enviar') { if (m === 'POST') return json(res, 200, await transmissao.enviar(ctx, aid)); return method(res, ['POST']); }
+      return json(res, 404, { error: { code: 'NOT_FOUND', message: 'Ação de transmissão não encontrada.' } });
+    }
 
     case 'grupos': {
       // /grupos?nome=... : empresas do grupo de análise com situação do CNPJ
