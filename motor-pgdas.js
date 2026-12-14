@@ -72,19 +72,35 @@
     }
 
     // RPA e RBT12 — aparecem na tabela "Discriminativo de Receitas"
-    if ((m = /Receita Bruta do PA \(RPA\)[^\n]*\n?([\d.,]+)/.exec(t))) r.rpa = num(m[1]);
+    // [^\n\d]* para no primeiro dígito do valor (evita capturar só o último dígito da mesma linha).
+    if ((m = /Receita Bruta do PA \(RPA\)[^\n\d]*\n?\s*(\d[\d.,]*)/.exec(t))) r.rpa = num(m[1]);
     if ((m = /Receita bruta acumulada nos doze meses anteriores.*?RBT12\)\s+([\d.,]+)/i.exec(t))) r.rbt12 = num(m[1]);
     // fallback: linha com dois valores separados por espaço
     if (!r.rbt12 && (m = /RBT12\)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)/.exec(t))) r.rbt12 = num(m[3]);
 
     // ---- Atividades por estabelecimento ----
-    // Descrição pode ser multilinha; termina em "Receita Bruta Informada: R$ X".
-    var ATIV_RE = /(Revenda de mercadorias(?:[^\n]+\n)*?[^\n]*?)\nReceita Bruta Informada:\s*R\$\s*([\d.,]+)([\s\S]*?)(?=Revenda de mercadorias|Totais do Estabelecimento|Total do D[ée]bito|$)/g;
-    var am;
-    while ((am = ATIV_RE.exec(t)) !== null) {
-      var desc = am[1].replace(/\n/g, ' ').trim();
-      var receita = num(am[2]);
-      var trib = parseTributos(am[3]) || {};
+    // Cada atividade termina em "Receita Bruta Informada: R$ X" e tem o bloco de tributos
+    // seguido de "Parcela N". A descrição (multilinha) são as linhas desde a âncora anterior
+    // (Parcela, CNPJ Estabelecimento, cabeçalho 2.7 ou linha numérica de tributos) até a marca.
+    // Assim vale para qualquer atividade, não só "Revenda de mercadorias".
+    var linhasPgdas = t.split('\n');
+    var ANCORA_RE = /^(Parcela \d+:|CNPJ Estabelecimento:|2\.7\)|Totais do Estabelecimento|Total do D[ée]bito)|^[\d.,]+(?: [\d.,]+)+$/;
+    var MARCA_RE = /^Receita Bruta Informada:\s*R\$\s*([\d.,]+)/;
+    var FIM_TRIB_RE = /^(Receita Bruta Informada:|Totais do Estabelecimento|Total do D[ée]bito)/;
+    var inicioDesc = 0;
+    for (var li = 0; li < linhasPgdas.length; li++) {
+      var lnP = linhasPgdas[li].trim();
+      if (!MARCA_RE.test(lnP)) { if (ANCORA_RE.test(lnP)) inicioDesc = li + 1; continue; }
+      var receita = num(MARCA_RE.exec(lnP)[1]);
+      var desc = linhasPgdas.slice(inicioDesc, li).map(function(s){ return s.trim(); }).filter(Boolean).join(' ');
+      var trecho = [], j = li + 1;
+      while (j < linhasPgdas.length && !FIM_TRIB_RE.test(linhasPgdas[j].trim())) {
+        trecho.push(linhasPgdas[j]);
+        if (ANCORA_RE.test(linhasPgdas[j].trim())) inicioDesc = j + 1;
+        j++;
+      }
+      li = j - 1;
+      var trib = parseTributos(trecho.join('\n')) || {};
       var isMono = /Com substitui[çc][ãa]o tribut[áa]ria.*monof[áa]sica/i.test(desc);
       r.atividades.push({
         descricao: desc, receita: receita,
