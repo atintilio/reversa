@@ -83,10 +83,12 @@
       var nome = d.arquivo || d.referencia || '(sem nome)';
       if (d.cnpj) cnpjs[d.cnpj] = (cnpjs[d.cnpj] || 0) + 1;
       if (!d.codigoReceita || !CODIGOS[d.codigoReceita]) { avisos.push('DARF ' + nome + ': código não reconhecido (' + (d.codigoReceita || 'ausente') + '); ignorado.'); return; }
+      var tributo = CODIGOS[d.codigoReceita].tributo;
+      if (tributo !== 'IRPJ' && tributo !== 'CSLL') { avisos.push('DARF ' + nome + ': código ' + d.codigoReceita + ' (' + tributo + ') fora da conferência com a ECF; ignorado.'); return; }
       if (!d.periodo || !d.periodo.trimestre) { avisos.push('DARF ' + nome + ': sem trimestre de apuração; ignorado.'); return; }
       var k = d.periodo.ano + '-' + d.periodo.trimestre, o = porTri[k] = porTri[k] || { ano: d.periodo.ano, trimestre: d.periodo.trimestre, irpjPago: 0, csllPago: 0, darfs: 0, usado: false };
       var v = d.principal == null ? 0 : d.principal;
-      if (CODIGOS[d.codigoReceita].tributo === 'IRPJ') o.irpjPago += v; else o.csllPago += v;
+      if (tributo === 'IRPJ') o.irpjPago += v; else o.csllPago += v;
       o.darfs++;
     });
     var lista = Object.keys(cnpjs);

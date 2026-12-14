@@ -105,3 +105,22 @@ test('conferirComEcf: CNPJs diferentes entre DARFs', () => {
   const r = conferirComEcf([a, b], ECF);
   assert.ok(r.avisos.some((x) => /CNPJs diferentes/.test(x)));
 });
+
+function darfSintetico(codigoReceita, principal, nome) {
+  return { arquivo: nome, cnpj: '99303403000177', periodo: { texto: '1º TRIMESTRE/2025', ano: 2025, trimestre: 1 }, codigoReceita, principal, multa: 0, juros: 0, total: principal, vencimento: '2025-04-30', referencia: null, sintetico: true, avisos: [] };
+}
+
+test('conferirComEcf: código reconhecido fora de IRPJ/CSLL (PIS 6912, Cofins 5856) não entra nos totais e vira aviso', () => {
+  const r = conferirComEcf([darfSintetico('6912', 1000, 'pis.pdf'), darfSintetico('5856', 2000, 'cofins.pdf')], [{ ano: 2025, trimestre: 1, irpjDeclarado: 0, csllDeclarada: 0 }]);
+  assert.equal(r.trimestres[0].csllPago, 0);
+  assert.equal(r.trimestres[0].irpjPago, 0);
+  assert.ok(r.avisos.some((a) => /pis\.pdf/.test(a) && /6912/.test(a) && /fora da conferência/.test(a)));
+  assert.ok(r.avisos.some((a) => /cofins\.pdf/.test(a) && /5856/.test(a) && /fora da conferência/.test(a)));
+});
+
+test('conferirComEcf: código não reconhecido não entra nos totais', () => {
+  const r = conferirComEcf([darfSintetico('2362', 5000, 'estranho.pdf')], [{ ano: 2025, trimestre: 1, irpjDeclarado: 0, csllDeclarada: 0 }]);
+  assert.equal(r.trimestres[0].csllPago, 0);
+  assert.equal(r.trimestres[0].irpjPago, 0);
+  assert.ok(r.avisos.some((a) => /estranho\.pdf/.test(a) && /código não reconhecido/.test(a)));
+});
