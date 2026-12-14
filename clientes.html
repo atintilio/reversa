@@ -275,11 +275,13 @@
   }
   function carregarCruzamentos() {
     var box = $('p-cruzamentos');
-    var rotulos = { sem_fonte: 'Sem fonte', confere: 'Confere', com_diferencas: 'Com diferenças', sem_dados: 'Sem itens comparáveis' };
+    var rotulos = { sem_fonte: 'sem fonte', confere: 'confere', com_diferencas: 'divergente', sem_dados: 'sem itens comparáveis' };
     return RV.api('GET', '/api/v1/crm/clients/' + encodeURIComponent(id) + '/cruzamentos').then(function (j) {
-      box.innerHTML = j.cruzamentos.map(function (c) {
+      var semFontesEnviadas = !(j.fontesInformadas && j.fontesInformadas.length);
+      var aviso = semFontesEnviadas ? '<p class="muted" style="font-size:13px">Nenhuma fonte foi enviada nesta consulta: todos os cruzamentos estão sem fonte (motivo: fonte não enviada).</p>' : '';
+      box.innerHTML = aviso + j.cruzamentos.map(function (c) {
         var corpo;
-        if (c.situacao === 'sem_fonte') corpo = '<p class="muted">Motivo: ' + RV.esc(c.motivo) + '</p>';
+        if (c.situacao === 'sem_fonte') corpo = '<p class="muted">Sem fonte (motivo: não enviada): ' + RV.esc(c.motivo) + '</p>';
         else {
           corpo = '<p class="muted">' + c.conferidos + ' item(ns) conferido(s); ' + c.diferencas.length + ' com diferença.' + (c.motivo ? ' ' + RV.esc(c.motivo) : '') + '</p>';
           if (c.diferencas.length) corpo += '<ul>' + c.diferencas.map(function (d) {

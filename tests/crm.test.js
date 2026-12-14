@@ -205,3 +205,45 @@ test('CRM-004 cruzamentos: rota devolve os cruzamentos sem fonte com motivo e is
   assert.ok(j.cruzamentos.every((c) => c.situacao === 'sem_fonte' && c.motivo));
   assert.equal((await v1('crm/clients/' + cliente + '/cruzamentos', { cookie: outro })).statusCode, 404);
 });
+
+test('CRM-005 cruzamentos com fontes por requisição: classificação aparece; sem fontes fica explícito', async () => {
+  const fontes = {
+    dctfs: [{ cnpj: '11222333000181', competencia: '2026-03', debitos: [{ codigo: '6912-01', valor: 1000 }] }],
+    darfs: [{ cnpj: '11222333000181', codigoReceita: '6912', principal: 1000, periodo: { ano: 2026, mes: 3 } }]
+  };
+  const r = await v1('crm/clients/' + cliente + '/cruzamentos', { cookie: admin, query: { fontes: JSON.stringify(fontes) } });
+  assert.equal(r.statusCode, 200);
+  const j = J(r);
+  assert.deepEqual(j.fontesInformadas, ['dctfs', 'darfs']);
+  assert.equal(j.cruzamentos.find((c) => c.id === 'dctf_darf').situacao, 'confere');
+  assert.equal(j.cruzamentos.filter((c) => c.situacao === 'sem_fonte').length, 7, 'os demais continuam sem fonte, com motivo');
+  assert.ok(j.cruzamentos.filter((c) => c.situacao === 'sem_fonte').every((c) => c.motivo));
+
+  const semFontes = J(await v1('crm/clients/' + cliente + '/cruzamentos', { cookie: admin }));
+  assert.deepEqual(semFontes.fontesInformadas, [], 'sem fontes, a resposta diz que nenhuma foi enviada');
+  assert.ok(semFontes.cruzamentos.every((c) => c.situacao === 'sem_fonte' && /não informada/.test(c.motivo)));
+});
+
+test('CRM-005b fontes que não são JSON de objeto viram 400 explícito', async () => {
+  const quebrado = await v1('crm/clients/' + cliente + '/cruzamentos', { cookie: admin, query: { fontes: '{nao-json' } });
+  assert.equal(quebrado.statusCode, 400);
+  assert.equal(J(quebrado).error.code, 'FONTES_INVALIDAS');
+  const lista = await v1('crm/clients/' + cliente + '/cruzamentos', { cookie: admin, query: { fontes: '[]' } });
+  assert.equal(lista.statusCode, 400);
+});
+
+test('CRM-008b relatório com e sem fontes de cruzamento: PDF gerado; fontes inválidas viram 400', async () => {
+  const fontes = {
+    dctfs: [{ cnpj: '11222333000181', competencia: '2026-03', debitos: [{ codigo: '6912-01', valor: 1000 }] }],
+    darfs: [{ cnpj: '11222333000181', codigoReceita: '6912', principal: 1000, periodo: { ano: 2026, mes: 3 } }]
+  };
+  const semFontes = await v1('crm/clients/' + cliente + '/report', { cookie: admin });
+  assert.equal(semFontes.statusCode, 200);
+  assert.equal(Buffer.from(semFontes.body, 'latin1').subarray(0, 5).toString(), '%PDF-');
+  const comFontes = await v1('crm/clients/' + cliente + '/report', { cookie: admin, query: { fontes: JSON.stringify(fontes) } });
+  assert.equal(comFontes.statusCode, 200);
+  assert.equal(Buffer.from(comFontes.body, 'latin1').subarray(0, 5).toString(), '%PDF-');
+  assert.equal((await v1('crm/clients/' + cliente + '/report', { cookie: admin, query: { fontes: '{' } })).statusCode, 400);
+  // Versão por grupo previdenciário não traz a seção fiscal de cruzamentos; continua gerando.
+  assert.equal((await v1('crm/clients/' + cliente + '/report', { cookie: admin, query: { grupo: 'prev' } })).statusCode, 200);
+});
