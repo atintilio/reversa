@@ -84,6 +84,10 @@ async function route(req, res) {
       return method(res, ['PATCH', 'DELETE', 'POST']);
 
     case 'taxpayers':
+      if (id && action === 'grupo') {
+        if (m === 'PUT' || m === 'POST') { deny(ctx, 'write', 'crm.grupo.update'); return json(res, 200, await crm.definirGrupoAnalise(ctx, id, body.nome)); }
+        return method(res, ['PUT', 'POST']);
+      }
       if (id && action === 'dossier') {
         const client = await tax.getTaxpayer(ctx, id);
         if (m === 'GET') return json(res, 200, dossier.workspace({ id: client.taxpayer.id, nome: client.taxpayer.razao_social || client.taxpayer.nome, cnpj: client.taxpayer.cnpj, documentos: client.taxpayer.document_count || 0 }));
@@ -165,6 +169,12 @@ async function route(req, res) {
       // POST /pgdas — registra diagnóstico T003 a partir de dados PGDAS-D já parseados no navegador
       if (!id && m === 'POST') { deny(ctx, 'write', 'analysis.create'); return json(res, 201, await tax.analisarPgdas(ctx, body)); }
       return method(res, ['POST']);
+
+    case 'grupos': {
+      // /grupos?nome=... : empresas do grupo de análise com situação do CNPJ
+      if (m !== 'GET') return method(res, ['GET']);
+      return json(res, 200, await crm.grupoAnalise(ctx, query.nome));
+    }
 
     case 'crm': {
       // /crm/pipeline · /crm/tasks · /crm/members · /crm/clients/:id[/cnpj|/agent] · /crm/contacts[/:id] · /crm/activities[/:id]

@@ -148,7 +148,8 @@
 <dialog class="ficha" id="ficha" aria-label="Ficha do cliente">
   <div class="topo">
     <div class="l1">
-      <div><h2 id="f-nome">—</h2><div class="muted" id="f-sub" style="font-size:13px"></div></div>
+      <div><h2 id="f-nome">—</h2><div class="muted" id="f-sub" style="font-size:13px"></div><div id="f-alerta" style="margin-top:8px"></div><div id="f-grupo" style="margin-top:8px"></div></div>
+      
       <div class="acoes"><details class="exportar"><summary class="btn">Exportar PDF</summary><div class="menu-exp" id="f-exportar"></div></details><a class="btn sec" id="f-baixar" href="#" download>Baixar diagnóstico</a><a class="btn sec" id="f-pasta" href="#">Abrir pasta</a><button class="sec" type="button" id="f-excluir" hidden>Excluir card</button><button class="sec" type="button" id="f-restaurar" hidden>Restaurar card</button><button class="sec" type="button" id="f-fechar" aria-label="Fechar">✕</button></div>
     </div>
     <div class="grade2">
@@ -357,6 +358,43 @@
   }
   function recarregar() { return atual && abrir(atual.cliente.id); }
 
+  // CNPJ em espera (incompleto ou inválido) bloqueia só esta empresa; grupo de análise é um agrupamento do levantamento.
+  function renderCnpjGrupo() {
+    var c = atual.cliente, sit = c.cnpjSituacao || { status: 'ok' }, emEspera = sit.status !== 'ok';
+    var alerta = $('f-alerta');
+    alerta.innerHTML = emEspera ? '<div class="aviso-warn" role="alert"><b>CNPJ em espera:</b> ' + esc(sit.motivo) + '. Esta empresa não gera documentos até o CNPJ ser corrigido; as demais empresas seguem normalmente. <button type="button" class="mini" id="cnpj-corrigir">Corrigir CNPJ</button></div>' : '';
+    if (emEspera) {
+      $('cnpj-corrigir').addEventListener('click', function () {
+        var novo = window.prompt('Informe o CNPJ completo (14 dígitos):', '');
+        if (!novo) return;
+        API('PATCH', '/api/v1/taxpayers/' + c.id, { cnpj: novo }).then(function () { RV.toast('CNPJ corrigido'); recarregar(); }).catch(function (e) { RV.toast(e.message); });
+      });
+    }
+    var grupo = $('f-grupo');
+    grupo.innerHTML = '<div class="muted" style="font-size:13px"><label><input type="checkbox" id="grupo-ativo"' + (c.grupoAnalise ? ' checked' : '') + '> Faz parte de grupo de análise</label>' +
+      ' <span id="grupo-campos"' + (c.grupoAnalise ? '' : ' hidden') + '><input id="grupo-nome" maxlength="120" placeholder="Nome do grupo" value="' + esc(c.grupoAnalise || '') + '" style="width:200px"> <button type="button" class="mini sec" id="grupo-salvar">Salvar grupo</button></span></div><div id="grupo-lista"></div>';
+    var ativo = $('grupo-ativo'), campos = $('grupo-campos');
+    function salvarGrupo(nome) {
+      API('PUT', '/api/v1/taxpayers/' + c.id + '/grupo', { nome: nome }).then(function () { RV.toast(nome ? 'Grupo de análise salvo' : 'Grupo de análise removido'); recarregar(); }).catch(function (e) { RV.toast(e.message); });
+    }
+    ativo.addEventListener('change', function () { campos.hidden = !ativo.checked; if (!ativo.checked && c.grupoAnalise) salvarGrupo(''); });
+    $('grupo-salvar').addEventListener('click', function () { var nome = $('grupo-nome').value.trim(); if (!nome) return RV.toast('Informe o nome do grupo'); salvarGrupo(nome); });
+    if (c.grupoAnalise) {
+      API('GET', '/api/v1/grupos?nome=' + encodeURIComponent(c.grupoAnalise)).then(function (g) {
+        $('grupo-lista').innerHTML = '<div style="margin-top:6px;font-size:13px"><b>' + esc(g.nome) + '</b>' + (g.emEspera ? ' · <span class="pill warn">' + g.emEspera + ' em espera</span>' : '') + (g.divergentes ? ' · <span class="pill warn">' + g.divergentes + ' com raiz diferente: confirmar</span>' : '') +
+          '<ul style="margin:6px 0 0 16px;padding:0">' + g.empresas.map(function (e) {
+            var linha = e.situacao.status === 'ok' ? RV.cnpj(e.cnpj) : 'CNPJ em espera (' + esc(e.situacao.motivo) + ')';
+            return '<li>' + esc(e.legalName) + ' — ' + linha + (e.divergenteDoGrupo ? ' <span class="pill warn">raiz diferente do grupo</span>' : '') + '</li>';
+          }).join('') + '</ul></div>';
+      }).catch(function (e) { RV.toast(e.message); });
+    }
+    // botões de documento ficam indisponíveis enquanto o CNPJ estiver em espera
+    if (emEspera) {
+      $('f-baixar').removeAttribute('href');
+      $('f-exportar').querySelectorAll('a').forEach(function (a) { a.removeAttribute('href'); });
+    }
+  }
+
   function renderFicha() {
     var c = atual.cliente, caso = c.caso || {};
     $('f-nome').textContent = c.legalName;
@@ -369,6 +407,7 @@
       '<a href="' + base + '?grupo=prev' + (qp ? '&' + qp : '') + '" download><b>Somente Previdenciário</b><small>Folha de pagamento</small></a>' +
       '<a href="' + base + '?versao=tecnica' + (qp ? '&' + qp : '') + '" download><b>Versão técnica · uso interno</b><small>Inclui teses remotas e códigos. Não enviar ao cliente</small></a>';
     $('f-exportar').onclick = function () { $('f-exportar').parentElement.open = false; RV.toast('Gerando o PDF…'); };
+    renderCnpjGrupo();
     $('f-fase').value = caso.stage || 'a_apresentar'; $('f-fase').disabled = !caso.id;
     $('f-passo').value = caso.nextStep || ''; $('f-prev').value = caso.expectedCloseDate ? String(caso.expectedCloseDate).slice(0, 10) : '';
     $('f-resp').innerHTML = membros.map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + '</option>'; }).join('');

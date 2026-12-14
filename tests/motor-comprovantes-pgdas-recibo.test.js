@@ -34,10 +34,12 @@ test('prazo de restituição do DAS conta da data de pagamento e exige comprovan
 test('confronto PGDAS preserva a data do DAS pago e separa pagamento recente de antigo', () => {
   const pg = [{ cnpj: '12345678000199', competencia: '2021-11', pisCofinsMono: 100, pisMono: 30, cofinsMono: 70 }];
   const recibo = (dataPagamento) => ({ tipo: 'DAS', cnpj: '12345678000199', competencia: '2021-11', dataPagamento, erros: [] });
-  const recente = M.confrontar(pg, [recibo('2021-12-04')])[0];
-  const antigo = M.confrontar(pg, [recibo('2021-12-03')])[0];
-  const semCnpj = M.confrontar(pg, [{ ...recibo('2021-12-04'), cnpj: null }])[0];
-  assert.equal(recente.dataPagamento, '2021-12-04');
+  // Janela móvel de 5 anos a partir da data de referência (14/12/2026): corte em 14/12/2021.
+  const REF = new Date(2026, 11, 14);
+  const recente = M.confrontar(pg, [recibo('2021-12-20')], REF)[0];
+  const antigo = M.confrontar(pg, [recibo('2021-12-13')], REF)[0];
+  const semCnpj = M.confrontar(pg, [{ ...recibo('2021-12-20'), cnpj: null }], REF)[0];
+  assert.equal(recente.dataPagamento, '2021-12-20');
   assert.equal(recente.pagamentoNoPrazo, true);
   assert.equal(antigo.pagamentoNoPrazo, false);
   assert.equal(semCnpj.dasPago, false, 'comprovante sem CNPJ não prova o pagamento desta empresa');
