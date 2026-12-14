@@ -102,3 +102,47 @@ test('documento que não é PGDAS-D vira erro', () => {
   const r = M.lerPdfTexto('DOCUMENTO DE ARRECADAÇÃO DE RECEITAS FEDERAIS', 'darf.pdf');
   assert.ok(r.erros.length > 0);
 });
+
+// Regressão: RPA com valor na mesma linha do rótulo capturava só o último dígito (47.947,47 → 7).
+test('PGDAS-D: RPA com valor na mesma linha do rótulo', () => {
+  const r = M.lerPdfTexto(DECL, 'x.pdf');
+  assert.strictEqual(r.rpa, 47947.47);
+});
+
+test('PGDAS-D: RPA com valor na linha seguinte ao rótulo', () => {
+  const t = DECL.replace('Receita Bruta do PA (RPA) - Competência 47.947,47 0,00 47.947,47',
+    'Receita Bruta do PA (RPA) - Competência\n47.947,47 0,00 47.947,47');
+  const r = M.lerPdfTexto(t, 'x.pdf');
+  assert.strictEqual(r.rpa, 47947.47);
+});
+
+// Regressão: ATIV_RE só reconhecia descrições que começam com "Revenda de mercadorias".
+const SERVICO = [
+  'Prestação de serviços - Sem substituição tributária',
+  'Receita Bruta Informada: R$ 1.000,00',
+  'IRPJ CSLL COFINS PIS/Pasep INSS/CPP ICMS IPI ISS Total',
+  '10,00 5,00 20,00 4,00 30,00 0,00 0,00 50,00 119,00',
+  'Parcela 1: R$ 1.000,00',
+].join('\n');
+
+test('PGDAS-D: atividade de serviços é lida além de revenda', () => {
+  const t = DECL.replace('Totais do Estabelecimento', SERVICO + '\nTotais do Estabelecimento');
+  const r = M.lerPdfTexto(t, 'x.pdf');
+  assert.strictEqual(r.atividades.length, 3);
+  const serv = r.atividades.find(a => /Prestação de serviços/.test(a.descricao));
+  assert.ok(serv, 'atividade de serviços deve ser lida');
+  assert.strictEqual(serv.receita, 1000);
+  assert.strictEqual(serv.iss, 50);
+  assert.strictEqual(serv.total, 119);
+  const soma = r.atividades.reduce((s, a) => s + a.receita, 0);
+  assert.strictEqual(Math.round(soma * 100) / 100, 48947.47);
+});
+
+test('PGDAS-D: declaração só com serviços', () => {
+  const t = DECL
+    .replace(/Revenda de mercadorias[\s\S]*?Totais do Estabelecimento/, SERVICO + '\nTotais do Estabelecimento');
+  const r = M.lerPdfTexto(t, 'x.pdf');
+  assert.strictEqual(r.atividades.length, 1);
+  assert.strictEqual(r.atividades[0].descricao, 'Prestação de serviços - Sem substituição tributária');
+  assert.strictEqual(r.atividades[0].receita, 1000);
+});
