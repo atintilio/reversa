@@ -92,12 +92,43 @@ test('Reinf sem leitor no repositório fica sem_fonte; com estrutura normalizada
   const semReinf = porId(cruzamentosDoCliente({ cliente: CLIENTE, fontes: {} }), 'reinf_dctf');
   assert.equal(semReinf.situacao, 'sem_fonte');
 
+  // Alterado: o painel agora compara só os códigos da Lei 9.711/98 (1141-06, 1162-01) na DCTFWeb.
+  // O código 5952 anterior não é retenção da Lei 9.711 e passou a ficar de fora.
   const fontes = {
-    reinf: [{ cnpj: CNPJ, competencia: '2026-03', retencoes: [{ codigo: '5952', valor: 100 }] }],
-    dctfs: [{ cnpj: CNPJ, competencia: '2026-03', debitos: [{ codigo: '5952-01', valor: 100 }] }]
+    reinf: [{ cnpj: CNPJ, competencia: '2026-03', retencoes: [{ codigo: '1162-01', valor: 100 }] }],
+    dctfs: [{ cnpj: CNPJ, competencia: '2026-03', debitos: [{ codigo: '1162-01', valor: 100 }] }]
   };
   const c = porId(cruzamentosDoCliente({ cliente: CLIENTE, fontes }), 'reinf_dctf');
   assert.equal(c.situacao, 'confere');
+});
+
+test('painel Reinf x DCTFWeb ignora débitos que não são retenção da Lei 9.711/98', () => {
+  const fontes = {
+    reinf: [{ cnpj: CNPJ, competencia: '2026-03', retencoes: [{ codigo: '1162-01', valor: 100 }] }],
+    dctfs: [{ cnpj: CNPJ, competencia: '2026-03', debitos: [{ codigo: '1162-01', valor: 100 }, { codigo: '1708-06', valor: 900 }] }]
+  };
+  const c = porId(cruzamentosDoCliente({ cliente: CLIENTE, fontes }), 'reinf_dctf');
+  assert.equal(c.situacao, 'confere');
+  assert.equal(c.diferencas.length, 0);
+});
+
+test('codigosRetencaoLei9711 devolve cópia mutável dos códigos 1141-06 e 1162-01', () => {
+  const { codigosRetencaoLei9711, RETENCAO_LEI_9711 } = require('../lib/domain/codigos-dctf');
+  const a = codigosRetencaoLei9711();
+  assert.deepEqual(a, ['1141-06', '1162-01']);
+  a.push('9999-99');
+  assert.deepEqual(codigosRetencaoLei9711(), ['1141-06', '1162-01']);
+  assert.deepEqual([...RETENCAO_LEI_9711], ['1141-06', '1162-01']);
+});
+
+test('cruzarReinfComDctf sem opcoes mantém o comportamento padrão (soma todos os débitos do mês)', () => {
+  const { cruzarReinfComDctf } = require('../lib/domain/cruz-reinf-dctf');
+  const r = cruzarReinfComDctf({
+    reinf: [{ cnpj: CNPJ, competencia: '2026-03', retencoes: [{ codigo: '1162-01', valor: 100 }] }],
+    dctfs: [{ cnpj: CNPJ, competencia: '2026-03', debitos: [{ codigo: '1162-01', valor: 100 }, { codigo: '1708-06', valor: 900 }] }],
+  });
+  assert.equal(r.resultados[0].valorDctf, 1000);
+  assert.equal(r.resultados[0].classificacao, 'dctf_maior');
 });
 
 test('resposta inclui o nome de cada cruzamento para a tela', () => {

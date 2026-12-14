@@ -149,5 +149,6 @@ test('sem apuração do eSocial ou sem CNPJ raiz: avisa e não cruza', () => {
 
 test('exporta cruzarEsocialComDctf', () => {
   assert.strictEqual(typeof C.cruzarEsocialComDctf, 'function');
-  assert.deepStrictEqual(C.PREV_CODIGOS, ['1138-04']);
+  // Alterado: lista ampliada de '1138-04' para os códigos patronais do Manual DCTFWeb jan/2025, p. 76.
+  assert.deepStrictEqual(C.PREV_CODIGOS, ['1138-04', '1138-01', '1646-01']);
 });
