@@ -80,7 +80,20 @@ No Azure, o aplicativo do Reversa precisa da permissão **Files.ReadWrite.All (a
 consentimento do administrador. [VALIDAR] Alternativa mais restrita: biblioteca do SharePoint com
 `Sites.Selected` e `ONEDRIVE_DRIVE_ID`.
 
-## 6. Pendências (em ordem)
+## 6. O que o manual oficial diz (Manual do Usuário do Serviço ReceitanetBX v1.0, nov/2020)
+
+- O serviço roda no servidor (Linux 64 bits), com certificado ICP-Brasil **do CNPJ do usuário** (arquivo p12/pfx).
+- A cada intervalo (10 a 1440 minutos) ele busca **sozinho** os pedidos destinados ao CNPJ do certificado e
+  baixa os arquivos disponíveis. Pedido com situação `processando` é baixado quando ficar `disponivel`.
+- Logs em `<pasta>/log/{pedidos,downloads,erros}`, um arquivo por dia, um JSON por linha. O importador do
+  Reversa lê `log/downloads` (seção 6.2).
+- **Criar pedidos** (Pesquisar Arquivos e Solicitar Arquivos) é feito pela API do serviço, descrita em outro
+  documento: "Interface do web service do serviço de download do Receitanet BX". Ele não é público e não
+  estava na conversa do Codex. É a peça que falta para pedir os arquivos sem intervenção.
+- Uma extensão do Chrome não consegue rodar esse serviço nem usar o PFX: ele precisa ficar no servidor.
+  O plugin comanda e acompanha; o servidor executa.
+
+## 7. Pendências (em ordem)
 
 1. **[VALIDAR] Formato real dos logs do ReceitanetBX-Serviço** (lista, objeto ou uma linha por registro;
    se `caminhodownload` é pasta ou caminho completo). O leitor aceita as variações, mas precisa de um log real.
@@ -91,6 +104,6 @@ consentimento do administrador. [VALIDAR] Alternativa mais restrita: biblioteca 
 4. **Teste real do plugin no Mac**: confirmar que o Chrome envia a sessão do Reversa nas chamadas do plugin.
 5. Agendamento do importador na VPS (timer do systemd) depois do item 1.
 6. Configurar o OneDrive na VPS (conta, permissão no Azure) e rodar a carga inicial.
-7. Etapas seguintes planejadas com o Codex, ainda não refeitas: Central de Procurações, cadastro de clientes
+8. Etapas seguintes planejadas com o Codex, ainda não refeitas: Central de Procurações, cadastro de clientes
    em lote (Excel/CSV), conector eSocial (download de eventos) e publicação na Chrome Web Store
    (exige página pública de privacidade — depende de autorização de André).

@@ -55,6 +55,16 @@ test('importa original conferido, identifica o cliente pelo CNPJ e não repete n
   assert.equal(de_novo.resumo.pendentes, 1); // o sem cliente volta a aparecer até ser cadastrado
 });
 
+test('formato do manual: log/downloads diário, uma linha por registro, md5 e caminho com o nome do arquivo', async (t) => {
+  const a = await ambiente(t);
+  const efd = Buffer.from('|0000|006|0|||01022025|28022025|CLIENTE X|11222333000181|\n');
+  await fs.mkdir(path.join(a.logs, 'downloads'));
+  await fs.writeFile(path.join(a.downloads, 'EFD_CONTRIB_022025.txt'), efd);
+  await fs.writeFile(path.join(a.logs, 'downloads', '2026-12-16'), JSON.stringify({ timestamp: 1562005592, idpedido: 123456, idarquivo: 'ID1234', ultimodownload: '2026-12-16T18:25:43.511Z', nome: 'EFD_CONTRIB_022025.txt', tamanho: efd.length, caminhodownload: path.join(a.downloads, 'EFD_CONTRIB_022025.txt').replace(/\//g, '\\'), hash: h('md5', efd), tipohash: 'md5' }) + '\n');
+  const r = await importar({ pastaLogs: a.logs, pastaDownloads: a.downloads, store: a.store, organizacao: ORG, clientePorCnpj: async () => CLIENTE });
+  assert.equal(r.resumo.importados, 1, JSON.stringify(r.resultados));
+});
+
 test('recusa hash divergente, tamanho divergente e arquivo fora da pasta de downloads', async (t) => {
   const a = await ambiente(t);
   const bytes = Buffer.from('|0000|006|0|||01012025|31012025|CLIENTE X|11222333000181|\n');

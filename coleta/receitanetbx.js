@@ -3,10 +3,11 @@
 // O serviço baixa os arquivos e grava logs JSON; este módulo lê esses logs, confere tamanho e hash
 // e guarda cada original no dossiê do cliente (lib/document-store.js). Não conversa com a Receita.
 //
-// Campos do log usados (manual do ReceitanetBX-Serviço): idpedido, idarquivo, caminhodownload, nome,
-// tamanho, hash, tipohash, ultimodownload.
-// [VALIDAR] O formato exato do arquivo de log (lista, objeto ou uma linha por registro) e se
-// "caminhodownload" é a pasta ou o caminho completo do arquivo: o leitor aceita as variações.
+// Manual do Usuário do Serviço ReceitanetBX v1.0 (nov/2020), seção 6.2: log de downloads em
+// <pasta de gravação>/log/downloads, um arquivo por dia, um registro JSON por linha, com idpedido,
+// idarquivo, ultimodownload, nome, tamanho, caminhodownload, hash e tipohash (ex.: "md5").
+// "caminhodownload" é descrito como diretório, mas o exemplo do manual traz o caminho com o nome do
+// arquivo e barras invertidas: o leitor aceita as duas formas.
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -33,7 +34,8 @@ function normaliza(r) {
   return {
     idpedido: low.idpedido == null ? null : String(low.idpedido),
     idarquivo: low.idarquivo == null ? null : String(low.idarquivo),
-    caminho: low.caminhodownload == null ? '' : String(low.caminhodownload),
+    // O exemplo do manual usa barras invertidas; fora do Windows, viram "/".
+    caminho: low.caminhodownload == null ? '' : (process.platform === 'win32' ? String(low.caminhodownload) : String(low.caminhodownload).replace(/\\/g, '/')),
     nome: low.nome == null ? '' : String(low.nome),
     tamanho: low.tamanho == null || low.tamanho === '' ? null : Number(low.tamanho),
     hash: low.hash == null ? '' : String(low.hash).trim().toLowerCase(),
@@ -103,7 +105,9 @@ async function gravarControle(arquivo, conjunto) {
 async function importar({ pastaLogs, pastaDownloads, store, organizacao, clientePorCnpj, arquivoControle, simular = false }) {
   if (!pastaLogs || !pastaDownloads || !store || !organizacao || typeof clientePorCnpj !== 'function') throw new Error('CONFIGURACAO_RECEITANETBX_INCOMPLETA');
   const controle = arquivoControle ? await lerControle(arquivoControle) : new Set();
-  const nomes = (await fs.readdir(pastaLogs)).filter((n) => /\.(json|jsonl|log)$/i.test(n)).sort();
+  // Aceita a pasta log/downloads ou a pasta log (usa a subpasta downloads, conforme o manual).
+  try { if ((await fs.stat(path.join(pastaLogs, 'downloads'))).isDirectory()) pastaLogs = path.join(pastaLogs, 'downloads'); } catch { /* já é a pasta de downloads */ }
+  const nomes = (await fs.readdir(pastaLogs)).filter((n) => !n.startsWith('.')).sort();
   const resultados = [];
   for (const n of nomes) {
     for (const bruto of registros(await fs.readFile(path.join(pastaLogs, n), 'utf8'))) {
