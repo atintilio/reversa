@@ -65,7 +65,7 @@ node scripts/coleta-receitanetbx.js --logs <pasta de logs> --downloads <pasta de
 ## 5. Guarda no OneDrive da Argus
 
 Cada original que chega ao dossiê é copiado para o OneDrive da Argus, na mesma organização do plugin:
-`Reversa/Clientes/<CNPJ - Cliente>/<Obrigação>/<período>/<arquivo>` (recibos em `Recibos`).
+`Reversa/Clientes/<CNPJ - Cliente>/<Obrigação>/<ano>/<AAAA-MM>/<arquivo>`; anuais (ECD, ECF) ficam em `<Obrigação>/<ano>/`; recibos em `Recibos`.
 O dossiê do Reversa continua sendo o principal; o OneDrive é a guarda para consulta (Mac e Windows).
 
 - Automático: o importador do ReceitanetBX copia os arquivos que acabou de receber.

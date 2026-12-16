@@ -32,7 +32,7 @@ function graphFalso({ falhar429 = 0 } = {}) {
 
 test('caminho organiza por cliente, obrigação e período, sem caracteres proibidos', () => {
   const doc = (tipo, competencia, extra = {}) => ({ sha256: 'f'.repeat(64), names: ['a.txt'], identification: { tipo, competencia, ...extra } });
-  assert.equal(od.caminho({ cliente: CLI, documento: doc('efd_contribuicoes', '2025-01') }), 'Reversa/Clientes/11222333000181 - Cliente_ X_Y/EFD-Contribuições/2025-01/a.txt');
+  assert.equal(od.caminho({ cliente: CLI, documento: doc('efd_contribuicoes', '2025-01') }), 'Reversa/Clientes/11222333000181 - Cliente_ X_Y/EFD-Contribuições/2025/2025-01/a.txt');
   assert.equal(od.caminho({ cliente: CLI, documento: doc('ecd', '2023-01'), raiz: 'Argus/Docs' }), 'Argus/Docs/11222333000181 - Cliente_ X_Y/ECD/2023/a.txt');
   assert.match(od.caminho({ cliente: CLI, documento: doc('pdf', null, { recibo: true }) }), /\/Recibos\/sem-periodo\/a\.txt$/);
   assert.equal(od.configurado({}), false); assert.equal(od.configurado(ENV), true);
@@ -48,7 +48,7 @@ test('copia uma vez, refaz após limite do Microsoft e pula o que já foi copiad
   const onedrive = od.criarCliente({ env: ENV, fetchImpl: g.fetchImpl });
   const r1 = await od.sincronizarCliente({ store, raizDocumentos: raiz, organizacao: ORG, cliente: CLI, onedrive });
   assert.deepEqual(r1, { copiados: 1, jaExistiam: 0, falhas: [] });
-  assert.ok(g.arquivos.get('Reversa/Clientes/11222333000181 - Cliente_ X_Y/EFD-Contribuições/2025-01/EFD_CONTRIB_012025.txt').equals(bytes));
+  assert.ok(g.arquivos.get('Reversa/Clientes/11222333000181 - Cliente_ X_Y/EFD-Contribuições/2025/2025-01/EFD_CONTRIB_012025.txt').equals(bytes));
   assert.ok(g.chamadas.filter((c) => !c.url.includes('login')).every((c) => c.auth === 'Bearer tok'));
   const antes = g.chamadas.length;
   const r2 = await od.sincronizarCliente({ store, raizDocumentos: raiz, organizacao: ORG, cliente: CLI, onedrive });
