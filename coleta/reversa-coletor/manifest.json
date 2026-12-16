@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Reversa Coletor Fiscal",
+  "short_name": "Reversa Coletor",
+  "version": "0.3.0",
+  "description": "Confere os documentos fiscais dos últimos 60 meses no dossiê do Reversa e baixa os originais organizados por cliente.",
+  "author": "Argus Prime",
+  "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": {
+    "default_title": "Reversa Coletor Fiscal",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "downloads"],
+  "host_permissions": ["https://reversa.argusprime.com.br/*"],
+  "optional_host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

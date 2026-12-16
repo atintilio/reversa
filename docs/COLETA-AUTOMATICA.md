@@ -1,0 +1,76 @@
+# Coleta automática de documentos fiscais — Reversa
+
+> Atualizado em 16/12/2026. Substitui o trabalho local do Codex, que não chegou ao repositório.
+> Decisões de André que valem para tudo abaixo:
+> - **Sem RPA.** Nada de simular cliques no e-CAC. A coleta usa serviços oficiais.
+> - **Janela móvel de 5 anos**: sempre os últimos 60 meses encerrados, andando a cada mês (horário de São Paulo).
+> - O certificado A1 da Argus e as senhas **não entram** no plugin nem no Reversa.
+
+## 1. Como funciona
+
+```text
+ ReceitanetBX-Serviço (programa oficial da Receita, na VPS)
+        │  baixa os arquivos e grava logs JSON
+        ▼
+ scripts/coleta-receitanetbx.js  ── confere tamanho e hash, lê o CNPJ do arquivo
+        │
+        ▼
+ Dossiê do cliente no Reversa (lib/document-store.js, um arquivo por hash)
+        │
+        ▼
+ Plugin "Reversa Coletor Fiscal" no Chrome
+   • escolhe o cliente • mostra o que falta nos 60 meses • baixa os originais organizados
+```
+
+## 2. O que está pronto
+
+| Peça | Arquivo | Situação |
+|---|---|---|
+| Janela móvel de 60 meses e conferência do dossiê | `coleta/reversa-coletor/plano.js` | Pronto e testado |
+| Rota do plano: `GET /api/v1/taxpayers/:id/coleta?obrigacoes=` | `api/v1/[...route].js` | Pronto e testado (somente leitura) |
+| Importador dos downloads do ReceitanetBX-Serviço | `coleta/receitanetbx.js`, `scripts/coleta-receitanetbx.js` | Pronto e testado com logs fictícios |
+| Plugin do Chrome v0.3 | `coleta/reversa-coletor/` | Pronto; testado no Chromium no modo demonstração |
+| Testes | `tests/coleta-plano.test.js`, `tests/coleta-receitanetbx.test.js` | 8 testes |
+
+Obrigações acompanhadas: EFD-Contribuições, EFD ICMS/IPI (mensais), ECD e ECF (anuais, anos já encerrados
+dentro da janela), e DCTFWeb MIT/Previdenciária (mensais, ainda por envio manual).
+
+## 3. Plugin — instalação no Mac (modo desenvolvedor)
+
+1. Baixe a pasta `coleta/reversa-coletor` (ou o ZIP enviado na conversa) e descompacte.
+2. No Chrome: `chrome://extensions` → ligue **Modo do desenvolvedor** → **Carregar sem compactação** → escolha a pasta `reversa-coletor`.
+3. Se já existir a versão antiga do Codex, remova-a antes (botão **Remover** no cartão dela).
+4. Entre no Reversa nesse Chrome e abra o plugin.
+
+O plugin usa a sessão do Reversa já aberta. Ele **não** acessa o e-CAC. "Baixar originais" salva em
+`Downloads/Reversa/<CNPJ - Cliente>/<Obrigação>/<período>/`.
+
+## 4. Importador na VPS
+
+```bash
+# conferir sem gravar
+node scripts/coleta-receitanetbx.js --logs <pasta de logs> --downloads <pasta de downloads> --org <id da organização> --simular
+# importar
+node scripts/coleta-receitanetbx.js --logs <pasta de logs> --downloads <pasta de downloads> --org <id da organização>
+```
+
+- Usa o mesmo ambiente do servidor (`REVERSA_DOCUMENT_ROOT` e banco).
+- Só lê arquivos **dentro** da pasta de downloads informada.
+- Confere `tamanho` e `hash` (`tipohash`: SHA-256, SHA-1, MD5 ou SHA-512) antes de gravar.
+- Identifica o cliente pelo CNPJ do registro `0000`. Cliente não cadastrado fica como **pendente** e
+  reaparece na próxima execução, depois do cadastro.
+- Guarda em `<pasta de logs>/.reversa-importados.json` o que já foi importado.
+
+## 5. Pendências (em ordem)
+
+1. **[VALIDAR] Formato real dos logs do ReceitanetBX-Serviço** (lista, objeto ou uma linha por registro;
+   se `caminhodownload` é pasta ou caminho completo). O leitor aceita as variações, mas precisa de um log real.
+2. **Instalação do ReceitanetBX-Serviço 1.10.0 (Linux 64 bits) na VPS** e habilitação da Argus como entidade
+   conveniada. Sem isso não chegam arquivos novos. Seguir `deploy/ROTEIRO.md`.
+3. **Especificação do web service** ("Interface do web service do serviço de download do Receitanet BX"),
+   citada no manual, para automatizar também a *solicitação* dos pedidos a partir do Reversa.
+4. **Teste real do plugin no Mac**: confirmar que o Chrome envia a sessão do Reversa nas chamadas do plugin.
+5. Agendamento do importador na VPS (timer do systemd) depois do item 1.
+6. Etapas seguintes planejadas com o Codex, ainda não refeitas: Central de Procurações, cadastro de clientes
+   em lote (Excel/CSV), conector eSocial (download de eventos) e publicação na Chrome Web Store
+   (exige página pública de privacidade — depende de autorização de André).

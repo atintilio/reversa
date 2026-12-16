@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Reversa Coletor Fiscal</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icon48.png" alt="">
+    <div>
+      <b>REVERSA <strong>TAX</strong> · Coletor Fiscal</b>
+      <small>Uma solução Argus Prime</small>
+    </div>
+  </header>
+
+  <section id="conexao" class="faixa">Verificando acesso ao Reversa…</section>
+
+  <section>
+    <label for="busca">Cliente</label>
+    <input id="busca" type="search" placeholder="Nome ou CNPJ" autocomplete="off">
+    <ul id="resultados" class="lista" hidden></ul>
+    <div id="cliente" class="cliente" hidden></div>
+  </section>
+
+  <section>
+    <label>Obrigações</label>
+    <div id="obrigacoes" class="obrigacoes"></div>
+    <p class="nota" id="janela"></p>
+  </section>
+
+  <section class="acoes">
+    <button id="conferir" disabled>Conferir dossiê</button>
+    <button id="baixar" class="sec" disabled>Baixar originais</button>
+    <button id="exportar" class="sec" disabled>Exportar pendências</button>
+  </section>
+
+  <section id="fila" class="faixa" hidden></section>
+  <section id="resultado"></section>
+
+  <footer>
+    <button id="demo" class="link">Simular com dados fictícios</button>
+    <details>
+      <summary>Avançado</summary>
+      <label for="servidor">Endereço do Reversa</label>
+      <input id="servidor" type="url">
+      <button id="salvarServidor" class="link">Salvar endereço</button>
+    </details>
+    <p class="nota">O coletor não acessa o e-CAC nem guarda senha ou certificado. Os originais novos chegam ao dossiê pelo ReceitanetBX-Serviço, no servidor do Reversa.</p>
+  </footer>
+  <script src="plano.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
