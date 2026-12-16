@@ -30,7 +30,8 @@
 | Rota do plano: `GET /api/v1/taxpayers/:id/coleta?obrigacoes=` | `api/v1/[...route].js` | Pronto e testado (somente leitura) |
 | Importador dos downloads do ReceitanetBX-Serviço | `coleta/receitanetbx.js`, `scripts/coleta-receitanetbx.js` | Pronto e testado com logs fictícios |
 | Plugin do Chrome v0.3 | `coleta/reversa-coletor/` | Pronto; testado no Chromium no modo demonstração |
-| Testes | `tests/coleta-plano.test.js`, `tests/coleta-receitanetbx.test.js` | 8 testes |
+| Cópia para o OneDrive da Argus | `lib/onedrive.js`, `scripts/coleta-onedrive.js` | Pronto e testado com Microsoft simulado |
+| Testes | `tests/coleta-plano.test.js`, `tests/coleta-receitanetbx.test.js`, `tests/onedrive.test.js` | 10 testes |
 
 Obrigações acompanhadas: EFD-Contribuições, EFD ICMS/IPI (mensais), ECD e ECF (anuais, anos já encerrados
 dentro da janela), e DCTFWeb MIT/Previdenciária (mensais, ainda por envio manual).
@@ -61,7 +62,25 @@ node scripts/coleta-receitanetbx.js --logs <pasta de logs> --downloads <pasta de
   reaparece na próxima execução, depois do cadastro.
 - Guarda em `<pasta de logs>/.reversa-importados.json` o que já foi importado.
 
-## 5. Pendências (em ordem)
+## 5. Guarda no OneDrive da Argus
+
+Cada original que chega ao dossiê é copiado para o OneDrive da Argus, na mesma organização do plugin:
+`Reversa/Clientes/<CNPJ - Cliente>/<Obrigação>/<período>/<arquivo>` (recibos em `Recibos`).
+O dossiê do Reversa continua sendo o principal; o OneDrive é a guarda para consulta (Mac e Windows).
+
+- Automático: o importador do ReceitanetBX copia os arquivos que acabou de receber.
+- Carga inicial ou reprocessamento: `node scripts/coleta-onedrive.js --org <id> [--cliente <id>]`.
+- Não duplica: o controle fica em `onedrive.json` na pasta do cliente no dossiê.
+- Limite ou instabilidade do Microsoft: espera e tenta de novo; o que falhar fica para a próxima execução.
+
+Configuração na VPS (`/etc/reversa.env`, sem valores neste repositório):
+`MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET` (já existentes, do e-mail), `ONEDRIVE_USER`
+(conta dona do OneDrive) e, opcional, `ONEDRIVE_PASTA` (padrão `Reversa/Clientes`).
+No Azure, o aplicativo do Reversa precisa da permissão **Files.ReadWrite.All (aplicativo)** com
+consentimento do administrador. [VALIDAR] Alternativa mais restrita: biblioteca do SharePoint com
+`Sites.Selected` e `ONEDRIVE_DRIVE_ID`.
+
+## 6. Pendências (em ordem)
 
 1. **[VALIDAR] Formato real dos logs do ReceitanetBX-Serviço** (lista, objeto ou uma linha por registro;
    se `caminhodownload` é pasta ou caminho completo). O leitor aceita as variações, mas precisa de um log real.
@@ -71,6 +90,7 @@ node scripts/coleta-receitanetbx.js --logs <pasta de logs> --downloads <pasta de
    citada no manual, para automatizar também a *solicitação* dos pedidos a partir do Reversa.
 4. **Teste real do plugin no Mac**: confirmar que o Chrome envia a sessão do Reversa nas chamadas do plugin.
 5. Agendamento do importador na VPS (timer do systemd) depois do item 1.
-6. Etapas seguintes planejadas com o Codex, ainda não refeitas: Central de Procurações, cadastro de clientes
+6. Configurar o OneDrive na VPS (conta, permissão no Azure) e rodar a carga inicial.
+7. Etapas seguintes planejadas com o Codex, ainda não refeitas: Central de Procurações, cadastro de clientes
    em lote (Excel/CSV), conector eSocial (download de eventos) e publicação na Chrome Web Store
    (exige página pública de privacidade — depende de autorização de André).

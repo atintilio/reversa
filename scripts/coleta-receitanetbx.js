@@ -43,6 +43,15 @@ async function main() {
     await audit('document.receitanetbx_imported', { organizationId: organizacao, entityType: 'organization', entityId: organizacao, metadata: resultado.resumo });
   }
   console.log(JSON.stringify(resultado, null, 2));
+  // Guarda no OneDrive da Argus, se configurado, os originais que acabaram de chegar.
+  const clientes = [...new Set(resultado.resultados.filter((r) => r.estado === 'importado').map((r) => r.cliente))];
+  if (!a.simular && clientes.length && require('../lib/onedrive').configurado()) {
+    const { sincronizar } = require('./coleta-onedrive');
+    for (const clienteId of clientes) {
+      try { await sincronizar({ organizacao, clienteId, sql }); }
+      catch (e) { console.error('OneDrive: cópia adiada para a próxima execução:', e.message); }
+    }
+  }
   if (resultado.resumo.falhas) process.exitCode = 1;
 }
 
