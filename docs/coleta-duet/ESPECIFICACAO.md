@@ -1,0 +1,27 @@
+# Especificação técnica dos conectores
+
+## 1. ReceitanetBX
+Instalar o ReceitanetBX-Serviço oficial para Linux 64 bits na VPS Ubuntu (verificar arquitetura, dependências e versão vigente; versão 1.9.26 mencionada na pesquisa anterior). Configurar certificado PFX/P12, diretório protegido, logs e processamento de pedidos. Investigar documentação e configurações locais para localizar contrato de interface, WSDL se disponível, autenticação e operações de pesquisa de arquivos, solicitação, situação e consulta de pedidos. Validar identificador, localização, tamanho e hash dos arquivos retornados. Não inventar endpoint ou assumir que o serviço local cria pedidos sem confirmação. Se o contrato não estiver disponível, usar o aplicativo convencional para gerar pedidos, automatizando a interface quando necessário, e verificar se o serviço realiza os downloads. Testar com procuração válida. Priorizar ECD, ECF, EFD-Contribuições e EFD-ICMS/IPI, conforme autorização e disponibilidade. Caso a interface gráfica seja necessária, avaliar execução Linux com sessão gráfica; Windows apenas se indispensável.
+
+## 2. eSocial
+Portal https://login.esocial.gov.br/ — exigir poder eSocial – Download. Os antigos serviços de consulta de identificadores e download não são prova de disponibilidade atual; não presumir API de recuperação integral. Usar Playwright com Chromium: autenticar com certificado, selecionar perfil de procurador, informar CNPJ, abrir Downloads, solicitar eventos em intervalos aceitos pelo portal, persistir protocolos, consultar disponibilidade, baixar ZIPs, extrair XML e recibos. Retomar pedidos após falha sem duplicação. Identificar domínio exato de autenticação para certificado de cliente; Gov.br pode exigir intervenção humana. Registrar limites de datas e pedidos efetivamente observados. Não contornar CAPTCHA ou MFA.
+
+## 3. EFD-Reinf
+Endpoint SOAP de produção informado na documentação: https://reinf.receita.fazenda.gov.br/WsReinfConsultas/ConsultasReinf.svc
+Usar Zeep e requests-pkcs12, testar acesso ao WSDL (?wsdl) com certificado A1. Enumerar operações, parâmetros e contratos XSD. Validar autorização de procurador e retornos de recibos, eventos e totalizadores. Não assumir que a consulta retorna o XML original integral. Complementar com exportações do portal EFD-Reinf. Se não for possível obter arquivos históricos completos, registrar lacuna e solicitar origem alternativa autorizada ao cliente.
+
+## 4. e-CAC
+Entrada: https://cav.receita.fazenda.gov.br/autenticacao
+Usar Playwright com autenticação assistida inicialmente; mapear os elementos reais com Codegen, parametrizar CNPJ, competência e tipo documental. Não adivinhar seletores. Confirmar perfil do representado antes de qualquer coleta. Implementar captura de download e validação de conteúdo, distinguindo página de erro de arquivo verdadeiro. DCTF: cópia de declaração quando disponível. DCTFWeb: XML de saída, declaração completa e recibo; usar XSD oficial para interpretação. MIT: apurações e exportações disponíveis. Pagamentos: comprovantes e dados de arrecadação. PER/DCOMP: documentos entregues, situação, extratos e despachos decisórios quando disponíveis. Situação fiscal: débitos e pendências. Consultar catálogo oficial para permissões e mudanças de rotas.
+
+## 5. Simples Nacional e DF-e
+PGDAS-D e DEFIS: automatizar consulta e exportação quando disponíveis, validando procuração, período e formato. NF-e/CT-e: avaliar webservices oficiais de distribuição DF-e, com certificado e autorização compatíveis; não presumir acesso irrestrito a cinco anos de XML nem que procuração e-CAC baste. Respeitar NSU, limites e regras de distribuição. Biblioteca NFePHP pode servir de referência.
+
+## 6. Segurança e operação
+Coleta exclusivamente de leitura e download. Certificado criptografado, senha em gestor de segredos, permissões mínimas, logs sem credenciais, isolamento por cliente, TLS validado. Não desabilitar verificação de certificado. Filas e limites por serviço, retentativas progressivas, pausa em bloqueio ou indisponibilidade. Não contornar controles do governo. Persistir pedidos, arquivos e exceções na infraestrutura existente. Verificar CNPJ, competência, tipo, integridade e duplicidade. Diferenciar ausência de obrigação, documento não encontrado, procuração insuficiente, processamento, falha técnica e indisponibilidade. Não inferir ausência de movimento pela ausência de arquivo. Preservar arquivos originais e trilha de auditoria. Proteger contra extração ZIP insegura, arquivos excessivos e XML malicioso.
+
+## 7. Viabilidade preliminar
+Alta, condicionada a testes: ECD, ECF, EFD-Contribuições, EFD-ICMS/IPI via BX; eSocial XML via portal; EFD-Reinf recibos via SOAP; DCTF, DCTFWeb e pagamentos via portal. Parcial: PER/DCOMP. A investigar: EFD-Reinf XML integral, PGDAS-D, DEFIS, DF-e histórico. Não há comprovação de API gratuita universal equivalente ao Integra Contador. Não há confirmação da arquitetura ou custos internos de LaraTax, Auditoria ou GTax.
+
+## 8. Entrega do Duet
+Entregar lista de endpoints confirmados, protocolos, dependências, permissões, limitações, evidências reais e instruções de implantação. Usar arquitetura existente. Priorizar P0: certificado, procurações, BX, eSocial, Reinf; P1: DCTF, DCTFWeb, pagamentos, PER/DCOMP; P2: Simples e DF-e. Ferramentas gratuitas não eliminam custo de infraestrutura, desenvolvimento e manutenção. Não declarar conector concluído sem teste real.
