@@ -107,3 +107,14 @@ consentimento do administrador. [VALIDAR] Alternativa mais restrita: biblioteca 
 8. Etapas seguintes planejadas com o Codex, ainda não refeitas: Central de Procurações, cadastro de clientes
    em lote (Excel/CSV), conector eSocial (download de eventos) e publicação na Chrome Web Store
    (exige página pública de privacidade — depende de autorização de André).
+
+## 9. Conector único (`coleta/conector/`)
+
+Uma fila só para todas as fontes (ReceitanetBX, eSocial, EFD-Reinf, e-CAC, Simples), um certificado na VPS.
+- `planejar` gera os pedidos dos últimos 5 anos por cliente; `enfileirar` não duplica (rodar todo mês só acrescenta o mês novo).
+- `executarCiclo` executa um pedido por fonte a cada volta. Desfechos: `concluido`, `sem_documento` (não significa ausência de movimento),
+  `aguardando_humano` (procuração insuficiente, captcha, confirmação gov.br — nunca contornados), `falhou` (8 falhas técnicas).
+- Governo fora do ar (`INDISPONIVEL`): a fonte inteira pausa (15 min, dobrando até 24 h), sem gastar tentativa, e volta sozinha.
+- eSocial: não roda nos dias 1–7 e no máximo 10 acessos/dia por empregador [VALIDAR].
+- Cada fonte só roda quando tiver adaptador homologado com teste real; sem adaptador, os pedidos esperam na fila.
+- Banco de controle: `coleta/db/002_conector.sql`. Testes: `tests/coleta-conector.test.js`.
