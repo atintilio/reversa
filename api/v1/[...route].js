@@ -95,6 +95,16 @@ async function route(req, res) {
         if (m === 'POST') { deny(ctx, 'write', 'dossier.write'); return json(res, 200, dossier.memory(body.lines || [], { selic: body.selic })); }
         return method(res, ['GET', 'POST']);
       }
+      if (id && action === 'coleta') {
+        // Plano de coleta: últimos 60 meses × obrigações, conferido com o dossiê (somente leitura).
+        if (m !== 'GET') return method(res, ['GET']);
+        const client = await tax.getTaxpayer(ctx, id);
+        const store = require('../../lib/document-store').createStore(process.env.REVERSA_DOCUMENT_ROOT);
+        const documentos = (await store.list(ctx.organization.id, client.taxpayer.id)).filter((d) => d.complete)
+          .map((d) => ({ ...(d.identification || {}), sha256: d.sha256, name: (d.names || [])[0] }));
+        const plano = require('../../coleta/reversa-coletor/plano').montar({ documentos, obrigacoes: query.obrigacoes });
+        return json(res, 200, { cliente: { id: client.taxpayer.id, nome: client.taxpayer.legal_name, cnpj: client.taxpayer.cnpj }, plano });
+      }
       if (id && action === 'documents') {
         const client = await tax.getTaxpayer(ctx, id); // Verifica acesso à organização antes do storage.
         const store = require('../../lib/document-store').createStore(process.env.REVERSA_DOCUMENT_ROOT);
