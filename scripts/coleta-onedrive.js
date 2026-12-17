@@ -12,10 +12,10 @@ async function sincronizar({ organizacao, clienteId, sql, log = console.log }) {
   const onedrive = onedriveLib.criarCliente();
   const clientes = await sql`select id, legal_name, cnpj_normalized from taxpayers
     where organization_id = ${organizacao} and status <> 'archived' and (${clienteId || null}::uuid is null or id = ${clienteId || null}::uuid)`;
-  const total = { clientes: 0, copiados: 0, jaExistiam: 0, falhas: [] };
+  const total = { clientes: 0, copiados: 0, jaExistiam: 0, liberados: 0, falhas: [] };
   for (const c of clientes) {
     const r = await onedriveLib.sincronizarCliente({ store, raizDocumentos: process.env.REVERSA_DOCUMENT_ROOT, organizacao, cliente: { id: c.id, nome: c.legal_name, cnpj: c.cnpj_normalized }, onedrive, raiz: process.env.ONEDRIVE_PASTA });
-    total.clientes++; total.copiados += r.copiados; total.jaExistiam += r.jaExistiam; total.falhas.push(...r.falhas);
+    total.clientes++; total.copiados += r.copiados; total.jaExistiam += r.jaExistiam; total.liberados += r.liberados || 0; total.falhas.push(...r.falhas);
   }
   log(JSON.stringify(total, null, 2));
   return total;

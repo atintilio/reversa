@@ -118,3 +118,13 @@ Uma fila só para todas as fontes (ReceitanetBX, eSocial, EFD-Reinf, e-CAC, Simp
 - eSocial: não roda nos dias 1–7 e no máximo 10 acessos/dia por empregador [VALIDAR].
 - Cada fonte só roda quando tiver adaptador homologado com teste real; sem adaptador, os pedidos esperam na fila.
 - Banco de controle: `coleta/db/002_conector.sql`. Testes: `tests/coleta-conector.test.js`.
+
+## 10. OneDrive como guarda principal (VPS só de passagem)
+
+Ligar com `ONEDRIVE_GUARDA_PRINCIPAL=1` no ambiente do serviço. A cada sincronização, para cada documento:
+1. envia ao OneDrive (se ainda não enviado);
+2. baixa a cópia de volta e confere o SHA-256 com o original;
+3. só então apaga o arquivo da VPS, mantendo o manifesto (CNPJ, tipo, período, hash) com o id do item no OneDrive.
+Quando o Reversa precisar do arquivo (download no plugin, reprocessamento), busca no OneDrive e confere o hash antes de entregar.
+Cópia divergente: nada é apagado; a falha aparece no resumo e é refeita na próxima volta.
+Cuidado: o OneDrive passa a ser a única cópia. Restringir a edição da pasta e conferir retenção da lixeira/versões no Microsoft 365 [VALIDAR].
