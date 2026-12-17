@@ -229,6 +229,11 @@ async function route(req, res) {
         const [, , , , op, arq] = segments(req);
         if (m === 'GET' && !op) return json(res, 200, await assinatura.situacao(ctx, sid));
         if (m === 'GET' && (op === 'assinado' || op === 'certificado')) return pdf(res, await assinatura.arquivo(ctx, sid, arq, op));
+        if (m === 'GET' && op === 'documento') {
+          const d = await assinatura.documento(ctx, sid, arq);
+          res.statusCode = 200; res.setHeader('Content-Type', d.mime); res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(d.nome)}"`); res.setHeader('Cache-Control', 'no-store');
+          return res.end(d.conteudo);
+        }
         deny(ctx, 'write', 'crm.assinatura');
         if (m === 'POST' && !op) return json(res, 201, await assinatura.enviar(ctx, sid, body));
         if (m === 'POST' && op === 'lembrete') return json(res, 200, await assinatura.lembrar(ctx, sid));

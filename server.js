@@ -24,9 +24,9 @@ function send(res, status, body = '', headers = {}) {
   res.end(body);
 }
 
-async function readBody(req) {
+async function readBody(req, limite = MAX_BODY) {
   const chunks = []; let size = 0;
-  for await (const c of req) { size += c.length; if (size > MAX_BODY) { const e = new Error('BODY_TOO_LARGE'); e.status = 413; throw e; } chunks.push(c); }
+  for await (const c of req) { size += c.length; if (size > limite) { const e = new Error('BODY_TOO_LARGE'); e.status = 413; throw e; } chunks.push(c); }
   return Buffer.concat(chunks).toString('utf8');
 }
 
@@ -68,7 +68,8 @@ function createServer() {
       if (pathname.startsWith('/api/')) {
         const handler = apiHandler(pathname);
         if (!handler) return send(res, 404);
-        const raw = await readBody(req);
+        // Envio de contrato para assinatura leva PDFs e documentos em base64: limite maior só nessa rota.
+        const raw = await readBody(req, /^\/api\/v1\/crm\/clients\/[^/]+\/assinatura$/.test(pathname) ? 12 * 1024 * 1024 : MAX_BODY);
         req.rawBody = raw;
         req.body = parsedBody(raw, String(req.headers['content-type'] || ''));
         req.query = Object.fromEntries(url.searchParams);

@@ -21,6 +21,21 @@ create table if not exists contract_signatures (
   constraint contract_signatures_origem_ck check (origem in ('gerado', 'enviado'))
 );
 create index if not exists contract_signatures_case_idx on contract_signatures (tax_case_id, created_at desc);
+-- Documentos de cada signatário: procuração (vira anexo do contrato) e documento de identidade (comprovação, fica só no Reversa).
+create table if not exists contract_signature_files (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations(id),
+  signature_id uuid not null references contract_signatures(id),
+  signer_ref varchar(10) not null,
+  tipo varchar(20) not null,
+  nome varchar(200) not null,
+  mime varchar(40) not null,
+  sha256 varchar(64) not null,
+  conteudo bytea not null,
+  created_at timestamptz not null default now(),
+  constraint contract_signature_files_tipo_ck check (tipo in ('procuracao', 'identidade'))
+);
+create index if not exists contract_signature_files_sig_idx on contract_signature_files (signature_id);
 create table if not exists signudoc_webhook_events (
   webhook_id varchar(120) primary key,
   received_at timestamptz not null default now()

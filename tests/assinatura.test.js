@@ -32,7 +32,9 @@ function assinar(corpo, id = 'msg_' + crypto.randomUUID(), ts = Math.floor(Date.
   const s = crypto.createHmac('sha256', Buffer.from(SEGREDO, 'base64')).update(`${id}.${ts}.${corpo}`).digest('base64');
   return { 'webhook-id': id, 'webhook-timestamp': String(ts), 'webhook-signature': 'v1,' + s };
 }
-const PDF = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Pages >> 2 0 obj << /Type /Page >> 3 0 obj << /Type /Page >>\n%%EOF').toString('base64');
+const { PDFDocument } = require('pdf-lib');
+const pdfDe = async (n) => { const d = await PDFDocument.create(); for (let i = 0; i < n; i++) d.addPage(); return Buffer.from(await d.save()).toString('base64'); };
+let PDF, PROC;
 
 test.before(async () => {
   ({ sql } = await createDb());
@@ -45,24 +47,38 @@ test.before(async () => {
   await user('leo@argus.com', org, 'viewer'); leitor = await login('leo@argus.com');
   const r = J(await v1('taxpayers', { method: 'POST', cookie: admin, body: { legalName: 'Metalúrgica Teste Ltda', cnpj: '11222333000181', taxRegime: 'Lucro Real' } }));
   cliente = r.id; caso = r.caseId;
+  PDF = await pdfDe(2); PROC = await pdfDe(1);
 });
 test.after(() => { console.error = origError; });
 
 test('ASS-001 só envia depois da apresentação, com signatários válidos, e leitor não envia', async () => {
-  const corpo = { signers: [{ name: 'Carla Diretora', email: 'carla@cliente.com' }], pdfBase64: PDF };
-  assert.equal((await v1(`crm/clients/${cliente}/assinatura`, { method: 'POST', cookie: admin, body: corpo })).statusCode, 409);
+  const doc = () => ({ nome: 'rg.pdf', base64: PROC });
+  const carla = { name: 'Carla Diretora Souza', email: 'carla@cliente.com', cpf: '529.982.247-25', celular: '(11) 91234-5678', qualidade: 'representante_legal', identidade: doc() };
+  const rui = { name: 'Rui Procurador Lima', email: 'rui@cliente.com', cpf: '111.444.777-35', celular: '21987654321', qualidade: 'procurador', identidade: doc() };
+  const corpo = { signers: [carla], pdfBase64: PDF };
+  const post = (b, ck = admin) => v1(`crm/clients/${cliente}/assinatura`, { method: 'POST', cookie: ck, body: b });
+  assert.equal((await post(corpo)).statusCode, 409);
   await sql`update tax_cases set commercial_stage = 'apresentado' where id = ${caso}`;
-  assert.equal((await v1(`crm/clients/${cliente}/assinatura`, { method: 'POST', cookie: leitor, body: corpo })).statusCode, 403);
-  assert.equal((await v1(`crm/clients/${cliente}/assinatura`, { method: 'POST', cookie: admin, body: { ...corpo, signers: [{ name: 'X', email: 'ruim' }] } })).statusCode, 400);
+  assert.equal((await post(corpo, leitor)).statusCode, 403);
+  assert.equal((await post({ ...corpo, signers: [{ ...carla, cpf: '123.456.789-00' }] })).statusCode, 400, 'CPF inválido');
+  assert.equal((await post({ ...corpo, signers: [{ ...carla, celular: '1133334444' }] })).statusCode, 400, 'fixo não serve');
+  assert.equal((await post({ ...corpo, signers: [{ ...carla, identidade: undefined }] })).statusCode, 400, 'documento obrigatório');
+  assert.equal((await post({ ...corpo, signers: [carla, rui] })).statusCode, 400, 'procurador sem procuração');
+  corpo.signers = [carla, { ...rui, procuracao: { nome: 'procuracao.pdf', base64: PROC } }];
   assert.equal((await v1(`crm/clients/${cliente}/assinatura`, { method: 'POST', cookie: admin, body: { ...corpo, pdfBase64: Buffer.from('nao pdf').toString('base64') } })).statusCode, 400);
-  const r = await v1(`crm/clients/${cliente}/assinatura`, { method: 'POST', cookie: admin, body: corpo });
+  const r = await post(corpo);
   assert.equal(r.statusCode, 201);
   const s = J(r);
   assert.equal(s.atual.status, 'sent'); assert.equal(s.atual.envelopeId, 'env_1'); assert.equal(s.podeEnviar, false);
   const e = enviados[0];
   assert.equal(e.idem, s.atual.id);
   assert.equal(e.dados.send.permittedUseConfirmed, true);
-  assert.ok(e.dados.fields.some((f) => f.type === 'signature' && f.signer === 's1' && f.page === 2), 'assinatura na última página');
+  assert.ok(e.dados.fields.some((f) => f.type === 'signature' && f.signer === 's2' && f.page === 2), 'assinatura na última página do contrato');
+  assert.equal((await PDFDocument.load(e.pdf)).getPageCount(), 5, 'contrato 2 + qualificação 1 + capa da procuração 1 + procuração 1');
+  assert.equal(e.dados.signers[1].cpf, undefined, 'CPF não vai para o serviço de assinatura');
+  assert.equal(s.atual.arquivos.length, 3);
+  const d = await v1(`crm/clients/${cliente}/assinatura/documento/${s.atual.arquivos[0].id}`, { cookie: leitor });
+  assert.equal(d.statusCode, 200);
   assert.equal((await sql`select commercial_stage from tax_cases where id = ${caso}`)[0].commercial_stage, 'aguardando_autorizacao');
   assert.equal((await v1(`crm/clients/${cliente}/assinatura`, { method: 'POST', cookie: admin, body: corpo })).statusCode, 409, 'um envio ativo por vez');
 });
