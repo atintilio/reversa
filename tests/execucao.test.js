@@ -65,20 +65,36 @@ test('EXE-001: parceiro não acessa; plataforma vê o caso com contrato e inicia
 });
 
 test('EXE-002: equipe prepara fase a fase; aprovar só master e com resumo; depois trava', async () => {
-  for (const f of ['apuracao_definitiva', 'retificacao_preparada', 'pre_validacao']) assert.equal((await fase(analista, f)).statusCode, 200, f);
-  assert.equal((await fase(analista, 'aprovado')).statusCode, 409, 'não pula fase');
+  // A equipe não muda fase: pede; André ou Moisés avançam ou recusam.
+  assert.equal(json(await fase(analista, 'apuracao_definitiva')).error.code, 'FORBIDDEN');
+  const pedir = (cookie, nota) => v1(`execucoes/${execId}/pedido`, { cookie, method: 'POST', body: { nota } });
+  assert.equal((await pedir(analista, 'Apuração conferida')).statusCode, 200);
+  let g0 = json(await v1('execucoes/' + execId, { cookie: master }));
+  assert.equal(g0.pedido.para, 'apuracao_definitiva'); assert.equal(g0.pedido.por, 'analista');
+  assert.equal(g0.proximo.quem, 'André ou Moisés'); assert.match(g0.proximo.oque, /apuração definitiva/);
+  assert.equal(json(await v1('execucoes', { cookie: master })).pedidosAbertos, 1);
+  assert.equal((await v1(`execucoes/${execId}/recusar`, { cookie: analista, method: 'POST', body: { nota: 'quero recusar' } })).statusCode, 403);
+  assert.equal((await v1(`execucoes/${execId}/recusar`, { cookie: master, method: 'POST', body: { nota: 'Falta conferir 2023' } })).statusCode, 200);
+  assert.equal(json(await v1('execucoes/' + execId, { cookie: master })).pedido, null, 'recusado não fica em aberto');
+  await pedir(analista);
+  for (const f of ['apuracao_definitiva', 'retificacao_preparada', 'pre_validacao']) assert.equal((await fase(master, f)).statusCode, 200, f);
+  assert.equal(json(await v1('execucoes/' + execId, { cookie: master })).pedido, null, 'avanço encerra o pedido');
+  assert.equal((await fase(master, 'aprovado')).statusCode, 409, 'não pula fase');
+  assert.equal(json(await pedir(analista)).error.code, 'PENDING_ITEMS', 'não pede sem a retificadora registrada');
   // arquivo com erro na pré-validação bloqueia; registrar de novo sem erro libera
   const arq = (erros, extra) => ({ arquivos: [Object.assign({ comprovado: true, nome: 'ret.txt', competencia: '2024-03', cnpj: '11222333000181', reciboOriginal: '12.34', shaOriginal: 'a'.repeat(64), shaRetificada: 'b'.repeat(64),
     teses: ['tema69'], itensAlterados: 2, apuracao: { pis: { aRecolherOriginal: 14750, aRecolherRetificado: 10295, diferenca: 4455, codigosReceita: [{ campo: '08', codigo: '810902', valor: 10295 }] }, cofins: { diferenca: 20520 } },
     validacao: { erros, avisos: 0, versao: '0.1.0', mensagens: [] } }, extra || {})] });
   assert.equal((await v1(`execucoes/${execId}/arquivos`, { cookie: parceiro, method: 'POST', body: arq(0) })).statusCode, 403);
   assert.equal(json(await v1(`execucoes/${execId}/arquivos`, { cookie: analista, method: 'POST', body: arq(2) })).error.code, 'VALIDATION_ERRORS');
-  assert.equal(json(await fase(analista, 'aguardando_aprovacao')).error.code, 'NO_ARTIFACTS', 'aprovar sem retificadora registrada');
+  assert.equal(json(await fase(master, 'aguardando_aprovacao')).error.code, 'NO_ARTIFACTS', 'aprovar sem retificadora registrada');
   assert.equal((await v1(`execucoes/${execId}/arquivos`, { cookie: analista, method: 'POST', body: arq(0, { itensAlterados: 0 }) })).statusCode, 400, 'sem alteração efetiva');
   assert.equal((await v1(`execucoes/${execId}/arquivos`, { cookie: analista, method: 'POST', body: arq(0, { shaRetificada: 'a'.repeat(64) }) })).statusCode, 400, 'idêntico ao original');
   assert.equal((await v1(`execucoes/${execId}/arquivos`, { cookie: analista, method: 'POST', body: arq(0) })).statusCode, 200);
   assert.equal(json(await v1(`execucoes/${execId}/arquivos`, { cookie: analista, method: 'POST', body: arq(0) })).arquivos, 1, 'mesma competência é substituída');
-  assert.equal((await fase(analista, 'aguardando_aprovacao')).statusCode, 200);
+  assert.equal((await fase(analista, 'aguardando_aprovacao')).statusCode, 403, 'analista não avança');
+  assert.equal((await fase(master, 'aguardando_aprovacao')).statusCode, 200);
+  assert.equal(json(await v1('execucoes/' + execId, { cookie: analista })).proximo.faltando[0], 'Escrever o resumo da retificação.');
   assert.equal((await fase(analista, 'aprovado')).statusCode, 403, 'analista não aprova');
   assert.equal(json(await fase(master, 'aprovado')).error.code, 'SUMMARY_REQUIRED');
   assert.equal((await v1('execucoes/' + execId, { cookie: analista, method: 'PATCH', body: { resumo: 'Retificação EFD-Contribuições 2021-2025, Tema 69.', exigeContador: true } })).statusCode, 200);

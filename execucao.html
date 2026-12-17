@@ -19,6 +19,10 @@
   .hist li { padding: 8px 0; border-bottom: 1px solid var(--line); }
   .hist small, td small { color: var(--muted); }
   .aviso { font-size: 13px; color: var(--muted); }
+  .passo { border: 1px solid var(--line, #d9e1e6); border-left: 4px solid #1E8F88; border-radius: 8px; padding: 12px 14px; margin: 8px 0 12px; background: #fff; }
+  .passo .quem { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .passo ul { margin: 8px 0 0 18px; font-size: 13px; color: #8a4b00; }
+  .passo .pedido { margin-top: 8px; font-size: 13px; background: #fff7e6; border-radius: 6px; padding: 6px 8px; }
   .link-conv { word-break: break-all; background: var(--soft, #F5F7F9); padding: 8px; border-radius: 6px; font-size: 12px; }
   [hidden] { display: none !important; }
   body.lab #r-reg, body.lab #e-reg, body.lab #d-fechar { display: none !important; }
@@ -29,7 +33,8 @@
   <div class="cab">
     <div>
       <h1>Execução</h1>
-      <p class="sub">Começa somente com o contrato assinado. Retificação, pré-validação, aprovação, validação do Aprovador, transmissão e PER/DCOMP. Exclusivo da equipe Argus Prime. Aprovar e transmitir: somente André ou Moisés.</p>
+      <p class="sub">Começa somente com o contrato assinado. Retificação, pré-validação, aprovação, validação do Aprovador, transmissão e PER/DCOMP. Exclusivo da equipe Argus Prime. Somente André ou Moisés mudam a fase; a equipe prepara e pede o avanço.</p>
+      <div class="msg" id="pedidos-abertos" hidden></div>
     </div>
   </div>
   <div class="msg bad" id="negado" hidden>A execução é exclusiva da equipe Argus Prime.</div>
@@ -78,7 +83,8 @@
       <div class="tabela"><table id="d-arqs"></table></div>
       <div class="tabela" id="d-arqs-esr"></div>
 
-      <h3>Avançar</h3>
+      <h3>Próximo passo</h3>
+      <div class="passo" id="d-passo"></div>
       <div class="acoes" id="d-avancar"></div>
 
       <div id="d-cont" hidden>
@@ -93,7 +99,7 @@
       <h3>Recibos</h3>
       <div id="d-recibos" class="aviso">Nenhum recibo registrado.</div>
 
-      <details style="margin-top:12px"><summary>Voltar fase</summary>
+      <details style="margin-top:12px" id="d-voltar-box"><summary>Voltar fase</summary>
         <div class="acoes" style="margin-top:8px"><label>Voltar para<select id="d-voltar-fase"></select></label>
           <label style="flex:1">Motivo<input type="text" id="d-voltar-nota" maxlength="2000"></label>
           <button type="button" class="sec" id="d-voltar">Voltar</button>
@@ -135,8 +141,11 @@
       $('tab-cand').innerHTML = '<thead><tr><th>Cliente</th><th>Parceiro</th><th></th></tr></thead><tbody>' + r.candidatos.map(function (c) {
         return '<tr><td>' + esc(c.cliente.nome) + '<br><small>' + RV.cnpj(c.cliente.cnpj) + '</small></td><td>' + esc(c.parceiro) + '</td><td><button type="button" data-iniciar="' + c.caseId + '">Contrato assinado · iniciar</button></td></tr>';
       }).join('') + '</tbody>';
+      var nPed = r.execucoes.filter(function (x) { return x.pedido; }).length;
+      $('pedidos-abertos').hidden = !(r.podeAvancar && nPed);
+      $('pedidos-abertos').textContent = nPed + (nPed === 1 ? ' pedido de avanço esperando a sua decisão.' : ' pedidos de avanço esperando a sua decisão.');
       $('tab-exec').innerHTML = r.execucoes.length ? '<thead><tr><th>Cliente</th><th>Parceiro</th><th>Fase</th><th>Aprovador</th><th>Atualizado</th><th></th></tr></thead><tbody>' + r.execucoes.map(function (e) {
-        return '<tr><td>' + esc(e.cliente.nome) + '<br><small>' + RV.cnpj(e.cliente.cnpj) + '</small></td><td>' + esc(e.parceiro) + '</td><td><span class="pill ' + (PILL[e.fase] || '') + '">' + esc(e.faseRotulo) + '</span></td>' +
+        return '<tr><td>' + esc(e.cliente.nome) + '<br><small>' + RV.cnpj(e.cliente.cnpj) + '</small></td><td>' + esc(e.parceiro) + '</td><td><span class="pill ' + (PILL[e.fase] || '') + '">' + esc(e.faseRotulo) + '</span>' + (e.pedido ? ' <span class="pill warn">Pedido de avanço</span>' : '') + '<br><small>' + esc(e.proximo ? e.proximo.oque : '') + '</small></td>' +
           '<td>' + (e.exigeContador ? esc(e.contador.respostaRotulo || (e.contador.enviadoEm ? 'Aguardando' : 'A enviar')) : '<small>Não exige</small>') + '</td><td>' + RV.data(e.atualizadoEm, true) + '</td>' +
           '<td><button type="button" class="sec" data-abrir="' + e.id + '">Abrir</button></td></tr>';
       }).join('') + '</tbody>' : '<tbody><tr><td>Nenhuma execução iniciada.</td></tr></tbody>';
@@ -166,12 +175,21 @@
       $('d-contador-exige').checked = e.exigeContador; $('d-contador-exige').disabled = travado; $('d-salvar').disabled = travado;
       $('d-trava').textContent = travado ? 'Travado após a aprovação. Para alterar, volte a fase.' : '';
       // avançar
-      var p = proxima(e), html = '';
-      if (e.fase === 'aprovado' && e.exigeContador) html = '<span class="aviso">Próximo passo: enviar ao Aprovador para validação.</span>';
-      else if (e.fase === 'validacao_contador') html = e.contador.resposta === 'validado_assinado'
-        ? botaoAvancar('transmitido', e) : '<span class="aviso">Aguardando o Aprovador responder "Validado e assinado".</span>';
-      else if (p && e.fase !== 'cancelado') html = botaoAvancar(p, e);
-      $('d-avancar').innerHTML = html || '<span class="aviso">Execução encerrada.</span>';
+      var px = e.proximo || {};
+      $('d-passo').innerHTML = '<b>' + esc(px.oque || '') + '</b>' +
+        (px.para ? '<div class="quem">Próxima fase: ' + esc(px.paraRotulo) + (px.quem ? ' · Quem age: ' + esc(px.quem) : '') + '</div>' : '') +
+        (px.faltando && px.faltando.length ? '<ul>' + px.faltando.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+        (e.pedido ? '<div class="pedido">' + esc(e.pedido.por || 'Equipe') + ' pediu o avanço para <b>' + esc(e.pedido.paraRotulo) + '</b> em ' + RV.data(e.pedido.em, true) + (e.pedido.nota ? ': ' + esc(e.pedido.nota) : '') + (e.podeAvancar ? '' : ' · Esperando André ou Moisés.') + '</div>' : '');
+      var html = '';
+      var aguardaAprovador = e.fase === 'validacao_contador' && e.contador.resposta !== 'validado_assinado';
+      var enviaAprovador = px.acao === 'enviar_aprovador';
+      if (px.para && !aguardaAprovador && !enviaAprovador) {
+        if (e.podeAvancar) html = botaoAvancar(px.para, e) + (e.pedido ? '<button type="button" class="sec" id="d-recusar">Recusar pedido</button>' : '');
+        else if (!e.pedido && ['aprovado', 'validacao_contador', 'transmitido', 'perdcomp', 'acompanhamento'].indexOf(e.fase) < 0) html = '<label style="flex:1">Observação para André ou Moisés (opcional)<input type="text" id="d-nota" maxlength="2000"></label>' +
+          '<button type="button" id="d-pedir"' + (px.faltando.length ? ' disabled title="Resolva os itens acima antes de pedir"' : '') + '>Pedir avanço para ' + esc(px.paraRotulo) + '</button>';
+      }
+      $('d-avancar').innerHTML = html;
+      $('d-voltar-box').hidden = !e.podeAvancar;
       // Aprovador
       $('d-cont').hidden = !e.exigeContador || POS_APROVACAO.indexOf(e.fase) < 0;
       $('d-cont-email').value = e.contador.email || '';
@@ -211,8 +229,6 @@
     }).catch(function (err) { RV.toast(err.message); });
   }
   function botaoAvancar(p, e) {
-    var exigeMaster = POS_APROVACAO.indexOf(p) >= 0;
-    if (exigeMaster && !e.podeAprovar) return '<span class="aviso">Próximo passo: ' + esc(rot(p)) + ' — somente André ou Moisés.</span>';
     var recibo = p === 'transmitido' || p === 'perdcomp';
     return (recibo ? '<label>Número do recibo<input type="text" id="d-recibo" maxlength="80"></label>' : '') +
       '<label style="flex:1">Observação (opcional)<input type="text" id="d-nota" maxlength="2000"></label>' +
@@ -223,6 +239,12 @@
     var t = ev.target;
     if (t.dataset.iniciar) RV.api('POST', '/api/v1/execucoes', { caseId: t.dataset.iniciar, contratoAssinado: true }).then(function (r) { RV.toast('Execução iniciada'); return carregar().then(function () { return abrir(r.id); }); }).catch(function (e) { RV.toast(e.message); });
     if (t.dataset.abrir) abrir(t.dataset.abrir);
+    if (t.id === 'd-pedir') RV.api('POST', '/api/v1/execucoes/' + atual.id + '/pedido', { nota: ($('d-nota') || {}).value || '' }).then(function () { RV.toast('Pedido enviado para André e Moisés'); return carregar().then(function () { return abrir(atual.id); }); }).catch(function (e) { RV.toast(e.message); });
+    if (t.id === 'd-recusar') {
+      var motivo = ($('d-nota') || {}).value || '';
+      if (motivo.trim().length < 5) { RV.toast('Escreva na observação o que falta para avançar.'); return; }
+      RV.api('POST', '/api/v1/execucoes/' + atual.id + '/recusar', { nota: motivo }).then(function () { RV.toast('Pedido recusado'); return carregar().then(function () { return abrir(atual.id); }); }).catch(function (e) { RV.toast(e.message); });
+    }
     if (t.dataset.para) {
       var corpo = { para: t.dataset.para, nota: ($('d-nota') || {}).value || '' }; if ($('d-recibo')) corpo.recibo = $('d-recibo').value;
       RV.api('POST', '/api/v1/execucoes/' + atual.id + '/fase', corpo).then(function () { RV.toast('Fase atualizada'); return carregar().then(function () { return abrir(atual.id); }); }).catch(function (e) { RV.toast(e.message); });

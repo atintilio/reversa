@@ -280,6 +280,8 @@ async function route(req, res) {
       if (!action && m === 'GET') return json(res, 200, await execucao.get(ctx, id));
       if (!action && m === 'PATCH') return json(res, 200, await execucao.update(ctx, id, body));
       if (action === 'fase' && m === 'POST') return json(res, 200, await execucao.advance(ctx, id, body));
+      if (action === 'pedido' && m === 'POST') return json(res, 200, await execucao.requestAdvance(ctx, id, body));
+      if (action === 'recusar' && m === 'POST') return json(res, 200, await execucao.declineRequest(ctx, id, body));
       if (action === 'contador' && m === 'POST') return json(res, 200, await execucao.sendAccountant(ctx, id, body));
       if (action === 'arquivos' && m === 'POST') return json(res, 200, await execucao.registerFiles(ctx, id, body));
       return json(res, 404, { error: { code: 'NOT_FOUND', message: 'Rota não encontrada.' } });
