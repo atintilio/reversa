@@ -71,7 +71,7 @@ test('EXE-002: equipe prepara fase a fase; aprovar só master e com resumo; depo
   assert.equal((await pedir(analista, 'Apuração conferida')).statusCode, 200);
   let g0 = json(await v1('execucoes/' + execId, { cookie: master }));
   assert.equal(g0.pedido.para, 'apuracao_definitiva'); assert.equal(g0.pedido.por, 'analista');
-  assert.equal(g0.proximo.quem, 'André ou Moisés'); assert.match(g0.proximo.oque, /apuração definitiva/);
+  assert.equal(g0.proximo.quem, 'Responsável técnico'); assert.match(g0.proximo.oque, /apuração definitiva/);
   assert.equal(json(await v1('execucoes', { cookie: master })).pedidosAbertos, 1);
   assert.equal((await v1(`execucoes/${execId}/recusar`, { cookie: analista, method: 'POST', body: { nota: 'quero recusar' } })).statusCode, 403);
   assert.equal((await v1(`execucoes/${execId}/recusar`, { cookie: master, method: 'POST', body: { nota: 'Falta conferir 2023' } })).statusCode, 200);

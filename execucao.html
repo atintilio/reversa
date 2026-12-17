@@ -38,7 +38,7 @@
   <div class="cab">
     <div>
       <h1>Execução</h1>
-      <p class="sub">Do contrato assinado ao PER/DCOMP. A equipe prepara e pede o avanço; André ou Moisés decidem.</p>
+      <p class="sub">Do contrato assinado ao PER/DCOMP. A equipe prepara e submete à aprovação do responsável técnico.</p>
       <div class="msg" id="pedidos-abertos" hidden></div>
     </div>
   </div>
@@ -161,9 +161,9 @@
       if (!r.execucoes.length && r.candidatos.length) { aba('data-aba-l', 'cand'); $('sec-exec').hidden = true; $('sec-cand').hidden = false; }
       var nPed = r.execucoes.filter(function (x) { return x.pedido; }).length;
       $('pedidos-abertos').hidden = !(r.podeAvancar && nPed);
-      $('pedidos-abertos').textContent = nPed + (nPed === 1 ? ' pedido de avanço esperando a sua decisão.' : ' pedidos de avanço esperando a sua decisão.');
+      $('pedidos-abertos').textContent = nPed + (nPed === 1 ? ' item aguardando a sua aprovação.' : ' itens aguardando a sua aprovação.');
       $('tab-exec').innerHTML = r.execucoes.length ? '<thead><tr><th>Cliente</th><th>Parceiro</th><th>Fase</th><th>Aprovador</th><th>Atualizado</th><th></th></tr></thead><tbody>' + r.execucoes.map(function (e) {
-        return '<tr><td>' + esc(e.cliente.nome) + '<br><small>' + RV.cnpj(e.cliente.cnpj) + '</small></td><td>' + esc(e.parceiro) + '</td><td><span class="pill ' + (PILL[e.fase] || '') + '">' + esc(e.faseRotulo) + '</span>' + (e.pedido ? ' <span class="pill warn">Pedido de avanço</span>' : '') + '<br><small>' + esc(e.proximo ? e.proximo.oque : '') + '</small></td>' +
+        return '<tr><td>' + esc(e.cliente.nome) + '<br><small>' + RV.cnpj(e.cliente.cnpj) + '</small></td><td>' + esc(e.parceiro) + '</td><td><span class="pill ' + (PILL[e.fase] || '') + '">' + esc(e.faseRotulo) + '</span>' + (e.pedido ? ' <span class="pill warn">Aguardando aprovação técnica</span>' : '') + '<br><small>' + esc(e.proximo ? e.proximo.oque : '') + '</small></td>' +
           '<td>' + (e.exigeContador ? esc(e.contador.respostaRotulo || (e.contador.enviadoEm ? 'Aguardando' : 'A enviar')) : '<small>Não exige</small>') + '</td><td>' + RV.data(e.atualizadoEm, true) + '</td>' +
           '<td><button type="button" class="sec" data-abrir="' + e.id + '">Abrir</button></td></tr>';
       }).join('') + '</tbody>' : '<tbody><tr><td>Nenhuma execução iniciada.</td></tr></tbody>';
@@ -205,14 +205,14 @@
       $('d-passo').innerHTML = '<b>' + esc(px.oque || '') + '</b>' +
         (px.para ? '<div class="quem">Próxima fase: ' + esc(px.paraRotulo) + (px.quem ? ' · Quem age: ' + esc(px.quem) : '') + '</div>' : '') +
         (px.faltando && px.faltando.length ? '<ul>' + px.faltando.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-        (e.pedido ? '<div class="pedido">' + esc(e.pedido.por || 'Equipe') + ' pediu o avanço para <b>' + esc(e.pedido.paraRotulo) + '</b> em ' + RV.data(e.pedido.em, true) + (e.pedido.nota ? ': ' + esc(e.pedido.nota) : '') + (e.podeAvancar ? '' : ' · Esperando André ou Moisés.') + '</div>' : '');
+        (e.pedido ? '<div class="pedido">' + esc(e.pedido.por || 'Equipe') + ' submeteu à aprovação: <b>' + esc(e.pedido.paraRotulo) + '</b> em ' + RV.data(e.pedido.em, true) + (e.pedido.nota ? ': ' + esc(e.pedido.nota) : '') + (e.podeAvancar ? '' : ' · Esperando o responsável técnico.') + '</div>' : '');
       var html = '';
       var aguardaAprovador = e.fase === 'validacao_contador' && e.contador.resposta !== 'validado_assinado';
       var enviaAprovador = px.acao === 'enviar_aprovador';
       if (px.para && !aguardaAprovador && !enviaAprovador) {
-        if (e.podeAvancar) html = botaoAvancar(px.para, e) + (e.pedido ? '<button type="button" class="sec" id="d-recusar">Recusar pedido</button>' : '');
-        else if (!e.pedido && ['aprovado', 'validacao_contador', 'transmitido', 'perdcomp', 'acompanhamento'].indexOf(e.fase) < 0) html = '<label style="flex:1">Observação para André ou Moisés (opcional)<input type="text" id="d-nota" maxlength="2000"></label>' +
-          '<button type="button" id="d-pedir"' + (px.faltando.length ? ' disabled title="Resolva os itens acima antes de pedir"' : '') + '>Pedir avanço para ' + esc(px.paraRotulo) + '</button>';
+        if (e.podeAvancar) html = botaoAvancar(px.para, e) + (e.pedido ? '<button type="button" class="sec" id="d-recusar">Devolver</button>' : '');
+        else if (!e.pedido && ['aprovado', 'validacao_contador', 'transmitido', 'perdcomp', 'acompanhamento'].indexOf(e.fase) < 0) html = '<label style="flex:1">Observação (opcional)<input type="text" id="d-nota" maxlength="2000"></label>' +
+          '<button type="button" id="d-pedir"' + (px.faltando.length ? ' disabled title="Resolva os itens acima antes de pedir"' : '') + '>Submeter à aprovação: ' + esc(px.paraRotulo) + '</button>';
       }
       $('d-avancar').innerHTML = html;
       $('d-voltar-box').hidden = !e.podeAvancar;
@@ -268,7 +268,7 @@
     var t = ev.target;
     if (t.dataset.iniciar) RV.api('POST', '/api/v1/execucoes', { caseId: t.dataset.iniciar, contratoAssinado: true }).then(function (r) { RV.toast('Execução iniciada'); return carregar().then(function () { return abrir(r.id); }); }).catch(function (e) { RV.toast(e.message); });
     if (t.dataset.abrir) abrir(t.dataset.abrir);
-    if (t.id === 'd-pedir') RV.api('POST', '/api/v1/execucoes/' + atual.id + '/pedido', { nota: ($('d-nota') || {}).value || '' }).then(function () { RV.toast('Pedido enviado para André e Moisés'); return carregar().then(function () { return abrir(atual.id); }); }).catch(function (e) { RV.toast(e.message); });
+    if (t.id === 'd-pedir') RV.api('POST', '/api/v1/execucoes/' + atual.id + '/pedido', { nota: ($('d-nota') || {}).value || '' }).then(function () { RV.toast('Enviado para aprovação do responsável técnico'); return carregar().then(function () { return abrir(atual.id); }); }).catch(function (e) { RV.toast(e.message); });
     if (t.id === 'd-recusar') {
       var motivo = ($('d-nota') || {}).value || '';
       if (motivo.trim().length < 5) { RV.toast('Escreva na observação o que falta para avançar.'); return; }
