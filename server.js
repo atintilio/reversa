@@ -69,6 +69,7 @@ function createServer() {
         const handler = apiHandler(pathname);
         if (!handler) return send(res, 404);
         const raw = await readBody(req);
+        req.rawBody = raw;
         req.body = parsedBody(raw, String(req.headers['content-type'] || ''));
         req.query = Object.fromEntries(url.searchParams);
         const set = res.setHeader.bind(res);

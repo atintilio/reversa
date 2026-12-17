@@ -16,20 +16,44 @@
   .filtros input { max-width: 320px; }
   .filtros select { width: auto; }
 
-  .kanban { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
-  .coluna { background: var(--soft); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 240px; }
-  .coluna.alvo { outline: 2px dashed var(--teal); outline-offset: -2px; }
-  .coluna header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 2px 4px 6px; }
+  /* Kanban: colunas com faixa de cor da fase, contagem e soma; cartões com faixa lateral, valor em destaque e rodapé com responsável. */
+  .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 14px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
+  .coluna { --cor: var(--muted); background: var(--soft); border-radius: 12px; display: flex; flex-direction: column; min-height: 320px; max-height: calc(100vh - 260px); scroll-snap-align: start; }
+  .coluna[data-fase="apresentado"] { --cor: var(--teal); }
+  .coluna[data-fase="aguardando_autorizacao"] { --cor: var(--warn); }
+  .coluna[data-fase="contrato"] { --cor: var(--ok); }
+  .coluna[data-fase="perdido"] { --cor: var(--bad); }
+  .coluna.alvo { outline: 2px dashed var(--cor); outline-offset: -2px; background: var(--card); }
+  .coluna header { position: sticky; top: 0; z-index: 1; background: var(--soft); border-radius: 12px 12px 0 0; border-top: 4px solid var(--cor); padding: 12px 12px 10px; display: grid; gap: 4px; }
+  .coluna header .t { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .coluna header b { font: 700 13px var(--f-body); text-transform: uppercase; letter-spacing: .05em; }
-  .coluna header span { font-size: 12px; color: var(--muted); text-align: right; }
-  .cartao { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; display: grid; gap: 6px; }
-  .cartao:hover { border-color: var(--teal); }
+  .coluna header .n { min-width: 24px; text-align: center; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--card); color: var(--cor); border: 1px solid var(--line); }
+  .coluna header .soma { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .coluna header .barra { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .coluna header .barra i { display: block; height: 100%; background: var(--cor); }
+  .coluna .cartoes { padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  .cartao { position: relative; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--cor, var(--line)); border-radius: 10px; padding: 12px 12px 10px; cursor: pointer; display: grid; gap: 8px; box-shadow: 0 1px 2px rgba(14,34,57,.06); transition: box-shadow .15s, transform .15s; }
+  .cartao:hover { box-shadow: 0 6px 18px rgba(14,34,57,.12); transform: translateY(-1px); }
   .cartao:focus-visible { outline: 2px solid var(--teal); }
   .cartao[draggable="true"] { cursor: grab; }
-  .cartao .nm { font-weight: 700; font-size: 14px; line-height: 1.25; }
+  .cartao.arrastando { opacity: .45; }
+  .cartao .nm { font-weight: 700; font-size: 14px; line-height: 1.3; }
+  .cartao .sub { font-size: 12px; color: var(--muted); }
   .cartao .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+  .cartao .valor { font: 700 18px var(--f-body); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .cartao .valor small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
   .cartao .val { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg); }
-  .cartao .passo { font-size: 12px; color: var(--fg); background: var(--soft); border-radius: 5px; padding: 4px 6px; }
+  .cartao .passo { font-size: 12px; color: var(--fg); background: var(--soft); border-radius: 6px; padding: 5px 8px; }
+  .cartao .rodape { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 12px; color: var(--muted); }
+  .cartao .quem { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .cartao .quem span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .avatar { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--teal); color: #fff; }
+  .cartao .rapido { display: flex; gap: 4px; }
+  .cartao .rapido a, .cartao .rapido button { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .cartao .rapido .prim { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.assina { background: var(--warn-bg); color: var(--warn); }
+  .chip.assinado { background: var(--ok-bg); color: var(--ok); }
+  .coluna .vazio-col { margin: 18px 8px; padding: 18px 10px; text-align: center; font-size: 13px; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
   .chips { display: flex; gap: 4px; flex-wrap: wrap; }
   .chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
   .msg-alerta { margin: 6px 0; padding: 6px 8px; border-radius: 6px; background: #FBF1DC; color: #7A5A12; font-size: 13px; }
@@ -150,7 +174,7 @@
     <div class="l1">
       <div><h2 id="f-nome">—</h2><div class="muted" id="f-sub" style="font-size:13px"></div><div id="f-alerta" style="margin-top:8px"></div><div id="f-grupo" style="margin-top:8px"></div></div>
       
-      <div class="acoes"><details class="exportar"><summary class="btn">Exportar PDF</summary><div class="menu-exp" id="f-exportar"></div></details><a class="btn sec" id="f-baixar" href="#" download>Baixar diagnóstico</a><a class="btn sec" id="f-pasta" href="#">Abrir pasta</a><button class="sec" type="button" id="f-excluir" hidden>Excluir card</button><button class="sec" type="button" id="f-restaurar" hidden>Restaurar card</button><button class="sec" type="button" id="f-fechar" aria-label="Fechar">✕</button></div>
+      <div class="acoes"><details class="exportar"><summary class="btn">Exportar PDF</summary><div class="menu-exp" id="f-exportar"></div></details><button type="button" id="f-assinar" data-write>Contrato p/ assinatura</button><a class="btn sec" id="f-baixar" href="#" download>Baixar diagnóstico</a><a class="btn sec" id="f-pasta" href="#">Abrir pasta</a><button class="sec" type="button" id="f-excluir" hidden>Excluir card</button><button class="sec" type="button" id="f-restaurar" hidden>Restaurar card</button><button class="sec" type="button" id="f-fechar" aria-label="Fechar">✕</button></div>
     </div>
     <div class="grade2">
       <label>Fase<select id="f-fase" data-write></select></label>
@@ -208,6 +232,21 @@
 
 <script src="/shell.js"></script>
 <script src="/teses-regras.js"></script>
+<dialog id="dlg-assinar" aria-label="Contrato para assinatura" style="width:min(620px,96vw)">
+  <form id="as-form" style="display:grid;gap:14px">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">Contrato para assinatura</h2><div class="muted" id="as-cli" style="font-size:13px"></div></div><button type="button" class="sec" id="as-fechar" aria-label="Fechar">✕</button></div>
+    <div id="as-situacao"></div>
+    <div id="as-novo" style="display:grid;gap:12px">
+      <div><h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px">Quem assina pelo cliente</h3>
+        <div id="as-signatarios" style="display:grid;gap:8px"></div>
+        <button type="button" class="sec mini" id="as-mais" style="margin-top:8px">+ Signatário</button></div>
+      <label>Contrato em PDF <span class="muted" style="font-weight:400">(opcional · sem anexo, vai o contrato gerado pelo Reversa)</span><input type="file" id="as-pdf" accept="application/pdf"></label>
+      <label style="max-width:200px">Prazo para assinar<select id="as-prazo"><option value="7">7 dias</option><option value="15" selected>15 dias</option><option value="30">30 dias</option></select></label>
+      <p class="muted" style="font-size:12px;margin:0">O cliente recebe o link por e-mail, confirma por código e assina. Quando todos assinarem, o card vai sozinho para <b>Contrato</b> e o PDF assinado fica guardado aqui.</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="sec" id="as-cancelar">Cancelar</button><button type="submit" id="as-enviar">Enviar para assinatura</button></div>
+    </div>
+  </form>
+</dialog>
 <dialog id="dlg-excluir" aria-label="Excluir card">
   <form id="f-excluir-form" style="display:grid;gap:10px">
     <h3 style="margin:0">Excluir card</h3>
@@ -282,31 +321,50 @@
       '<div class="kpi"><div class="r">Contratos</div><div class="v">' + contratos + '</div><div class="n">clientes em contrato</div></div>' +
       '<div class="kpi"><div class="r">Tarefas atrasadas</div><div class="v"' + (atrasos ? ' style="color:var(--bad)"' : '') + '>' + atrasos + '</div><div class="n">da equipe</div></div>';
     var pode = RV.pode('write');
-    $('kanban').innerHTML = RV.FASES.map(function (f) {
+    var maxSoma = 1;
+    var cols = RV.FASES.map(function (f) {
       var col = lista.filter(function (c) { return c.stage === f.id; });
       var soma = col.reduce(function (s, c) { return s + centavos(c.estimatedValue); }, 0);
-      return '<div class="coluna" data-fase="' + f.id + '"><header><b>' + esc(f.nome) + ' · ' + col.length + '</b><span>' + (soma ? RV.reaisCurto(soma) : '') + '</span></header>' +
+      if (soma > maxSoma) maxSoma = soma;
+      return { f: f, col: col, soma: soma };
+    });
+    var iniciais = function (n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase(); };
+    var q = PARCEIRO ? '?parceiro=' + encodeURIComponent(PARCEIRO) : '';
+    $('kanban').innerHTML = cols.map(function (k) {
+      var f = k.f, col = k.col;
+      return '<div class="coluna" data-fase="' + f.id + '"><header><div class="t"><b>' + esc(f.nome) + '</b><span class="n">' + col.length + '</span></div>' +
+        '<div class="soma">' + (k.soma ? RV.reaisCurto(k.soma) : '<span class="muted" style="font-weight:600">sem valor</span>') + '</div>' +
+        '<div class="barra"><i style="width:' + Math.round(100 * k.soma / maxSoma) + '%"></i></div></header><div class="cartoes">' +
         (col.length ? col.map(function (c) {
           var excl = c.status === 'archived' || c.excluido;
+          var valor = c.potentialValue != null ? c.potentialValue : (c.estimatedValue ? centavos(c.estimatedValue) : null);
+          var ass = c.assinatura;
+          var rapido = '<a href="/api/v1/crm/clients/' + encodeURIComponent(c.id) + '/report' + q + '" download onclick="event.stopPropagation()" title="Baixar diagnóstico">PDF</a>' +
+            (pode && !excl && (c.stage === 'apresentado' || c.stage === 'aguardando_autorizacao') && !(ass && ass.status === 'sent') ? '<button type="button" class="prim" data-assinar="' + c.id + '">✎ Assinatura</button>' : '');
           return '<article class="cartao' + (excl ? ' excluido' : '') + '" tabindex="0" data-id="' + c.id + '"' + (pode && c.caseId && !excl ? ' draggable="true"' : '') + '>' +
-            (excl ? '<div class="chips"><span class="chip atraso">Excluído</span></div>' : '') +
-            '<div class="nm">' + esc(c.legalName) + '</div>' +
-            '<div class="meta"><span class="mono">' + RV.cnpj(c.cnpj) + '</span></div>' +
-            '<div class="meta"><span>' + RV.nomeFase(c.stage) + '</span><span class="val">' + (c.potentialValue != null ? RV.reaisCurto(c.potentialValue) : (c.estimatedValue ? RV.reaisCurto(centavos(c.estimatedValue)) : 'sem cálculo')) + '</span></div>' +
-            (c.potentialValue != null ? '<div class="meta"><span>Total potencial</span><span class="val">' + RV.reaisCurto(c.potentialValue) + '</span></div><div class="meta"><span>Recuperável</span><span class="val">' + (c.estimatedValue ? RV.reaisCurto(centavos(c.estimatedValue)) : 'R$ 0,00') + '</span></div>' : '') +
-            '<div class="chips">' + chipsDiag(c.diagnostico) + (c.overdueTasks ? '<span class="chip atraso">' + c.overdueTasks + ' atrasada' + (c.overdueTasks > 1 ? 's' : '') + '</span>' : c.openTasks ? '<span class="chip">' + c.openTasks + ' tarefa' + (c.openTasks > 1 ? 's' : '') + '</span>' : '') + '</div>' +
+            '<div><div class="nm">' + esc(c.legalName) + '</div><div class="sub mono">' + RV.cnpj(c.cnpj) + '</div></div>' +
+            '<div class="valor">' + (valor != null ? RV.reaisCurto(valor) : '—') + '<small>' + (c.potentialValue != null ? 'potencial · recuperável ' + (c.estimatedValue ? RV.reaisCurto(centavos(c.estimatedValue)) : '—') : (valor != null ? 'valor calculado' : 'sem cálculo')) + '</small></div>' +
+            '<div class="chips">' + (excl ? '<span class="chip atraso">Excluído</span>' : '') +
+              (ass && ass.status === 'sent' ? '<span class="chip assina">✎ Aguardando assinatura</span>' : ass && ass.status === 'completed' ? '<span class="chip assinado">✓ Contrato assinado</span>' : '') +
+              chipsDiag(c.diagnostico) + (c.overdueTasks ? '<span class="chip atraso">' + c.overdueTasks + ' atrasada' + (c.overdueTasks > 1 ? 's' : '') + '</span>' : c.openTasks ? '<span class="chip">' + c.openTasks + ' tarefa' + (c.openTasks > 1 ? 's' : '') + '</span>' : '') + '</div>' +
             (c.nextStep ? '<div class="passo">→ ' + esc(c.nextStep) + '</div>' : '') +
-            '<div class="meta"><span>' + esc(c.owner || '') + '</span><span>' + (c.lastActivityAt ? RV.data(c.lastActivityAt) : '') + '</span></div>' +
-            '<a class="card-baixar" href="/api/v1/crm/clients/' + encodeURIComponent(c.id) + '/report' + (PARCEIRO ? '?parceiro=' + encodeURIComponent(PARCEIRO) : '') + '" download onclick="event.stopPropagation()">Baixar diagnóstico</a></article>';
-        }).join('') : '<p class="muted" style="font-size:13px;text-align:center;margin:18px 0">Nenhum cliente</p>') + '</div>';
+            '<div class="rodape"><span class="quem"><span class="avatar" aria-hidden="true">' + esc(iniciais(c.owner)) + '</span><span>' + esc(c.owner || 'Sem responsável') + '</span></span>' +
+              '<span class="rapido">' + rapido + '</span></div>' +
+            (c.lastActivityAt ? '<div class="meta"><span>Última atividade</span><span>' + RV.data(c.lastActivityAt) + '</span></div>' : '') +
+            '</article>';
+        }).join('') : '<div class="vazio-col">Arraste um card para cá</div>') + '</div></div>';
     }).join('');
   }
 
   ['busca', 'f-grupo', 'f-atraso'].forEach(function (id) { $(id).addEventListener('input', render); });
 
-  $('kanban').addEventListener('click', function (e) { var c = e.target.closest('.cartao'); if (c) abrir(c.dataset.id); });
+  $('kanban').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-assinar]'); if (b) { e.stopPropagation(); abrirAssinatura(b.dataset.assinar); return; }
+    var c = e.target.closest('.cartao'); if (c) abrir(c.dataset.id);
+  });
   $('kanban').addEventListener('keydown', function (e) { var c = e.target.closest('.cartao'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(c.dataset.id); } });
-  $('kanban').addEventListener('dragstart', function (e) { var c = e.target.closest('.cartao'); if (c) { arrastando = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; } });
+  $('kanban').addEventListener('dragstart', function (e) { var c = e.target.closest('.cartao'); if (c) { arrastando = c.dataset.id; c.classList.add('arrastando'); e.dataTransfer.effectAllowed = 'move'; } });
+  $('kanban').addEventListener('dragend', function (e) { var c = e.target.closest('.cartao'); if (c) c.classList.remove('arrastando'); });
   $('kanban').addEventListener('dragover', function (e) { var col = e.target.closest('.coluna'); if (col && arrastando) { e.preventDefault(); document.querySelectorAll('.coluna.alvo').forEach(function (x) { if (x !== col) x.classList.remove('alvo'); }); col.classList.add('alvo'); } });
   $('kanban').addEventListener('dragleave', function (e) { var col = e.target.closest('.coluna'); if (col && !col.contains(e.relatedTarget)) col.classList.remove('alvo'); });
   $('kanban').addEventListener('drop', function (e) {
@@ -321,6 +379,56 @@
     return API('PATCH', '/api/v1/cases/' + c.caseId, { stage: fase }).then(function () { RV.toast(c.legalName + ' → ' + RV.nomeFase(fase)); })
       .catch(function (e) { c.stage = antes; render(); RV.toast(e.message); });
   }
+
+  // ------------------------------------------------------------ assinatura eletrônica (SignuDoc)
+  var asCliente = null;
+  var ROT_ASS = { enviando: 'Enviando', sent: 'Aguardando assinatura', completed: 'Assinado', declined: 'Recusado pelo cliente', voided: 'Cancelado', expired: 'Prazo vencido', falhou: 'Falhou ao enviar' };
+  function linhaSignatario(n, e) {
+    return '<div class="grade2 as-s"><input placeholder="Nome completo" maxlength="120" value="' + esc(n || '') + '"><input type="email" placeholder="E-mail" maxlength="200" value="' + esc(e || '') + '"></div>';
+  }
+  function abrirAssinatura(id) {
+    var c = dados.filter(function (x) { return x.id === id; })[0]; asCliente = id;
+    $('as-cli').textContent = c ? c.legalName + ' · ' + RV.cnpj(c.cnpj) : '';
+    $('as-pdf').value = ''; $('as-situacao').innerHTML = '<p class="muted">Carregando…</p>';
+    Promise.all([API('GET', '/api/v1/crm/clients/' + id + '/assinatura'), API('GET', '/api/v1/crm/clients/' + id).catch(function () { return null; })]).then(function (r) {
+      var s = r[0], ficha = r[1], a = s.atual, q = PARCEIRO ? '?parceiro=' + encodeURIComponent(PARCEIRO) : '';
+      var contatos = ficha && ficha.contatos ? ficha.contatos.filter(function (k) { return k.email; }) : [];
+      $('as-signatarios').innerHTML = (contatos.length ? contatos.slice(0, 1) : [{}]).map(function (k) { return linhaSignatario(k.name, k.email); }).join('');
+      var h = '';
+      if (!s.configurado) h += '<div class="msg-alerta">A assinatura eletrônica ainda não foi configurada no servidor. Dá para conferir os dados, mas o envio só funciona depois da configuração.</div>';
+      if (a) {
+        h += '<div class="passo" style="display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(ROT_ASS[a.status] || a.status) + '</b><span class="muted" style="font-size:12px">' + RV.data(a.atualizadoEm, true) + '</span></div>' +
+          '<div class="muted" style="font-size:13px">' + a.signers.map(function (x) { return esc(x.name) + ' · ' + esc(x.email); }).join('<br>') + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          (a.status === 'sent' && RV.pode('write') ? '<button type="button" class="mini sec" data-as="lembrete">Reenviar lembrete</button><button type="button" class="mini sec" data-as="cancelar">Cancelar envio</button>' : '') +
+          (a.temAssinado ? '<a class="btn mini" href="/api/v1/crm/clients/' + id + '/assinatura/assinado/' + a.id + q + '" download>PDF assinado</a><a class="btn mini sec" href="/api/v1/crm/clients/' + id + '/assinatura/certificado/' + a.id + q + '" download>Certificado</a>' : '') + '</div></div>';
+      }
+      $('as-situacao').innerHTML = h;
+      $('as-novo').hidden = !s.podeEnviar || !RV.pode('write');
+      if (!s.podeEnviar && !a) $('as-situacao').innerHTML += '<p class="muted">O contrato é enviado depois da apresentação (fase Apresentado).</p>';
+      if (!$('dlg-assinar').open) $('dlg-assinar').showModal();
+    }).catch(function (e) { RV.toast(e.message); });
+  }
+  $('as-mais').addEventListener('click', function () { if ($('as-signatarios').children.length < 5) $('as-signatarios').insertAdjacentHTML('beforeend', linhaSignatario()); });
+  $('as-fechar').addEventListener('click', function () { $('dlg-assinar').close(); });
+  $('as-cancelar').addEventListener('click', function () { $('dlg-assinar').close(); });
+  $('as-situacao').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-as]'); if (!b) return;
+    if (b.dataset.as === 'lembrete') return API('POST', '/api/v1/crm/clients/' + asCliente + '/assinatura/lembrete', {}).then(function () { RV.toast('Lembrete enviado'); }).catch(function (x) { RV.toast(x.message); });
+    var motivo = prompt('Motivo do cancelamento (o cliente verá):'); if (!motivo) return;
+    API('POST', '/api/v1/crm/clients/' + asCliente + '/assinatura/cancelar', { motivo: motivo }).then(function () { RV.toast('Envio cancelado'); abrirAssinatura(asCliente); }).catch(function (x) { RV.toast(x.message); });
+  });
+  $('as-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var signers = Array.prototype.map.call(document.querySelectorAll('#as-signatarios .as-s'), function (d) { var i = d.querySelectorAll('input'); return { name: i[0].value.trim(), email: i[1].value.trim() }; })
+      .filter(function (x) { return x.name || x.email; });
+    var f = $('as-pdf').files[0];
+    var corpo = { signers: signers, expiresInDays: Number($('as-prazo').value) };
+    var ler = f ? new Promise(function (ok, erro) { if (f.size > 700 * 1024) return erro(new Error('PDF acima de 700 KB.')); var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = erro; r.readAsDataURL(f); }) : Promise.resolve(null);
+    $('as-enviar').disabled = true;
+    ler.then(function (b64) { if (b64) corpo.pdfBase64 = b64; return API('POST', '/api/v1/crm/clients/' + asCliente + '/assinatura', corpo); })
+      .then(function () { RV.toast('Contrato enviado para assinatura'); $('dlg-assinar').close(); carregar(); })
+      .catch(function (x) { RV.toast(x.message); }).then(function () { $('as-enviar').disabled = false; });
+  });
 
   // ------------------------------------------------------------ tarefas
   function carregarTarefas() {
@@ -349,6 +457,7 @@
     $('f-tarefa').hidden = tipo !== 'task';
   });
   $('f-fechar').addEventListener('click', function () { $('ficha').close(); });
+  $('f-assinar').addEventListener('click', function () { if (atual) abrirAssinatura(atual.cliente.id); });
   $('ficha').addEventListener('close', function () { atual = null; history.replaceState(null, '', location.pathname + (PARCEIRO ? '?parceiro=' + encodeURIComponent(PARCEIRO) : '')); carregar(); });
 
   function abrir(id) {

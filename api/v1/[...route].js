@@ -10,6 +10,7 @@ const transmissao = require('../../lib/domain/transmissao');
 const leidobem = require('../../lib/domain/leidobem');
 const master = require('../../lib/domain/master');
 const clientAuthorizations = require('../../lib/domain/client-authorizations');
+const assinatura = require('../../lib/domain/assinatura');
 const execucao = require('../../lib/domain/execucao');
 const pgfn = require('../../lib/domain/pgfn');
 const selicFontes = require('../../lib/selic-fontes');
@@ -44,6 +45,11 @@ async function route(req, res) {
   const m = req.method;
   const query = req.query || {};
   const body = ['POST', 'PATCH', 'PUT', 'DELETE'].includes(m) ? parseBody(req) : {};
+  // Webhook do SignuDoc: público, autenticado pela assinatura HMAC (Standard Webhooks).
+  if (resource === 'signudoc-webhook' && !id) {
+    if (m !== 'POST') return method(res, ['POST']);
+    return json(res, 200, await assinatura.webhook(req));
+  }
   // Exceção pública limitada a um snapshot: credencial aleatória do link, sem sessão da equipe.
   if (resource === 'client-approval' && !id) {
     if (m === 'GET') return json(res, 200, await clientAuthorizations.readPublic(req));
@@ -219,6 +225,15 @@ async function route(req, res) {
       if (sub === 'clients' && sid && sact === 'enriquecer' && m === 'POST') { deny(ctx, 'write', 'crm.enriquecer'); return json(res, 200, await crm.enriquecerAgora(ctx, sid)); }
       if (sub === 'clients' && sid && sact === 'cnpj' && m === 'POST') { deny(ctx, 'write', 'crm.cnpj'); return json(res, 200, await crm.refreshCnpj(ctx, sid)); }
       if (sub === 'clients' && sid && sact === 'agent' && m === 'POST') { deny(ctx, 'write', 'crm.agent'); return json(res, 200, await crm.runAgent(ctx, sid, body)); }
+      if (sub === 'clients' && sid && sact === 'assinatura') {
+        const [, , , , op, arq] = segments(req);
+        if (m === 'GET' && !op) return json(res, 200, await assinatura.situacao(ctx, sid));
+        if (m === 'GET' && (op === 'assinado' || op === 'certificado')) return pdf(res, await assinatura.arquivo(ctx, sid, arq, op));
+        deny(ctx, 'write', 'crm.assinatura');
+        if (m === 'POST' && !op) return json(res, 201, await assinatura.enviar(ctx, sid, body));
+        if (m === 'POST' && op === 'lembrete') return json(res, 200, await assinatura.lembrar(ctx, sid));
+        if (m === 'POST' && op === 'cancelar') return json(res, 200, await assinatura.cancelar(ctx, sid, body));
+      }
       if (sub === 'contacts') {
         deny(ctx, 'write', 'crm.contact');
         if (!sid && m === 'POST') return json(res, 201, await crm.createContact(ctx, body));
