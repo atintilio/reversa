@@ -48,6 +48,7 @@ test.before(async () => {
   const r = J(await v1('taxpayers', { method: 'POST', cookie: admin, body: { legalName: 'Metalúrgica Teste Ltda', cnpj: '11222333000181', taxRegime: 'Lucro Real' } }));
   cliente = r.id; caso = r.caseId;
   PDF = await pdfDe(2); PROC = await pdfDe(1);
+  await sql`update taxpayers set metadata = coalesce(metadata, '{}'::jsonb) || ${JSON.stringify({ enriquecimento: { socios: [{ nome: 'CARLA DIRETORA SOUZA', qualificacao: 'Sócio-Administrador' }] } })}::jsonb where id = ${cliente}`;
 });
 test.after(() => { console.error = origError; });
 
@@ -62,9 +63,10 @@ test('ASS-001 só envia depois da apresentação, com signatários válidos, e l
   assert.equal((await post(corpo, leitor)).statusCode, 403);
   assert.equal((await post({ ...corpo, signers: [{ ...carla, cpf: '123.456.789-00' }] })).statusCode, 400, 'CPF inválido');
   assert.equal((await post({ ...corpo, signers: [{ ...carla, celular: '1133334444' }] })).statusCode, 400, 'fixo não serve');
-  assert.equal((await post({ ...corpo, signers: [{ ...carla, identidade: undefined }] })).statusCode, 400, 'documento obrigatório');
+  assert.equal((await post({ ...corpo, signers: [{ ...carla, identidade: undefined }] })).statusCode, 400, 'sem RG exige motivo');
+  assert.equal((await post({ ...corpo, signers: [{ ...carla, name: 'Outra Pessoa Silva' }] })).statusCode, 400, 'fora do quadro de sócios exige contrato social');
   assert.equal((await post({ ...corpo, signers: [carla, rui] })).statusCode, 400, 'procurador sem procuração');
-  corpo.signers = [carla, { ...rui, procuracao: { nome: 'procuracao.pdf', base64: PROC } }];
+  corpo.signers = [{ ...carla, identidade: undefined, identidadeMotivo: 'Cliente enviará pelo WhatsApp', identidadeDepois: true }, { ...rui, procuracao: { nome: 'procuracao.pdf', base64: PROC } }];
   assert.equal((await v1(`crm/clients/${cliente}/assinatura`, { method: 'POST', cookie: admin, body: { ...corpo, pdfBase64: Buffer.from('nao pdf').toString('base64') } })).statusCode, 400);
   const r = await post(corpo);
   assert.equal(r.statusCode, 201);
@@ -76,7 +78,13 @@ test('ASS-001 só envia depois da apresentação, com signatários válidos, e l
   assert.ok(e.dados.fields.some((f) => f.type === 'signature' && f.signer === 's2' && f.page === 2), 'assinatura na última página do contrato');
   assert.equal((await PDFDocument.load(e.pdf)).getPageCount(), 5, 'contrato 2 + qualificação 1 + capa da procuração 1 + procuração 1');
   assert.equal(e.dados.signers[1].cpf, undefined, 'CPF não vai para o serviço de assinatura');
-  assert.equal(s.atual.arquivos.length, 3);
+  assert.equal(s.atual.arquivos.length, 2);
+  assert.equal(s.atual.pendencias.length, 1);
+  assert.equal(s.atual.signers[0].poderes.fonte, 'qsa');
+  const s2 = J(await v1(`crm/clients/${cliente}/assinatura/identidade`, { method: 'POST', cookie: admin, body: { signatureId: s.atual.id, signer: 's1', arquivo: doc() } }));
+  assert.equal(s2.atual.pendencias.length, 0);
+  const z = await v1(`crm/clients/${cliente}/assinatura/pasta/${s.atual.id}`, { cookie: leitor });
+  assert.equal(z.statusCode, 200); assert.ok(z.body.startsWith('PK'));
   const d = await v1(`crm/clients/${cliente}/assinatura/documento/${s.atual.arquivos[0].id}`, { cookie: leitor });
   assert.equal(d.statusCode, 200);
   assert.equal((await sql`select commercial_stage from tax_cases where id = ${caso}`)[0].commercial_stage, 'aguardando_autorizacao');

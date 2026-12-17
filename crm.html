@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRM · Reversa Tax</title>
+<title>Relacionamento com o cliente · Reversa Tax</title>
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Open+Sans:wght@700&display=swap">
@@ -53,6 +53,11 @@
   .cartao .rapido .prim { background: var(--teal); color: #fff; border-color: var(--teal); }
   .chip.assina { background: var(--warn-bg); color: var(--warn); }
   .chip.assinado { background: var(--ok-bg); color: var(--ok); }
+  .as-s { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+  .as-s .cab { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+  .as-s .g3 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .as-s label { font-size: 12px; }
+  .as-s .falta { background: var(--soft); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
   .coluna .vazio-col { margin: 18px 8px; padding: 18px 10px; text-align: center; font-size: 13px; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
   .chips { display: flex; gap: 4px; flex-wrap: wrap; }
   .chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
@@ -138,7 +143,7 @@
   </div>
   <div class="cab">
     <div>
-      <h1>CRM <em>comercial</em></h1>
+      <h1>Relacionamento <em>com o cliente</em></h1>
       <p class="sub">Funil de clientes, contatos, histórico e tarefas, com o diagnóstico preliminar de cada empresa. Arraste o card para mudar a fase. Diagnóstico não é crédito: o valor só existe após cálculo e revisão humana.</p>
     </div>
   </div>
@@ -232,7 +237,7 @@
 
 <script src="/shell.js"></script>
 <script src="/teses-regras.js"></script>
-<dialog id="dlg-assinar" aria-label="Contrato para assinatura" style="width:min(620px,96vw)">
+<dialog id="dlg-assinar" aria-label="Contrato para assinatura" style="width:min(720px,96vw)">
   <form id="as-form" style="display:grid;gap:14px">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">Contrato para assinatura</h2><div class="muted" id="as-cli" style="font-size:13px"></div></div><button type="button" class="sec" id="as-fechar" aria-label="Fechar">✕</button></div>
     <div id="as-situacao"></div>
@@ -240,9 +245,9 @@
       <div><h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px">Quem assina pelo cliente</h3>
         <div id="as-signatarios" style="display:grid;gap:8px"></div>
         <button type="button" class="sec mini" id="as-mais" style="margin-top:8px">+ Signatário</button></div>
-      <label>Contrato em PDF <span class="muted" style="font-weight:400">(opcional · sem anexo, vai o contrato gerado pelo Reversa)</span><input type="file" id="as-pdf" accept="application/pdf"></label>
+      <label>Contrato em PDF <span class="muted" style="font-weight:400">(opcional · sem anexo, vai o contrato gerado pelo Reversa · até 3 MB)</span><input type="file" id="as-pdf" accept="application/pdf"></label>
       <label style="max-width:200px">Prazo para assinar<select id="as-prazo"><option value="7">7 dias</option><option value="15" selected>15 dias</option><option value="30">30 dias</option></select></label>
-      <p class="muted" style="font-size:12px;margin:0">O cliente recebe o link por e-mail, confirma por código e assina. Quando todos assinarem, o card vai sozinho para <b>Contrato</b> e o PDF assinado fica guardado aqui.</p>
+      <p class="muted" style="font-size:12px;margin:0">Quem consta como administrador no quadro de sócios da Receita não precisa enviar contrato social: o Reversa confere e registra no anexo. Procuração e contrato social viram anexos do contrato; RG/CNH fica só na pasta do cliente. O cliente recebe o link por e-mail, confirma por código e assina. Quando todos assinarem, o card vai sozinho para <b>Contrato</b> e o PDF assinado fica guardado aqui.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="sec" id="as-cancelar">Cancelar</button><button type="submit" id="as-enviar">Enviar para assinatura</button></div>
     </div>
   </form>
@@ -384,7 +389,29 @@
   var asCliente = null;
   var ROT_ASS = { enviando: 'Enviando', sent: 'Aguardando assinatura', completed: 'Assinado', declined: 'Recusado pelo cliente', voided: 'Cancelado', expired: 'Prazo vencido', falhou: 'Falhou ao enviar' };
   function linhaSignatario(n, e) {
-    return '<div class="grade2 as-s"><input placeholder="Nome completo" maxlength="120" value="' + esc(n || '') + '"><input type="email" placeholder="E-mail" maxlength="200" value="' + esc(e || '') + '"></div>';
+    var i = document.querySelectorAll('#as-signatarios .as-s').length + 1;
+    return '<div class="as-s"><div class="cab"><span>Signatário ' + i + '</span>' + (i > 1 ? '<button type="button" class="mini sec" data-rem>Remover</button>' : '') + '</div>' +
+      '<div class="g3"><label>Nome completo<input data-k="name" maxlength="120" value="' + esc(n || '') + '"></label><label>CPF<input data-k="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>' +
+      '<label>E-mail<input data-k="email" type="email" maxlength="200" value="' + esc(e || '') + '"></label><label>Celular com DDD<input data-k="celular" inputmode="tel" maxlength="16" placeholder="(11) 91234-5678"></label></div>' +
+      '<label>Assina como<select data-k="qualidade"><option value="representante_legal">Representante legal (sócio ou administrador)</option><option value="procurador">Procurador</option></select></label>' +
+      '<label data-so="procurador" hidden>Procuração (obrigatória · PDF, JPG ou PNG)<input type="file" data-f="procuracao" accept="application/pdf,image/jpeg,image/png"></label>' +
+      '<label data-so="representante_legal">Contrato social ou última alteração <span class="muted" style="font-weight:400">(só se o nome não constar como administrador na Receita)</span><input type="file" data-f="contratoSocial" accept="application/pdf,image/jpeg,image/png"></label>' +
+      '<label>RG ou CNH <span class="muted" style="font-weight:400">(opcional)</span><input type="file" data-f="identidade" accept="application/pdf,image/jpeg,image/png"></label>' +
+      '<div class="falta" data-falta><label>Por que o RG/CNH não está sendo enviado?<input data-k="identidadeMotivo" maxlength="500" placeholder="Ex.: cliente vai mandar depois por e-mail"></label>' +
+      '<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-k="identidadeDepois" style="width:auto"> Será enviado depois (fica como pendência na pasta)</label></div></div>';
+  }
+  $('as-signatarios').addEventListener('change', function (e) {
+    var box = e.target.closest('.as-s'); if (!box) return;
+    if (e.target.dataset.k === 'qualidade') box.querySelectorAll('[data-so]').forEach(function (l) { l.hidden = l.dataset.so !== e.target.value; });
+    if (e.target.dataset.f === 'identidade') box.querySelector('[data-falta]').hidden = !!e.target.files.length;
+  });
+  $('as-signatarios').addEventListener('click', function (e) { var b = e.target.closest('[data-rem]'); if (b) b.closest('.as-s').remove(); });
+  function base64De(f, rotulo) {
+    return new Promise(function (ok, erro) {
+      if (!f) return ok(null);
+      if (f.size > 3 * 1024 * 1024) return erro(new Error(rotulo + ': até 3 MB.'));
+      var r = new FileReader(); r.onload = function () { ok({ nome: f.name, base64: String(r.result).split(',')[1] }); }; r.onerror = erro; r.readAsDataURL(f);
+    });
   }
   function abrirAssinatura(id) {
     var c = dados.filter(function (x) { return x.id === id; })[0]; asCliente = id;
@@ -400,14 +427,23 @@
         h += '<div class="passo" style="display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(ROT_ASS[a.status] || a.status) + '</b><span class="muted" style="font-size:12px">' + RV.data(a.atualizadoEm, true) + '</span></div>' +
           '<div class="muted" style="font-size:13px">' + a.signers.map(function (x) { return esc(x.name) + ' · ' + esc(x.email); }).join('<br>') + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
           (a.status === 'sent' && RV.pode('write') ? '<button type="button" class="mini sec" data-as="lembrete">Reenviar lembrete</button><button type="button" class="mini sec" data-as="cancelar">Cancelar envio</button>' : '') +
+          '<a class="btn mini sec" href="/api/v1/crm/clients/' + id + '/assinatura/pasta/' + a.id + q + '" download>Baixar pasta do contrato</a>' +
           (a.temAssinado ? '<a class="btn mini" href="/api/v1/crm/clients/' + id + '/assinatura/assinado/' + a.id + q + '" download>PDF assinado</a><a class="btn mini sec" href="/api/v1/crm/clients/' + id + '/assinatura/certificado/' + a.id + q + '" download>Certificado</a>' : '') + '</div></div>';
       }
+      if (a && a.pendencias && a.pendencias.length) h += '<div class="msg-alerta" style="display:grid;gap:6px"><b>Pendências da pasta</b>' + a.pendencias.map(function (p) {
+        return '<div>RG/CNH de ' + esc(p.nome) + ' — ' + esc(p.motivo) + (RV.pode('write') ? ' <label class="btn mini sec" style="cursor:pointer">Enviar agora<input type="file" hidden accept="application/pdf,image/jpeg,image/png" data-pend="' + p.signer + '" data-sig="' + a.id + '"></label>' : '') + '</div>';
+      }).join('') + '</div>';
       $('as-situacao').innerHTML = h;
       $('as-novo').hidden = !s.podeEnviar || !RV.pode('write');
       if (!s.podeEnviar && !a) $('as-situacao').innerHTML += '<p class="muted">O contrato é enviado depois da apresentação (fase Apresentado).</p>';
       if (!$('dlg-assinar').open) $('dlg-assinar').showModal();
     }).catch(function (e) { RV.toast(e.message); });
   }
+  $('as-situacao').addEventListener('change', function (e) {
+    var i = e.target.closest('[data-pend]'); if (!i || !i.files.length) return;
+    base64De(i.files[0], 'RG/CNH').then(function (arquivo) { return API('POST', '/api/v1/crm/clients/' + asCliente + '/assinatura/identidade', { signatureId: i.dataset.sig, signer: i.dataset.pend, arquivo: arquivo }); })
+      .then(function () { RV.toast('Documento incluído na pasta'); abrirAssinatura(asCliente); }).catch(function (x) { RV.toast(x.message); });
+  });
   $('as-mais').addEventListener('click', function () { if ($('as-signatarios').children.length < 5) $('as-signatarios').insertAdjacentHTML('beforeend', linhaSignatario()); });
   $('as-fechar').addEventListener('click', function () { $('dlg-assinar').close(); });
   $('as-cancelar').addEventListener('click', function () { $('dlg-assinar').close(); });
@@ -419,11 +455,15 @@
   });
   $('as-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var signers = Array.prototype.map.call(document.querySelectorAll('#as-signatarios .as-s'), function (d) { var i = d.querySelectorAll('input'); return { name: i[0].value.trim(), email: i[1].value.trim() }; })
-      .filter(function (x) { return x.name || x.email; });
-    var f = $('as-pdf').files[0];
-    var corpo = { signers: signers, expiresInDays: Number($('as-prazo').value) };
-    var ler = f ? new Promise(function (ok, erro) { if (f.size > 700 * 1024) return erro(new Error('PDF acima de 700 KB.')); var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = erro; r.readAsDataURL(f); }) : Promise.resolve(null);
+    var caixas = Array.prototype.slice.call(document.querySelectorAll('#as-signatarios .as-s'));
+    var corpo = { expiresInDays: Number($('as-prazo').value) };
+    var ler = Promise.all(caixas.map(function (box, n) {
+      var s = {}; box.querySelectorAll('[data-k]').forEach(function (el) { s[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
+      var arq = function (k) { var el = box.querySelector('[data-f="' + k + '"]'); return el && !el.closest('[hidden]') ? el.files[0] : null; };
+      return Promise.all([base64De(arq('identidade'), 'RG/CNH'), base64De(arq('procuracao'), 'Procuração'), base64De(arq('contratoSocial'), 'Contrato social')]).then(function (r) {
+        if (r[0]) s.identidade = r[0]; if (r[1]) s.procuracao = r[1]; if (r[2]) s.contratoSocial = r[2]; return s;
+      });
+    })).then(function (signers) { corpo.signers = signers; return base64De($('as-pdf').files[0], 'Contrato'); }).then(function (c) { return c && c.base64; });
     $('as-enviar').disabled = true;
     ler.then(function (b64) { if (b64) corpo.pdfBase64 = b64; return API('POST', '/api/v1/crm/clients/' + asCliente + '/assinatura', corpo); })
       .then(function () { RV.toast('Contrato enviado para assinatura'); $('dlg-assinar').close(); carregar(); })

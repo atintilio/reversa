@@ -234,7 +234,13 @@ async function route(req, res) {
           res.statusCode = 200; res.setHeader('Content-Type', d.mime); res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(d.nome)}"`); res.setHeader('Cache-Control', 'no-store');
           return res.end(d.conteudo);
         }
+        if (m === 'GET' && op === 'pasta') {
+          const z = await assinatura.pasta(ctx, sid, arq);
+          res.statusCode = 200; res.setHeader('Content-Type', 'application/zip'); res.setHeader('Content-Disposition', `attachment; filename="${z.nome}"`); res.setHeader('Cache-Control', 'no-store');
+          return res.end(z.zip);
+        }
         deny(ctx, 'write', 'crm.assinatura');
+        if (m === 'POST' && op === 'identidade') return json(res, 200, await assinatura.anexarIdentidade(ctx, sid, body));
         if (m === 'POST' && !op) return json(res, 201, await assinatura.enviar(ctx, sid, body));
         if (m === 'POST' && op === 'lembrete') return json(res, 200, await assinatura.lembrar(ctx, sid));
         if (m === 'POST' && op === 'cancelar') return json(res, 200, await assinatura.cancelar(ctx, sid, body));

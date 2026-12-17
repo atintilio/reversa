@@ -171,7 +171,7 @@
     ? GOV_MENU
     : DEMO_AMB
     ? [['/demonstracao', 'Início', 'inicio'], ['/', 'Diagnosticar', 'diag', '/?demo=1'], ['/lei-do-bem', 'Lei do Bem', 'lei', '/lei-do-bem.html?demo=1'], ['/teses', 'Teses', 'teses', '/teses.html?demo=1'], ['/metodologia', 'Metodologia', 'met'], ['/execucao', 'Retificação', 'exe'], ['/pgfn', 'Transação PGFN', 'pgfn']]
-    : [['/dashboard', 'Dashboard', 'dash'], ['/', 'Diagnosticar', 'diag'], ['/crm', 'CRM', 'crm'], ['/clientes', 'Clientes', 'cli'], ['/simples', 'Central do Simples', 'doc'], ['/metodologia', 'Metodologia', 'met']];
+    : [['/dashboard', 'Dashboard', 'dash'], ['/', 'Diagnosticar', 'diag'], ['/crm', 'Relacionamento (CRM)', 'crm'], ['/clientes', 'Clientes', 'cli'], ['/simples', 'Central do Simples', 'doc'], ['/metodologia', 'Metodologia', 'met']];
   var plataforma = (DEMO_AMB || NO_GOV) ? [] : [['/lei-do-bem', 'Lei do Bem', 'lei', null, 'data-plat'], ['/teses', 'Teses', 'teses', null, 'data-plat'], ['/execucao', 'Execução', 'exe', null, 'data-plat'], ['/pgfn', 'Transação PGFN', 'pgfn', null, 'data-plat'], ['/usuarios', 'Usuários', 'users', null, 'data-admin'], ['/master', 'Master', 'master', null, 'data-master']];
   var href = function (p) { return p === '/' ? '/' : p + '.html'; };
   var item = function (l) {

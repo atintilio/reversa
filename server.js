@@ -69,7 +69,7 @@ function createServer() {
         const handler = apiHandler(pathname);
         if (!handler) return send(res, 404);
         // Envio de contrato para assinatura leva PDFs e documentos em base64: limite maior só nessa rota.
-        const raw = await readBody(req, /^\/api\/v1\/crm\/clients\/[^/]+\/assinatura$/.test(pathname) ? 12 * 1024 * 1024 : MAX_BODY);
+        const raw = await readBody(req, /^\/api\/v1\/crm\/clients\/[^/]+\/assinatura(\/identidade)?$/.test(pathname) ? 12 * 1024 * 1024 : MAX_BODY);
         req.rawBody = raw;
         req.body = parsedBody(raw, String(req.headers['content-type'] || ''));
         req.query = Object.fromEntries(url.searchParams);

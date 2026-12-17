@@ -10,6 +10,7 @@ create table if not exists contract_signatures (
   signers jsonb not null default '[]'::jsonb,
   pdf_sha256 varchar(64) not null,
   origem varchar(20) not null default 'gerado',
+  sent_pdf bytea,
   signed_pdf bytea,
   certificate_pdf bytea,
   last_event varchar(40),
@@ -33,7 +34,7 @@ create table if not exists contract_signature_files (
   sha256 varchar(64) not null,
   conteudo bytea not null,
   created_at timestamptz not null default now(),
-  constraint contract_signature_files_tipo_ck check (tipo in ('procuracao', 'identidade'))
+  constraint contract_signature_files_tipo_ck check (tipo in ('procuracao', 'identidade', 'contrato_social'))
 );
 create index if not exists contract_signature_files_sig_idx on contract_signature_files (signature_id);
 create table if not exists signudoc_webhook_events (
