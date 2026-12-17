@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="/shell.css">
 <style>
   .grade { display: grid; gap: 16px; }
+  .abas { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 4px 0 14px; overflow-x: auto; }
+  .rv .abas button { background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 14px; white-space: nowrap; }
+  .rv .abas button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--teal); font-weight: 600; }
+  .abas .n { font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
+  .painel h3:first-child { margin-top: 0; }
   .etapas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .etapas li { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
   .etapas li.feito { color: var(--ok); border-color: transparent; background: var(--ok-bg); }
@@ -33,29 +38,40 @@
   <div class="cab">
     <div>
       <h1>Execução</h1>
-      <p class="sub">Começa somente com o contrato assinado. Retificação, pré-validação, aprovação, validação do Aprovador, transmissão e PER/DCOMP. Exclusivo da equipe Argus Prime. Somente André ou Moisés mudam a fase; a equipe prepara e pede o avanço.</p>
+      <p class="sub">Do contrato assinado ao PER/DCOMP. A equipe prepara e pede o avanço; André ou Moisés decidem.</p>
       <div class="msg" id="pedidos-abertos" hidden></div>
     </div>
   </div>
   <div class="msg bad" id="negado" hidden>A execução é exclusiva da equipe Argus Prime.</div>
   <div class="grade" id="conteudo" hidden>
-    <section class="card" id="sec-cand">
-      <h2>Contratos enviados</h2><p class="aviso">Inicie a execução só depois de confirmar a assinatura do contrato.</p>
+    <div class="abas" role="tablist" aria-label="Listas" id="abas-lista"><button type="button" role="tab" aria-selected="true" data-aba-l="exec">Em execução <span class="n" id="n-exec"></span></button><button type="button" role="tab" aria-selected="false" data-aba-l="cand">Contratos a iniciar <span class="n" id="n-cand"></span></button></div>
+    <section class="card" id="sec-cand" hidden>
+      <h2>Contratos a iniciar</h2><p class="aviso">Inicie a execução só depois de confirmar a assinatura do contrato.</p>
       <div class="tabela"><table id="tab-cand"></table></div>
     </section>
-    <section class="card">
+    <section class="card" id="sec-exec">
       <h2>Em execução</h2>
       <div class="tabela"><table id="tab-exec"></table></div>
     </section>
     <section class="card" id="det" hidden>
       <div class="cab"><div><h2 id="d-nome"></h2><p class="sub" id="d-sub"></p></div><button type="button" class="sec" id="d-fechar">Fechar</button></div>
       <ol class="etapas" id="d-etapas"></ol>
+            <div class="passo" id="d-passo"></div>
+      <div class="acoes" id="d-avancar"></div>
 
+      <div class="abas" role="tablist" aria-label="Detalhes da execução"><button type="button" role="tab" aria-selected="true" data-aba-d="resumo">Resumo</button><button type="button" role="tab" aria-selected="false" data-aba-d="retificacao">Retificação</button><button type="button" role="tab" aria-selected="false" data-aba-d="arquivos">Arquivos <span class="n" id="n-arqs"></span></button><button type="button" role="tab" aria-selected="false" data-aba-d="aprovador">Aprovador</button><button type="button" role="tab" aria-selected="false" data-aba-d="historico">Histórico</button></div>
+      <div class="painel" data-painel="resumo">
       <h3>Resumo da retificação</h3>
       <textarea id="d-resumo" maxlength="20000" placeholder="O que será retificado, períodos, teses aprovadas pelo cliente e valores."></textarea>
       <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="d-contador-exige" style="width:auto"> Exige validação do Aprovador (o ajuste altera a base do IRPJ/CSLL na ECF)</label>
       <p class="acoes"><button type="button" class="sec" id="d-salvar">Salvar resumo</button><span class="aviso" id="d-trava"></span></p>
 
+      <h3>Recibos</h3>
+      <div id="d-recibos" class="aviso">Nenhum recibo registrado.</div>
+
+      </div>
+      <div class="painel" data-painel="retificacao" hidden>
+      <p class="aviso" id="d-ret-vazio">A geração da retificadora fica disponível entre a apuração definitiva e a pré-validação.</p>
       <div id="d-ret" hidden>
         <h3>Retificadora · EFD-Contribuições</h3>
         <p class="aviso">Os arquivos são lidos e gerados neste navegador: o SPED não é enviado ao servidor. No caso ficam registrados só o resumo, os hashes e o resultado da pré-validação.</p>
@@ -79,16 +95,16 @@
         <div id="e-msgs"></div>
       </div>
 
-      <h3>Arquivos registrados</h3>
-      <div class="tabela"><table id="d-arqs"></table></div>
+      </div>
+      <div class="painel" data-painel="arquivos" hidden>
+            <div class="tabela"><table id="d-arqs"></table></div>
       <div class="tabela" id="d-arqs-esr"></div>
 
-      <h3>Próximo passo</h3>
-      <div class="passo" id="d-passo"></div>
-      <div class="acoes" id="d-avancar"></div>
-
-      <div id="d-cont" hidden>
-        <h3>Validação do Aprovador</h3>
+      </div>
+      <div class="painel" data-painel="aprovador" hidden>
+      <p class="aviso" id="d-cont-vazio" hidden>Esta execução não exige validação do Aprovador, ou ainda não foi aprovada.</p>
+      <div id="d-cont">
+        
         <div class="acoes"><label>E-mail do Aprovador<input type="email" id="d-cont-email" maxlength="254" placeholder="aprovador@escritorio.com.br"></label>
           <label>WhatsApp (alternativo)<input type="tel" id="d-cont-whatsapp" maxlength="20" placeholder="5517999999999"></label>
           <button type="button" id="d-cont-enviar">Enviar para validação</button></div>
@@ -96,9 +112,9 @@
         <div id="d-cont-status" class="aviso"></div>
       </div>
 
-      <h3>Recibos</h3>
-      <div id="d-recibos" class="aviso">Nenhum recibo registrado.</div>
-
+      </div>
+      <div class="painel" data-painel="historico" hidden>
+            <ul class="hist" id="d-hist"></ul>
       <details style="margin-top:12px" id="d-voltar-box"><summary>Voltar fase</summary>
         <div class="acoes" style="margin-top:8px"><label>Voltar para<select id="d-voltar-fase"></select></label>
           <label style="flex:1">Motivo<input type="text" id="d-voltar-nota" maxlength="2000"></label>
@@ -106,8 +122,8 @@
           <button type="button" class="sec" id="d-cancelar" data-master hidden>Cancelar execução</button></div>
       </details>
 
-      <h3>Histórico</h3>
-      <ul class="hist" id="d-hist"></ul>
+      </div>
+
     </section>
   </div>
 </main>
@@ -137,10 +153,12 @@
         r.execucoes = r.execucoes.filter(function (c) { return c.caseId === caso; });
       }
       dados = r; $('conteudo').hidden = false;
-      $('sec-cand').hidden = !r.candidatos.length;
+
       $('tab-cand').innerHTML = '<thead><tr><th>Cliente</th><th>Parceiro</th><th></th></tr></thead><tbody>' + r.candidatos.map(function (c) {
         return '<tr><td>' + esc(c.cliente.nome) + '<br><small>' + RV.cnpj(c.cliente.cnpj) + '</small></td><td>' + esc(c.parceiro) + '</td><td><button type="button" data-iniciar="' + c.caseId + '">Contrato assinado · iniciar</button></td></tr>';
       }).join('') + '</tbody>';
+      $('n-exec').textContent = r.execucoes.length; $('n-cand').textContent = r.candidatos.length;
+      if (!r.execucoes.length && r.candidatos.length) { aba('data-aba-l', 'cand'); $('sec-exec').hidden = true; $('sec-cand').hidden = false; }
       var nPed = r.execucoes.filter(function (x) { return x.pedido; }).length;
       $('pedidos-abertos').hidden = !(r.podeAvancar && nPed);
       $('pedidos-abertos').textContent = nPed + (nPed === 1 ? ' pedido de avanço esperando a sua decisão.' : ' pedidos de avanço esperando a sua decisão.');
@@ -161,9 +179,17 @@
   }
   function rot(id) { var x = dados.fases.filter(function (f) { return f.id === id; })[0]; return x ? x.rotulo : id; }
 
+  function aba(grupo, chave) {
+    document.querySelectorAll('[' + grupo + ']').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute(grupo) === chave)); });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-aba-d],[data-aba-l]'); if (!b) return;
+    if (b.dataset.abaD) { aba('data-aba-d', b.dataset.abaD); document.querySelectorAll('.painel').forEach(function (p) { p.hidden = p.dataset.painel !== b.dataset.abaD; }); }
+    if (b.dataset.abaL) { aba('data-aba-l', b.dataset.abaL); $('sec-exec').hidden = b.dataset.abaL !== 'exec'; $('sec-cand').hidden = b.dataset.abaL !== 'cand'; }
+  });
   function abrir(id) {
     return RV.api('GET', '/api/v1/execucoes/' + id).then(function (e) {
-      atual = e; $('det').hidden = false;
+      atual = e; $('det').hidden = false; lista(false);
       $('d-nome').textContent = e.cliente.nome;
       $('d-sub').textContent = RV.cnpj(e.cliente.cnpj) + ' · Parceiro: ' + e.parceiro + (e.aprovadoPor ? ' · Aprovado por ' + e.aprovadoPor + ' em ' + RV.data(e.aprovadoEm, true) : '');
       var f = dados.fases.map(function (x) { return x.id; }), i = f.indexOf(e.fase);
@@ -201,6 +227,9 @@
         'Enviado para ' + esc(c.email) + ' em ' + RV.data(c.enviadoEm, true) + ' (link válido até ' + RV.data(c.expiraEm, true) + ').' +
         (c.abertoEm ? '<br>Aberto em ' + RV.data(c.abertoEm, true) + ' · prazo para responder até ' + RV.data(c.prazoResposta, true) + '.' : '<br>Ainda não abriu; o prazo de 12 horas começa na abertura.') +
         (c.resposta ? '<br><b>' + esc(c.respostaRotulo) + '</b> por ' + esc(c.nome) + ' em ' + RV.data(c.respondidoEm, true) + (c.comentario ? ': ' + esc(c.comentario) : '') : '<br>Sem resposta ainda.');
+      $('n-arqs').textContent = e.arquivos.length || '';
+      $('d-cont-vazio').hidden = !$('d-cont').hidden;
+      $('d-ret-vazio').hidden = ['apuracao_definitiva', 'retificacao_preparada', 'pre_validacao'].indexOf(e.fase) >= 0;
       $('d-ret').hidden = $('d-esr').hidden = ['apuracao_definitiva', 'retificacao_preparada', 'pre_validacao'].indexOf(e.fase) < 0;
       var brl = function (c) { return RV.reais(c || 0); };
       var efd = e.arquivos.filter(function (a) { return a.apuracao.pis; }), esr = e.arquivos.filter(function (a) { return a.apuracao.previdenciario; });
@@ -232,7 +261,7 @@
     var recibo = p === 'transmitido' || p === 'perdcomp';
     return (recibo ? '<label>Número do recibo<input type="text" id="d-recibo" maxlength="80"></label>' : '') +
       '<label style="flex:1">Observação (opcional)<input type="text" id="d-nota" maxlength="2000"></label>' +
-      '<button type="button" data-para="' + p + '">' + (p === 'aprovado' ? 'Aprovar para transmissão' : 'Avançar para ' + esc(rot(p))) + '</button>';
+      '<button type="button" data-para="' + p + '"' + (e.proximo && e.proximo.faltando && e.proximo.faltando.length ? ' disabled title="Resolva os itens do próximo passo"' : '') + '>' + (p === 'aprovado' ? 'Aprovar para transmissão' : 'Avançar para ' + esc(rot(p))) + '</button>';
   }
 
   document.addEventListener('click', function (ev) {
@@ -410,7 +439,12 @@
     }).then(function (r) { RV.toast(r.comErro ? r.comErro + ' competência(s) com erro' : 'Retificação do eSocial registrada no caso'); return abrir(atual.id); }).catch(function (e) { RV.toast(e.message); });
   });
 
-  $('d-fechar').addEventListener('click', function () { $('det').hidden = true; atual = null; });
+  function lista(mostrar) {
+    $('abas-lista').hidden = !mostrar;
+    var cand = document.querySelector('[data-aba-l="cand"]').getAttribute('aria-selected') === 'true';
+    $('sec-exec').hidden = !mostrar || cand; $('sec-cand').hidden = !mostrar || !cand;
+  }
+  $('d-fechar').addEventListener('click', function () { $('det').hidden = true; atual = null; lista(true); });
   $('d-salvar').addEventListener('click', function () {
     RV.api('PATCH', '/api/v1/execucoes/' + atual.id, { resumo: $('d-resumo').value, exigeContador: $('d-contador-exige').checked })
       .then(function () { RV.toast('Resumo salvo'); return abrir(atual.id); }).catch(function (e) { RV.toast(e.message); });
@@ -443,10 +477,10 @@
     document.title = 'Retificação · demonstração · Reversa Tax';
     document.querySelector('.cab h1').innerHTML = 'Retificação <em>demonstração</em>';
     document.querySelector('.cab .sub').textContent = 'Suba uma base real para ver a retificadora da EFD-Contribuições e o pacote de retificação do eSocial com a pré-validação. Tudo roda neste navegador: nada é enviado nem gravado.';
-    $('conteudo').hidden = false; $('sec-cand').hidden = true; $('tab-exec').closest('section').hidden = true;
+    $('conteudo').hidden = false; $('sec-cand').hidden = true; $('sec-exec').hidden = true; $('abas-lista').hidden = true;
     var det = $('det'); det.hidden = false;
-    Array.prototype.forEach.call(det.children, function (c) { c.hidden = !(c.id === 'd-ret' || c.id === 'd-esr'); });
-    $('d-ret').hidden = $('d-esr').hidden = false;
+    Array.prototype.forEach.call(det.children, function (c) { c.hidden = c.dataset.painel !== 'retificacao'; });
+    $('d-ret').hidden = $('d-esr').hidden = false; $('d-ret-vazio').hidden = true;
   } else carregar();
 })();
 </script>
